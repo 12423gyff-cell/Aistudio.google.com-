@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_tasbeeh_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <!-- High-DPI Cosmic Tasbeeh Card matching TasbeehScreen (tap anywhere to increment +1) -->
+    <ImageView
+        android:id="@+id/widget_tasbeeh_card_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_tasbeeh_label"
+        android:scaleType="fitXY" />
+
+    <!-- Subtle top-right button (start in RTL) to open full TasbeehScreen -->
+    <TextView
+        android:id="@+id/widget_tasbeeh_open_btn"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|start"
+        android:layout_margin="8dp"
+        android:background="@drawable/widget_btn_surface_pill"
+        android:gravity="center"
+        android:text="↗"
+        android:textColor="#F8D882"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Subtle top-left button (end in RTL) to reset counter -->
+    <TextView
+        android:id="@+id/widget_tasbeeh_reset_btn"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="@drawable/widget_btn_surface_pill"
+        android:gravity="center"
+        android:text="↻"
+        android:textColor="#F8D882"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</FrameLayout>

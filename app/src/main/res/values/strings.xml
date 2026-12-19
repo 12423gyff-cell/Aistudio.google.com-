@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">حصن المسلم</string>
+    <string name="widget_azkar_label">أذكار حصن المسلم اليومية</string>
+    <string name="widget_azkar_desc">بطاقة ذكر عشوائية مصوّرة بخط عربي أصيل قابلة لتغيير الحجم</string>
+    <string name="widget_prayer_label">لوحة مواقيت الصلاة</string>
+    <string name="widget_prayer_desc">ساعة المسجد بمواقيت الأذان والإقامة والتاريخ الهجري</string>
+    <string name="widget_tasbeeh_label">مسبحة حصن المسلم السريعة</string>
+    <string name="widget_tasbeeh_desc">عدّاد تسبيح فوري من الشاشة الرئيسية متزامن مع المسبحة</string>
+    <string name="widget_alarm_label">منبّه الأذكار السريع</string>
+    <string name="widget_alarm_desc">ساعة حيّة وتحكم مباشر بتفعيل وإيقاف منبهات الأذكار</string>
+</resources>

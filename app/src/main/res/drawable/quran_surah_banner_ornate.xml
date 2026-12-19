@@ -1,0 +1,112 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="72dp"
+    android:viewportWidth="400"
+    android:viewportHeight="72">
+
+    <!-- Outer Decorative Border with Inset Corners -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M 16,6 H 384 C 388,6 394,12 394,16 V 56 C 394,60 388,66 384,66 H 16 C 12,66 6,60 6,56 V 16 C 6,12 12,6 16,6 Z" />
+
+    <!-- Inner Fine Border -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.8"
+        android:strokeLineJoin="round"
+        android:pathData="M 18,9 H 382 C 385,9 391,15 391,18 V 54 C 391,57 385,63 382,63 H 18 C 15,63 9,57 9,54 V 18 C 9,15 15,9 18,9 Z" />
+
+    <!-- Corner Islamic Rosettes (Top-Left) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 12,12 L 17,9 L 22,12 L 17,15 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.7"
+        android:pathData="M 8,17 L 17,8 L 26,17 L 17,26 Z" />
+
+    <!-- Corner Islamic Rosettes (Top-Right) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 388,12 L 383,9 L 378,12 L 383,15 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.7"
+        android:pathData="M 392,17 L 383,8 L 374,17 L 383,26 Z" />
+
+    <!-- Corner Islamic Rosettes (Bottom-Left) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 12,60 L 17,57 L 22,60 L 17,63 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.7"
+        android:pathData="M 8,55 L 17,64 L 26,55 L 17,46 Z" />
+
+    <!-- Corner Islamic Rosettes (Bottom-Right) -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 388,60 L 383,57 L 378,60 L 383,63 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.7"
+        android:pathData="M 392,55 L 383,64 L 374,55 L 383,46 Z" />
+
+    <!-- Left Arabesque Wing Ornament -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M 28,36 C 40,24 54,22 68,30 C 78,36 88,36 98,30 C 108,24 118,28 126,36 C 118,44 108,48 98,42 C 88,36 78,36 68,42 C 54,50 40,48 28,36 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 68,34 C 70,32 74,32 76,34 C 74,36 70,36 68,34 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 98,34 C 100,32 104,32 106,34 C 104,36 100,36 98,34 Z" />
+
+    <!-- Right Arabesque Wing Ornament -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M 372,36 C 360,24 346,22 332,30 C 322,36 312,36 302,30 C 292,24 282,28 274,36 C 282,44 292,48 302,42 C 312,36 322,36 332,42 C 346,50 360,48 372,36 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 332,34 C 330,32 326,32 324,34 C 326,36 330,36 332,34 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 302,34 C 300,32 296,32 294,34 C 296,36 300,36 302,34 Z" />
+
+    <!-- Central Cartouche Framing Brackets (Left & Right cusps) -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M 130,22 C 136,28 136,44 130,50" />
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 134,36 L 138,33 L 142,36 L 138,39 Z" />
+
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M 270,22 C 264,28 264,44 270,50" />
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 266,36 L 262,33 L 258,36 L 262,39 Z" />
+
+    <!-- Subtle Central Cartouche Horizontal Accent Rules -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.8"
+        android:pathData="M 146,14 H 254" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.8"
+        android:pathData="M 146,58 H 254" />
+
+</vector>

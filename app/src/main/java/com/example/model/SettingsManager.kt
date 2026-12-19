@@ -1,0 +1,140 @@
+package com.example.model
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import com.example.R
+
+class SettingsManager(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+
+    // Strict explicit theme lock: 1 = Light, 2 = Dark (default).
+    // Legacy value 0 ("Auto") is normalized to 2 (Dark) so the OS never hijacks app colors.
+    private fun resolveLockedThemeMode(): Int {
+        val stored = prefs.getInt("theme_mode", 2)
+        return if (stored == 1) 1 else 2
+    }
+
+    private val _themeMode = MutableStateFlow(resolveLockedThemeMode())
+    val themeMode: StateFlow<Int> = _themeMode.asStateFlow()
+
+    private val _textSizeMultiplier = MutableStateFlow(prefs.getFloat("text_size_multiplier", 1.0f).coerceIn(0.85f, 1.50f))
+    val textSizeMultiplier: StateFlow<Float> = _textSizeMultiplier.asStateFlow()
+
+    // Default 0.06f shows the HD wallpaper crisply in both Light & Dark modes; user can adjust 0%..75% in Settings
+    private val _wallpaperOverlayAlpha = MutableStateFlow(prefs.getFloat("wallpaper_overlay_alpha", 0.06f).coerceIn(0f, 0.75f))
+    val wallpaperOverlayAlpha: StateFlow<Float> = _wallpaperOverlayAlpha.asStateFlow()
+
+    private val _appBackgroundId = MutableStateFlow(getInitialBackgroundId(context, prefs))
+    val appBackgroundId: StateFlow<Int> = _appBackgroundId.asStateFlow()
+
+    private fun getInitialBackgroundId(context: Context, prefs: SharedPreferences): Int {
+        val defaultId = R.drawable.wp_emerald_arch_allah
+        val validWallpapers = setOf(
+            R.drawable.wp_emerald_arch_allah,
+            R.drawable.wp_islamic_window,
+            R.drawable.wp_muslim_praying,
+            R.drawable.wp_kaaba_corner,
+            R.drawable.wp_makkah_clock_clouds,
+            R.drawable.wp_kaaba_front,
+            R.drawable.wp_dome_of_the_rock,
+            R.drawable.wp_makkah_clock_sky,
+            R.drawable.wp_kaaba_kiswah
+        )
+        val savedId = prefs.getInt("app_background_id", defaultId)
+        return if (savedId in validWallpapers) {
+            try {
+                context.resources.getResourceName(savedId)
+                savedId
+            } catch (e: Exception) {
+                defaultId
+            }
+        } else {
+            prefs.edit().putInt("app_background_id", defaultId).apply()
+            defaultId
+        }
+    }
+
+    private val _appAccentColorIndex = MutableStateFlow(prefs.getInt("app_accent_color_index", 0)) // 0=Gold, 1=Emerald, ...
+    val appAccentColorIndex: StateFlow<Int> = _appAccentColorIndex.asStateFlow()
+
+    private val _autoTurkishAdhanEnabled = MutableStateFlow(prefs.getBoolean("auto_turkish_adhan_enabled", false))
+    val autoTurkishAdhanEnabled: StateFlow<Boolean> = _autoTurkishAdhanEnabled.asStateFlow()
+
+    private val _autoIqamahEnabled = MutableStateFlow(prefs.getBoolean("auto_iqamah_enabled", false))
+    val autoIqamahEnabled: StateFlow<Boolean> = _autoIqamahEnabled.asStateFlow()
+
+    /**
+     * Re-synchronizes locked theme & display settings from SharedPreferences on Activity resume
+     * so returning to the app always restores the exact user-selected theme without OS drift.
+     */
+    fun syncFromPrefs() {
+        val locked = resolveLockedThemeMode()
+        if (_themeMode.value != locked) {
+            _themeMode.value = locked
+        }
+        val savedMultiplier = prefs.getFloat("text_size_multiplier", 1.0f).coerceIn(0.85f, 1.50f)
+        if (_textSizeMultiplier.value != savedMultiplier) {
+            _textSizeMultiplier.value = savedMultiplier
+        }
+        val savedOverlay = prefs.getFloat("wallpaper_overlay_alpha", 0.06f).coerceIn(0f, 0.75f)
+        if (_wallpaperOverlayAlpha.value != savedOverlay) {
+            _wallpaperOverlayAlpha.value = savedOverlay
+        }
+        val savedAccent = prefs.getInt("app_accent_color_index", 0)
+        if (_appAccentColorIndex.value != savedAccent) {
+            _appAccentColorIndex.value = savedAccent
+        }
+    }
+
+    fun setThemeMode(mode: Int) {
+        val locked = if (mode == 1) 1 else 2
+        prefs.edit().putInt("theme_mode", locked).apply()
+        _themeMode.value = locked
+    }
+
+    fun setAutoTurkishAdhanEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("auto_turkish_adhan_enabled", enabled).apply()
+        _autoTurkishAdhanEnabled.value = enabled
+    }
+
+    fun setAutoIqamahEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("auto_iqamah_enabled", enabled).apply()
+        _autoIqamahEnabled.value = enabled
+    }
+
+    fun setTextSizeMultiplier(multiplier: Float) {
+        val clamped = multiplier.coerceIn(0.85f, 1.50f)
+        prefs.edit().putFloat("text_size_multiplier", clamped).apply()
+        _textSizeMultiplier.value = clamped
+    }
+
+    fun setWallpaperOverlayAlpha(alpha: Float) {
+        val clamped = alpha.coerceIn(0f, 0.75f)
+        prefs.edit().putFloat("wallpaper_overlay_alpha", clamped).apply()
+        _wallpaperOverlayAlpha.value = clamped
+    }
+
+    fun setAppBackgroundId(resId: Int) {
+        prefs.edit().putInt("app_background_id", resId).apply()
+        _appBackgroundId.value = resId
+    }
+
+    fun setAppAccentColorIndex(index: Int) {
+        prefs.edit().putInt("app_accent_color_index", index).apply()
+        _appAccentColorIndex.value = index
+    }
+
+    companion object {
+        @Volatile
+        private var INSTANCE: SettingsManager? = null
+
+        fun getInstance(context: Context): SettingsManager {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: SettingsManager(context.applicationContext).also { INSTANCE = it }
+            }
+        }
+    }
+}

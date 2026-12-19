@@ -1,0 +1,121 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="70dp"
+    android:viewportWidth="400"
+    android:viewportHeight="70">
+
+    <!-- Outer Decorative Border -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.8"
+        android:pathData="M 6,6 H 394 V 64 H 6 Z" />
+
+    <!-- Inner Fine Border -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.8"
+        android:pathData="M 10,10 H 390 V 60 H 10 Z" />
+
+    <!-- Corner Islamic Diamond Rosettes -->
+    <!-- Top-Left -->
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 10,10 L 16,6 L 22,10 L 16,14 Z" />
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.6"
+        android:pathData="M 6,16 L 16,6 L 26,16 L 16,26 Z" />
+
+    <!-- Top-Right -->
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 390,10 L 384,6 L 378,10 L 384,14 Z" />
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.6"
+        android:pathData="M 394,16 L 384,6 L 374,16 L 384,26 Z" />
+
+    <!-- Bottom-Left -->
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 10,60 L 16,56 L 22,60 L 16,64 Z" />
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.6"
+        android:pathData="M 6,54 L 16,64 L 26,54 L 16,44 Z" />
+
+    <!-- Bottom-Right -->
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 390,60 L 384,56 L 378,60 L 384,64 Z" />
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.6"
+        android:pathData="M 394,54 L 384,64 L 374,54 L 384,44 Z" />
+
+    <!-- Left Arabesque Floral Panel -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.2"
+        android:pathData="M 30,35 C 42,22 56,20 72,27 C 88,34 98,24 108,35 C 98,46 88,36 72,43 C 56,50 42,48 30,35 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 52,35 C 57,28 67,28 72,35 C 67,42 57,42 52,35 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.8"
+        android:pathData="M 36,35 H 102 M 69,21 V 49" />
+    <!-- Left Floral Swirls -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.9"
+        android:pathData="M 40,24 C 48,16 60,18 64,25 M 40,46 C 48,54 60,52 64,45 M 76,25 C 80,18 92,16 100,24 M 76,45 C 80,52 92,54 100,46" />
+
+    <!-- Right Arabesque Floral Panel (Mirrored) -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.2"
+        android:pathData="M 370,35 C 358,22 344,20 328,27 C 312,34 302,24 292,35 C 302,46 312,36 328,43 C 344,50 358,48 370,35 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 348,35 C 343,28 333,28 328,35 C 333,42 343,42 348,35 Z" />
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="0.8"
+        android:pathData="M 364,35 H 298 M 331,21 V 49" />
+    <!-- Right Floral Swirls -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.9"
+        android:pathData="M 360,24 C 352,16 340,18 336,25 M 360,46 C 352,54 340,52 336,45 M 324,25 C 320,18 308,16 300,24 M 324,45 C 320,52 308,54 300,46" />
+
+    <!-- Center Cartouche Frame (Islamic Scalloped Medallion) -->
+    <!-- Outer Cartouche Line with Pointed Crests at Top & Bottom -->
+    <path
+        android:strokeColor="#C5A85C"
+        android:strokeWidth="1.6"
+        android:pathData="M 120,35 C 120,24 130,17 148,16 C 168,15 186,13 200,8 C 214,13 232,15 252,16 C 270,17 280,24 280,35 C 280,46 270,53 252,54 C 232,55 214,57 200,62 C 186,57 168,55 148,54 C 130,53 120,46 120,35 Z" />
+
+    <!-- Inner Cartouche Line -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="0.9"
+        android:pathData="M 125,35 C 125,27 133,21 150,20 C 170,19 187,17 200,13 C 213,17 230,19 250,20 C 267,21 275,27 275,35 C 275,43 267,49 250,50 C 230,51 213,53 200,57 C 187,53 170,51 150,50 C 133,49 125,43 125,35 Z" />
+
+    <!-- Cartouche Left/Right Side Finials -->
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 116,35 L 120,32 L 124,35 L 120,38 Z" />
+    <path
+        android:fillColor="#C5A85C"
+        android:pathData="M 284,35 L 280,32 L 276,35 L 280,38 Z" />
+
+    <!-- Top and Bottom Apex Rosettes -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 200,7 L 203,10 L 200,13 L 197,10 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M 200,57 L 203,60 L 200,63 L 197,60 Z" />
+
+</vector>

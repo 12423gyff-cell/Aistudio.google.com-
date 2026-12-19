@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_azkar_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <!-- Exact Gallery-exported Zikr PNG card (preserves aspect ratio cleanly via fitCenter) -->
+    <ImageView
+        android:id="@+id/widget_azkar_card_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_azkar_label"
+        android:scaleType="fitCenter" />
+
+    <!-- Right-side arrow (Previous Zikr in RTL) -->
+    <TextView
+        android:id="@+id/widget_azkar_prev_btn"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="4dp"
+        android:background="@drawable/widget_btn_surface_pill"
+        android:gravity="center"
+        android:text="›"
+        android:textColor="#F8D882"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Left-side arrow (Next Zikr in RTL) -->
+    <TextView
+        android:id="@+id/widget_azkar_refresh_btn"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/widget_btn_surface_pill"
+        android:gravity="center"
+        android:text="‹"
+        android:textColor="#F8D882"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+</FrameLayout>
