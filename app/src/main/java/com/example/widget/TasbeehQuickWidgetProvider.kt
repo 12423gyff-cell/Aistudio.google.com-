@@ -82,8 +82,12 @@ class TasbeehQuickWidgetProvider : AppWidgetProvider() {
             TasbeehRepository.loadIfNeeded(context)
             val state = TasbeehRepository.state.value
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 220).coerceAtLeast(150)
-            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 260).coerceAtLeast(160)
+            val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 220).coerceAtLeast(150)
+            val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minW).coerceAtLeast(minW)
+            val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 240).coerceAtLeast(160)
+            val maxH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minH).coerceAtLeast(minH)
+            val widthDp = ((minW + maxW) / 2).coerceAtLeast(160)
+            val heightDp = ((minH + maxH) / 2).coerceAtLeast(170)
 
             val bitmap = WidgetCardRenderer.renderTasbeehWidgetBitmap(
                 context = context,

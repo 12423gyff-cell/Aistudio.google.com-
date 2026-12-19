@@ -14,7 +14,6 @@ import com.example.model.BeadStyle
 import com.example.model.TasbeehItem
 import com.example.model.TasbeehRepository
 import com.example.model.Zikr
-import com.example.ui.MisbahaCurve
 import com.example.ui.MosqueBoardTheme
 import com.example.ui.ZikrCardImageExporter
 import kotlin.math.PI
@@ -471,6 +470,45 @@ object WidgetCardRenderer {
      * - Glowing circular counter ring + 3 golden diamonds
      * - Curved Misbaha beads along the right & bottom arc + pure golden chalice & silk tassel
      */
+    /**
+     * Pure-Kotlin geometry & step math for the home screen Tasbeeh widget (JVM-testable).
+     * Guarantees every bead center stays safely inside the widget frame and far below top corner buttons.
+     */
+    internal object WidgetTasbeehGeometry {
+        fun beadSizeFor(w: Float, h: Float): Float = (min(w, h) * 0.094f).coerceIn(24f, 56f)
+
+        /**
+         * Quadratic/cubic control points of the safe symmetric lower cradle arc.
+         * All points remain within x ∈ [0.105w, 0.895w] and y ∈ [0.59h, 0.885h],
+         * keeping top buttons (y <= 0.20h) and all four rounded borders completely clear.
+         */
+        fun sampleCradleArcPoint(tRaw: Float, w: Float, h: Float): Triple<Float, Float, Float> {
+            val t = tRaw.coerceIn(0f, 1f)
+            val p0x = w * 0.895f; val p0y = h * 0.595f
+            val p1x = w * 0.835f; val p1y = h * 0.905f
+            val p2x = w * 0.165f; val p2y = h * 0.905f
+            val p3x = w * 0.105f; val p3y = h * 0.595f
+
+            val u = 1f - t
+            val x = u * u * u * p0x + 3f * u * u * t * p1x + 3f * u * t * t * p2x + t * t * t * p3x
+            val y = u * u * u * p0y + 3f * u * u * t * p1y + 3f * u * t * t * p2y + t * t * t * p3y
+
+            val dx = 3f * u * u * (p1x - p0x) + 6f * u * t * (p2x - p1x) + 3f * t * t * (p3x - p2x)
+            val dy = 3f * u * u * (p1y - p0y) + 6f * u * t * (p2y - p1y) + 3f * t * t * (p3y - p2y)
+            val tangentDeg = (kotlin.math.atan2(dy.toDouble(), dx.toDouble()) * 180.0 / PI).toFloat()
+            return Triple(x, y, tangentDeg)
+        }
+
+        /**
+         * Returns a crisp normalized travel fraction in [0f, 1f] so each tap noticeably advances
+         * the active bead across the center pull-gap and shifts the queue cleanly along the cord.
+         */
+        fun activeBeadProgressForTap(currentCount: Int): Float {
+            if (currentCount <= 0) return 0f
+            return ((currentCount - 1) % 4 + 1) / 4f
+        }
+    }
+
     fun renderTasbeehWidgetBitmap(
         context: Context,
         widthDp: Int,
@@ -513,18 +551,130 @@ object WidgetCardRenderer {
             canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), fallbackBg)
         }
 
-        // Subtle atmospheric veil
+        // Balanced atmospheric veil for crisp Arabic readability
         val veil = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, 0f, h.toFloat(),
-                intArrayOf(Color.argb(65, 4, 11, 24), Color.argb(25, 4, 11, 24), Color.argb(55, 4, 11, 24)),
+                intArrayOf(Color.argb(95, 4, 11, 24), Color.argb(55, 4, 11, 24), Color.argb(95, 4, 11, 24)),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
         canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), veil)
 
-        // 2. Curved Misbaha Bead String + Pure Golden Tassel
+        // 2. Centered Content Axis (zero skew, zero corner overlap)
+        val contentCenterX = w * 0.50f
+        val goldColor = Color.parseColor("#E8BC66")
+        val brightGoldColor = Color.parseColor("#FFD885")
+        val ivoryColor = Color.parseColor("#FDF8EC")
+
+        // Golden Islamic Arch Ornament + "ذكّرني" centered between the two top corner buttons
+        val archTopY = h * 0.042f
+        val archW = w * 0.36f
+        val archH = h * 0.048f
+        val archPath = Path().apply {
+            val left = contentCenterX - archW / 2f
+            val right = contentCenterX + archW / 2f
+            val base = archTopY + archH * 0.85f
+            moveTo(left, base)
+            lineTo(contentCenterX - archW * 0.24f, base)
+            cubicTo(
+                contentCenterX - archW * 0.12f, archTopY + archH * 0.78f,
+                contentCenterX - archW * 0.05f, archTopY + archH * 0.34f,
+                contentCenterX, archTopY
+            )
+            cubicTo(
+                contentCenterX + archW * 0.05f, archTopY + archH * 0.34f,
+                contentCenterX + archW * 0.12f, archTopY + archH * 0.78f,
+                contentCenterX + archW * 0.24f, base
+            )
+            lineTo(right, base)
+        }
+        val archPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = brightGoldColor
+            style = Paint.Style.STROKE
+            strokeWidth = max(2f, min(w, h) * 0.0044f)
+            strokeCap = Paint.Cap.ROUND
+        }
+        canvas.drawPath(archPath, archPaint)
+        drawEightPointRosette(canvas, contentCenterX, archTopY + archH * 0.68f, max(5f, min(w, h) * 0.014f), brightGoldColor)
+
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+            color = ivoryColor
+            textAlign = Paint.Align.CENTER
+            textSize = (min(w, h) * 0.056f).coerceIn(18f, 34f)
+        }
+        val titleBaseline = archTopY + archH + titlePaint.textSize * 0.92f
+        canvas.drawText("ذكّرني", contentCenterX, titleBaseline, titlePaint)
+
+        // 3. Generous Centered Frosted Navy-Gold Dhikr Glass Plaque (auto-fits full text without mid-word clipping)
+        val plaqueTop = max(titleBaseline + h * 0.022f, h * 0.165f)
+        val plaqueW = w * 0.87f
+        val plaqueLeft = contentCenterX - plaqueW / 2f
+        val plaqueRight = contentCenterX + plaqueW / 2f
+        val plaqueH = (h * 0.245f).coerceIn(88f, 200f)
+        val plaqueBottom = plaqueTop + plaqueH
+        val plaqueRect = RectF(plaqueLeft, plaqueTop, plaqueRight, plaqueBottom)
+        val plaqueRadius = min(w, h) * 0.044f
+
+        val plaqueFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                plaqueLeft, plaqueTop, plaqueRight, plaqueBottom,
+                intArrayOf(
+                    Color.parseColor("#DC071327"),
+                    Color.parseColor("#CC0E203F"),
+                    Color.parseColor("#DF08152B")
+                ),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val plaqueStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = goldColor
+            style = Paint.Style.STROKE
+            strokeWidth = max(2f, min(w, h) * 0.0046f)
+        }
+        canvas.drawRoundRect(plaqueRect, plaqueRadius, plaqueRadius, plaqueFill)
+        canvas.drawRoundRect(plaqueRect, plaqueRadius, plaqueRadius, plaqueStroke)
+
+        val rosetteR = max(6f, min(w, h) * 0.015f)
+        drawEightPointRosette(canvas, plaqueRect.left, plaqueRect.centerY(), rosetteR, brightGoldColor)
+        drawEightPointRosette(canvas, plaqueRect.right, plaqueRect.centerY(), rosetteR, brightGoldColor)
+
+        val innerPadX = max(18f, plaqueW * 0.065f)
+        val innerPadY = max(10f, plaqueH * 0.08f)
+        val innerTextW = (plaqueW - innerPadX * 2f).toInt().coerceAtLeast(100)
+        val subText = item.title.ifBlank { item.category }
+        val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+            color = Color.parseColor("#D8FFD885")
+            textSize = (min(w, h) * 0.032f).coerceIn(12f, 20f)
+        }
+        val subLayout = buildRtlLayout(subText, subPaint, innerTextW, maxLines = 1)
+        val availableDhikrH = (plaqueH - innerPadY * 2f - subLayout.height - 6f).coerceAtLeast(36f)
+        val startDhikrSize = (min(w, h) * 0.056f).coerceIn(18f, 34f)
+        val minDhikrSize = 11.5f
+        val (dhikrLayout, _) = fitRtlTextLayout(
+            text = item.text,
+            typeface = tf,
+            color = ivoryColor,
+            widthPx = innerTextW,
+            maxHeightPx = availableDhikrH,
+            maxLines = 3,
+            startSizePx = startDhikrSize,
+            minSizePx = minDhikrSize
+        )
+
+        val totalPlaqueTextH = dhikrLayout.height + 6f + subLayout.height
+        val textStartY = plaqueRect.top + max(6f, (plaqueH - totalPlaqueTextH) / 2f)
+
+        canvas.save()
+        canvas.translate(plaqueLeft + innerPadX, textStartY)
+        dhikrLayout.draw(canvas)
+        canvas.translate(0f, dhikrLayout.height + 6f)
+        subLayout.draw(canvas)
+        canvas.restore()
+
+        // 4. Safe Lower Cradle Misbaha Bead Arc + Tactile Pull Motion
         drawWidgetMisbahaBeads(
             context = context,
             canvas = canvas,
@@ -534,135 +684,25 @@ object WidgetCardRenderer {
             currentCount = currentCount
         )
 
-        // 3. Content Axis (shifted slightly left of the right-hand bead column: centerX = w * 0.44f)
-        val contentCenterX = w * 0.44f
-        val goldColor = Color.parseColor("#E8BC66")
-        val brightGoldColor = Color.parseColor("#FFD885")
-        val ivoryColor = Color.parseColor("#FDF8EC")
-
-        // Golden Islamic Arch Ornament + "ذكّرني"
-        val archTopY = h * 0.045f
-        val archW = w * 0.46f
-        val archH = h * 0.055f
-        val archPath = Path().apply {
-            val left = contentCenterX - archW / 2f
-            val right = contentCenterX + archW / 2f
-            val base = archTopY + archH * 0.82f
-            moveTo(left, base)
-            lineTo(contentCenterX - archW * 0.22f, base)
-            cubicTo(
-                contentCenterX - archW * 0.12f, archTopY + archH * 0.78f,
-                contentCenterX - archW * 0.05f, archTopY + archH * 0.34f,
-                contentCenterX, archTopY
-            )
-            cubicTo(
-                contentCenterX + archW * 0.05f, archTopY + archH * 0.34f,
-                contentCenterX + archW * 0.12f, archTopY + archH * 0.78f,
-                contentCenterX + archW * 0.22f, base
-            )
-            lineTo(right, base)
-        }
-        val archPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = brightGoldColor
-            style = Paint.Style.STROKE
-            strokeWidth = max(2f, min(w, h) * 0.0045f)
-            strokeCap = Paint.Cap.ROUND
-        }
-        canvas.drawPath(archPath, archPaint)
-        drawEightPointRosette(canvas, contentCenterX, archTopY + archH * 0.65f, max(6f, min(w, h) * 0.016f), brightGoldColor)
-
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
-            color = ivoryColor
-            textAlign = Paint.Align.CENTER
-            textSize = (min(w, h) * 0.062f).coerceIn(20f, 38f)
-        }
-        val titleBaseline = archTopY + archH + titlePaint.textSize * 0.95f
-        canvas.drawText("ذكّرني", contentCenterX, titleBaseline, titlePaint)
-
-        // 4. Central Frosted Navy-Gold Dhikr Glass Plaque
-        val plaqueTop = titleBaseline + max(10f, h * 0.024f)
-        val plaqueW = w * 0.76f
-        val plaqueLeft = (contentCenterX - plaqueW / 2f).coerceAtLeast(w * 0.035f)
-        val plaqueRight = plaqueLeft + plaqueW
-        val plaqueH = (h * 0.255f).coerceIn(96f, 210f)
-        val plaqueBottom = plaqueTop + plaqueH
-        val plaqueRect = RectF(plaqueLeft, plaqueTop, plaqueRight, plaqueBottom)
-        val plaqueRadius = min(w, h) * 0.048f
-
-        val plaqueFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                plaqueLeft, plaqueTop, plaqueRight, plaqueBottom,
-                intArrayOf(
-                    Color.parseColor("#D4071327"),
-                    Color.parseColor("#C20E203F"),
-                    Color.parseColor("#D808152B")
-                ),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        val plaqueStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = goldColor
-            style = Paint.Style.STROKE
-            strokeWidth = max(2.2f, min(w, h) * 0.005f)
-        }
-        canvas.drawRoundRect(plaqueRect, plaqueRadius, plaqueRadius, plaqueFill)
-        canvas.drawRoundRect(plaqueRect, plaqueRadius, plaqueRadius, plaqueStroke)
-
-        // Left & Right 8-point golden floral rosettes on the plaque border midpoints
-        val rosetteR = max(7f, min(w, h) * 0.018f)
-        drawEightPointRosette(canvas, plaqueRect.left, plaqueRect.centerY(), rosetteR, brightGoldColor)
-        drawEightPointRosette(canvas, plaqueRect.right, plaqueRect.centerY(), rosetteR, brightGoldColor)
-
-        // Vocalized Dhikr Text + Subtitle inside plaque
-        val innerPadX = max(16f, plaqueW * 0.07f)
-        val innerTextW = (plaqueW - innerPadX * 2f).toInt().coerceAtLeast(100)
-        val dhikrPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
-            color = ivoryColor
-            textSize = when {
-                item.text.length > 80 -> (min(w, h) * 0.042f).coerceIn(15f, 26f)
-                item.text.length > 35 -> (min(w, h) * 0.050f).coerceIn(17f, 30f)
-                else -> (min(w, h) * 0.064f).coerceIn(21f, 38f)
-            }
-        }
-        val dhikrLayout = buildRtlLayout(item.text, dhikrPaint, innerTextW, maxLines = 2)
-
-        val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
-            color = Color.parseColor("#E6FDF8EC")
-            textSize = (min(w, h) * 0.036f).coerceIn(13f, 22f)
-        }
-        val subText = item.title.ifBlank { item.category }
-        val subLayout = buildRtlLayout(subText, subPaint, innerTextW, maxLines = 1)
-
-        val totalPlaqueTextH = dhikrLayout.height + 6f + subLayout.height
-        val textStartY = plaqueRect.top + max(8f, (plaqueH - totalPlaqueTextH) / 2f)
-
-        canvas.save()
-        canvas.translate(plaqueLeft + innerPadX, textStartY)
-        dhikrLayout.draw(canvas)
-        canvas.translate(0f, dhikrLayout.height + 6f)
-        subLayout.draw(canvas)
-        canvas.restore()
-
-        // 5. Glowing Circular Counter Ring + 3 Golden Diamonds
-        val ringRadius = (min(w, h) * 0.145f).coerceIn(44f, 92f)
-        val ringCenterY = plaqueBottom + max(14f, h * 0.038f) + ringRadius
+        // 5. Centered Glowing Circular Counter Ring + 3 Golden Diamonds (clear above lower bead arc)
+        val ringRadius = min(w * 0.16f, h * 0.128f).coerceIn(38f, 82f)
+        val ringCenterY = plaqueBottom + max(12f, h * 0.032f) + ringRadius
         val ringCenter = PointF(contentCenterX, ringCenterY)
 
         val ringFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = RadialGradient(
                 ringCenter.x, ringCenter.y, ringRadius,
-                Color.parseColor("#A80A1934"),
-                Color.parseColor("#D8061124"),
+                Color.parseColor("#C20A1934"),
+                Color.parseColor("#E6061124"),
                 Shader.TileMode.CLAMP
             )
         }
         canvas.drawCircle(ringCenter.x, ringCenter.y, ringRadius, ringFill)
 
         val ringTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(60, 255, 255, 255)
+            color = Color.argb(65, 255, 255, 255)
             style = Paint.Style.STROKE
-            strokeWidth = max(2f, ringRadius * 0.035f)
+            strokeWidth = max(2f, ringRadius * 0.038f)
         }
         canvas.drawCircle(ringCenter.x, ringCenter.y, ringRadius, ringTrack)
 
@@ -676,15 +716,15 @@ object WidgetCardRenderer {
                 ringCenter.y + ringRadius
             )
             val arcGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(90, 255, 216, 133)
+                color = Color.argb(95, 255, 216, 133)
                 style = Paint.Style.STROKE
-                strokeWidth = max(6f, ringRadius * 0.14f)
+                strokeWidth = max(5f, ringRadius * 0.14f)
                 strokeCap = Paint.Cap.ROUND
             }
             val arcStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = brightGoldColor
                 style = Paint.Style.STROKE
-                strokeWidth = max(3f, ringRadius * 0.065f)
+                strokeWidth = max(3f, ringRadius * 0.068f)
                 strokeCap = Paint.Cap.ROUND
             }
             canvas.drawArc(arcRect, -90f, sweep, false, arcGlow)
@@ -696,29 +736,28 @@ object WidgetCardRenderer {
             val tipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#FFFBF0")
             }
-            canvas.drawCircle(tipX, tipY, max(3.5f, ringRadius * 0.07f), tipPaint)
+            canvas.drawCircle(tipX, tipY, max(3.5f, ringRadius * 0.072f), tipPaint)
         }
 
-        // Counter number & target label inside ring
         val countPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
             color = ivoryColor
             textAlign = Paint.Align.CENTER
-            textSize = (ringRadius * (if (currentCount >= 1000) 0.62f else 0.78f)).coerceIn(22f, 56f)
+            textSize = (ringRadius * (if (currentCount >= 1000) 0.60f else 0.76f)).coerceIn(20f, 52f)
         }
         val modePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
-            color = if (targetCount != null) Color.parseColor("#DDFDF8EC") else brightGoldColor
+            color = if (targetCount != null) Color.parseColor("#E0FDF8EC") else brightGoldColor
             textAlign = Paint.Align.CENTER
-            textSize = (ringRadius * 0.24f).coerceIn(12f, 20f)
+            textSize = (ringRadius * 0.24f).coerceIn(11f, 19f)
         }
-        canvas.drawText(currentCount.toString(), ringCenter.x, ringCenter.y + countPaint.textSize * 0.16f, countPaint)
+        canvas.drawText(currentCount.toString(), ringCenter.x, ringCenter.y + countPaint.textSize * 0.14f, countPaint)
         val modeLabel = targetCount?.let { "من $it" } ?: "عداد مفتوح"
         canvas.drawText(modeLabel, ringCenter.x, ringCenter.y + ringRadius * 0.56f, modePaint)
 
-        // 3 Golden Diamonds below ring
+        // 3 Golden Diamonds neatly beneath the counter ring
         val litDiamonds = TasbeehRepository.computeDiamondLitCount(currentCount, targetCount)
-        val diamondY = ringCenter.y + ringRadius + max(12f, h * 0.032f)
-        val diamondR = max(5.5f, min(w, h) * 0.015f)
-        val diamondGap = diamondR * 3.6f
+        val diamondY = min(ringCenter.y + ringRadius + max(10f, h * 0.028f), h * 0.745f)
+        val diamondR = max(5f, min(w, h) * 0.014f)
+        val diamondGap = diamondR * 3.5f
         for (i in 1..3) {
             val dx = ringCenter.x + (i - 2) * diamondGap
             val dPath = Path().apply {
@@ -740,7 +779,7 @@ object WidgetCardRenderer {
         // Outer golden border frame
         val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = goldColor
-            alpha = 175
+            alpha = 185
             style = Paint.Style.STROKE
             strokeWidth = max(2.2f, min(w, h) * 0.005f)
         }
@@ -767,107 +806,117 @@ object WidgetCardRenderer {
         val spacerBmp = try { BitmapFactory.decodeResource(context.resources, R.drawable.tasbeeh_spacer_gold) } catch (_: Exception) { null }
         val tasselBmp = try { BitmapFactory.decodeResource(context.resources, R.drawable.tasbeeh_tassel) } catch (_: Exception) { null }
 
-        val curve = MisbahaCurve(w, h)
-        val beadSize = (w * 0.142f).coerceIn(36f, 84f)
-        val spacerW = beadSize * 0.34f
-        val spacerH = beadSize * 0.25f
-        val pitch = beadSize + spacerH * 0.85f
+        val beadSize = WidgetTasbeehGeometry.beadSizeFor(w, h)
         val angleOffset = if (beadStyle == BeadStyle.AMBER) -90f else 0f
 
-        // 1. Braided crimson-gold cord path
+        // 1. Braided crimson-gold cradle cord strictly inside safe margins
         val cordPath = Path()
-        var s = 0f
-        var first = true
-        while (s <= curve.totalLength) {
-            val pt = curve.pointAt(s)
-            if (first) {
-                cordPath.moveTo(pt.x, pt.y)
-                first = false
-            } else {
-                cordPath.lineTo(pt.x, pt.y)
-            }
-            s += 8f
+        val samples = 60
+        for (i in 0..samples) {
+            val (px, py, _) = WidgetTasbeehGeometry.sampleCradleArcPoint(i.toFloat() / samples, w, h)
+            if (i == 0) cordPath.moveTo(px, py) else cordPath.lineTo(px, py)
         }
         val cordPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#9E2B25")
+            color = Color.parseColor("#A52E28")
             style = Paint.Style.STROKE
-            strokeWidth = max(4f, beadSize * 0.11f)
+            strokeWidth = max(3.5f, beadSize * 0.13f)
             strokeCap = Paint.Cap.ROUND
         }
         val cordHighlight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#66FFD885")
+            color = Color.parseColor("#88FFD885")
             style = Paint.Style.STROKE
-            strokeWidth = max(1.5f, beadSize * 0.04f)
+            strokeWidth = max(1.4f, beadSize * 0.045f)
+            strokeCap = Paint.Cap.ROUND
         }
         canvas.drawPath(cordPath, cordPaint)
         canvas.drawPath(cordPath, cordHighlight)
 
-        // 2. Pure golden chalice + silk tassel cropped from tasbeeh_tassel (bottom 50%)
+        // End caps anchoring the cord ends neatly inside the frame
+        val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E8BC66") }
+        val (sX, sY, _) = WidgetTasbeehGeometry.sampleCradleArcPoint(0f, w, h)
+        val (eX, eY, _) = WidgetTasbeehGeometry.sampleCradleArcPoint(1f, w, h)
+        canvas.drawCircle(sX, sY, max(3.5f, beadSize * 0.14f), capPaint)
+        canvas.drawCircle(eX, eY, max(3.5f, beadSize * 0.14f), capPaint)
+
+        // 2. Subtle compact golden tassel anchored cleanly on the right end without clipping bottom edge
         if (tasselBmp != null) {
-            val tasselAnchor = curve.pointAt(curve.totalLength * 0.72f)
             val srcTopY = (tasselBmp.height * 0.504f).roundToInt().coerceIn(0, tasselBmp.height - 1)
             val srcCropH = (tasselBmp.height - srcTopY).coerceAtLeast(1)
-            val tasselH = (h * 0.215f).coerceIn(72f, 220f)
+            val tasselH = (h * 0.17f).coerceIn(48f, 128f)
             val tasselW = tasselH * (tasselBmp.width.toFloat() / srcCropH.toFloat())
+            val anchorX = sX.coerceIn(tasselW / 2f + 8f, w - tasselW / 2f - 8f)
+            val anchorY = (sY + beadSize * 0.18f).coerceAtMost(h - tasselH - 12f)
             val srcRect = Rect(0, srcTopY, tasselBmp.width, tasselBmp.height)
-            val dstRect = RectF(
-                tasselAnchor.x - tasselW / 2f,
-                tasselAnchor.y + beadSize * 0.34f,
-                tasselAnchor.x + tasselW / 2f,
-                tasselAnchor.y + beadSize * 0.34f + tasselH
-            )
+            val dstRect = RectF(anchorX - tasselW / 2f, anchorY, anchorX + tasselW / 2f, anchorY + tasselH)
             canvas.drawBitmap(tasselBmp, srcRect, dstRect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         }
 
-        // 3. Draw beads along the J-curve with a subtle pull gap
-        val gapStart = curve.totalLength * 0.44f
-        val gapWidth = pitch * 0.92f
-        val gapEnd = gapStart + gapWidth
-        val phaseShift = ((currentCount % 4) * 0.22f) * pitch
-
+        // 3. Draw evenly-spaced beads in two queues separated by a pull-gap that advances clearly per tap
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val aspect = beadBmp.width.toFloat() / beadBmp.height.toFloat().coerceAtLeast(1f)
         val drawW = if (aspect >= 1f) beadSize * aspect else beadSize
         val drawH = if (aspect >= 1f) beadSize else beadSize / aspect
+        val spacerW = beadSize * 0.30f
+        val spacerH = beadSize * 0.22f
 
-        fun drawSingleBead(dist: Float, drawSpacer: Boolean) {
-            val pt = curve.pointAt(dist)
-            if (drawSpacer && spacerBmp != null) {
-                val spDist = dist + beadSize * 0.54f
-                if (spDist in 0f..curve.totalLength) {
-                    val sp = curve.pointAt(spDist)
-                    canvas.save()
-                    canvas.rotate(sp.tangentDeg - 90f, sp.x, sp.y)
-                    val sRect = RectF(sp.x - spacerW / 2f, sp.y - spacerH / 2f, sp.x + spacerW / 2f, sp.y + spacerH / 2f)
-                    canvas.drawBitmap(spacerBmp, null, sRect, paint)
-                    canvas.restore()
+        val tapProgress = WidgetTasbeehGeometry.activeBeadProgressForTap(currentCount)
+        // Queue micro-shift visibly steps beads toward the pulled side on each tap
+        val queueShift = tapProgress * 0.028f
+
+        // Right waiting queue (5 beads along t = 0.06..0.38)
+        val rightSlots = listOf(0.06f, 0.14f, 0.22f, 0.30f, 0.38f)
+        // Left collected queue (5 beads along t = 0.62..0.94)
+        val leftSlots = listOf(0.62f, 0.70f, 0.78f, 0.86f, 0.94f)
+        val activeT = 0.43f + tapProgress * 0.14f // travels visibly across the center pull-gap on every tap
+
+        fun drawBeadAt(t: Float, isActive: Boolean = false, drawSpacerAfter: Boolean = false) {
+            val (px, py, tangentDeg) = WidgetTasbeehGeometry.sampleCradleArcPoint(t, w, h)
+            if (isActive) {
+                // Radiant golden halo highlights the bead being pulled on the current tasbeeh tap
+                val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = RadialGradient(
+                        px, py, beadSize * 0.82f,
+                        intArrayOf(Color.argb(175, 255, 224, 140), Color.argb(0, 255, 224, 140)),
+                        floatArrayOf(0f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
                 }
+                canvas.drawCircle(px, py, beadSize * 0.82f, halo)
             }
+            if (drawSpacerAfter && spacerBmp != null) {
+                val (sx, sy, st) = WidgetTasbeehGeometry.sampleCradleArcPoint(t + 0.04f, w, h)
+                canvas.save()
+                canvas.rotate(st - 90f, sx, sy)
+                canvas.drawBitmap(spacerBmp, null, RectF(sx - spacerW / 2f, sy - spacerH / 2f, sx + spacerW / 2f, sy + spacerH / 2f), paint)
+                canvas.restore()
+            }
+            val scale = if (isActive) 1.14f else 1f
             canvas.save()
-            canvas.rotate(pt.tangentDeg + angleOffset, pt.x, pt.y)
-            val bRect = RectF(pt.x - drawW / 2f, pt.y - drawH / 2f, pt.x + drawW / 2f, pt.y + drawH / 2f)
-            canvas.drawBitmap(beadBmp, null, bRect, paint)
+            canvas.rotate(tangentDeg + angleOffset, px, py)
+            canvas.drawBitmap(
+                beadBmp,
+                null,
+                RectF(
+                    px - (drawW * scale) / 2f,
+                    py - (drawH * scale) / 2f,
+                    px + (drawW * scale) / 2f,
+                    py + (drawH * scale) / 2f
+                ),
+                paint
+            )
             canvas.restore()
         }
 
-        val upperCount = ((gapStart + pitch) / pitch).toInt().coerceAtLeast(5)
-        for (i in upperCount downTo 1) {
-            val d = gapStart - i * pitch + phaseShift * 0.25f
-            if (d >= -beadSize && d <= gapStart) {
-                drawSingleBead(d, drawSpacer = i > 1)
-            }
+        // Highlight alternating resting bead cue with count parity
+        val showRightSpacers = true
+        for ((idx, baseT) in rightSlots.withIndex()) {
+            drawBeadAt((baseT + queueShift).coerceIn(0.04f, 0.41f), drawSpacerAfter = showRightSpacers && idx < rightSlots.lastIndex)
         }
-
-        val lowerCount = ((curve.totalLength - gapEnd + pitch * 2f) / pitch).toInt().coerceAtLeast(5)
-        for (i in 0..lowerCount) {
-            val d = gapEnd + i * pitch + phaseShift * 0.25f
-            if (d >= gapEnd - pitch * 0.1f && d <= curve.totalLength + beadSize) {
-                drawSingleBead(d, drawSpacer = true)
-            }
+        for ((idx, baseT) in leftSlots.withIndex()) {
+            drawBeadAt((baseT + queueShift * 0.5f).coerceIn(0.59f, 0.96f), drawSpacerAfter = idx < leftSlots.lastIndex)
         }
-
-        // Active bead inside gap
-        drawSingleBead(gapStart + gapWidth * 0.52f, drawSpacer = false)
+        // Active pulled bead sliding visibly through the center pull-gap
+        drawBeadAt(activeT, isActive = true)
 
         if (!beadBmp.isRecycled) beadBmp.recycle()
         if (spacerBmp != null && !spacerBmp.isRecycled) spacerBmp.recycle()
@@ -908,6 +957,41 @@ object WidgetCardRenderer {
         val top = (dstH - scaledH) / 2f
         val dstRect = RectF(left, top, left + scaledW, top + scaledH)
         canvas.drawBitmap(src, null, dstRect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    }
+
+    private fun fitRtlTextLayout(
+        text: String,
+        typeface: Typeface,
+        color: Int,
+        widthPx: Int,
+        maxHeightPx: Float,
+        maxLines: Int,
+        startSizePx: Float,
+        minSizePx: Float
+    ): Pair<StaticLayout, Float> {
+        var size = startSizePx
+        while (size >= minSizePx) {
+            val p = TextPaint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(typeface).apply {
+                this.color = color
+                this.textSize = size
+            }
+            val layout = StaticLayout.Builder
+                .obtain(text, 0, text.length, p, widthPx.coerceAtLeast(60))
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setLineSpacing(0f, 1.14f)
+                .setIncludePad(false)
+                .build()
+            if (layout.lineCount <= maxLines && layout.height <= maxHeightPx) {
+                return layout to size
+            }
+            size -= 1.25f
+        }
+        val finalPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(typeface).apply {
+            this.color = color
+            this.textSize = minSizePx
+        }
+        return buildRtlLayout(text, finalPaint, widthPx, maxLines) to minSizePx
     }
 
     private fun buildRtlLayout(

@@ -134,6 +134,14 @@ object PropheticDuasRepository {
             "ayyub_oasis" -> R.drawable.img_prophet_ayyub_oasis_1796719756316
             "sulayman_palace" -> R.drawable.img_prophet_sulayman_palace_1796719756653
             "zakariyya_mihrab" -> R.drawable.img_prophet_zakariyya_mihrab_1796719757919
+            "ibrahim_sanctuary" -> R.drawable.dua_ibrahim_sanctuary_1797712023156
+            "yaqub_yusuf" -> R.drawable.dua_yaqub_yusuf_1797712021468
+            "prophets_desert" -> R.drawable.dua_prophets_desert_1797712022331
+            "kahf_light" -> R.drawable.dua_kahf_light_1797712024132
+            "companions_lantern" -> R.drawable.dua_companions_lantern_1797712024810
+            "rabbana_quran" -> R.drawable.dua_rabbana_quran_1797712046634
+            "angels_sky" -> R.drawable.dua_angels_sky_1797712048672
+            "aisha_courtyard" -> R.drawable.dua_aisha_courtyard_1797712050106
             "kaaba_lanterns" -> R.drawable.bg_kaaba_lanterns_1789062289146
             "makkah_clock" -> R.drawable.bg_makkah_clock_1789062274864
             "isfahan_dome" -> R.drawable.bg_isfahan_dome_1789062251088

@@ -11,33 +11,37 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/widget_tasbeeh_label"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
 
     <!-- Subtle top-right button (start in RTL) to open full TasbeehScreen -->
     <TextView
         android:id="@+id/widget_tasbeeh_open_btn"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:layout_gravity="top|start"
-        android:layout_margin="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="8dp"
         android:background="@drawable/widget_btn_surface_pill"
+        android:contentDescription="@string/widget_tasbeeh_label"
         android:gravity="center"
         android:text="↗"
         android:textColor="#F8D882"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <!-- Subtle top-left button (end in RTL) to reset counter -->
     <TextView
         android:id="@+id/widget_tasbeeh_reset_btn"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:layout_gravity="top|end"
-        android:layout_margin="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
         android:background="@drawable/widget_btn_surface_pill"
+        android:contentDescription="تصفير العداد"
         android:gravity="center"
         android:text="↻"
         android:textColor="#F8D882"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 </FrameLayout>

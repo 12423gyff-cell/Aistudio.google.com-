@@ -122,16 +122,14 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
             
             if (currentRoute == "categories" || currentRoute == "prophetic_duas" || currentRoute == "favorites" || currentRoute == "settings") {
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .height(84.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -140,7 +138,9 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .height(76.dp)
                             .padding(horizontal = 4.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
@@ -242,13 +242,27 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                 )
             }
             
-            // Main navigation content (allow full-bleed edge-to-edge for the cosmic Tasbeeh screen)
+            // Main navigation content: full edge-to-edge on all routes so screen backgrounds
+            // extend seamlessly under the status bar / camera notch and system navigation bar.
+            // Inner Scaffolds own top/bottom system bar insets; outer Scaffold only reserves bottom bar height on tab routes.
             val currentNavEntry by navController.currentBackStackEntryAsState()
-            val isFullBleedRoute = currentNavEntry?.destination?.route == "tasbeeh"
+            val currentRoute = currentNavEntry?.destination?.route
+            val isTabRoute = currentRoute == "categories" ||
+                currentRoute == "prophetic_duas" ||
+                currentRoute == "favorites" ||
+                currentRoute == "settings"
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (isFullBleedRoute) Modifier else Modifier.padding(paddingValues))
+                    .then(
+                        if (isTabRoute) {
+                            Modifier
+                                .padding(paddingValues)
+                                .consumeWindowInsets(paddingValues)
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
                 NavHost(navController = navController, startDestination = "categories") {
                     composable("categories") {
@@ -379,6 +393,9 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                             favorites = propheticFavorites,
                             onChapterClick = { chapterId ->
                                 navController.navigate("prophetic_chapter/$chapterId")
+                            },
+                            onQuickSubGroupClick = { chId, sgId ->
+                                navController.navigate("prophetic_subgroup/$chId/${android.net.Uri.encode(sgId)}")
                             },
                             onToggleFavorite = { duaId ->
                                 com.example.model.PropheticDuasRepository.toggleFavorite(context, duaId)

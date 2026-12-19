@@ -116,7 +116,7 @@
           "id": "sg_ibrahim",
           "title": "إبراهيم الخليل عليه السلام",
           "subtitle": "10 دعوات خالدة في بناء الكعبة والأمن والرزق والصلاة والذرية والمغفرة والحكمة",
-          "imageKey": "kaaba_lanterns",
+          "imageKey": "ibrahim_sanctuary",
           "intro": "إمام الحنفاء وخليل الرحمن عليه السلام، تزخر سور القرآن الكريم بدعواته المباركة في مكة والشام، التي جمعت خير الدنيا والآخرة والذرية والبلد الأمين.",
           "items": [
             {
@@ -131,7 +131,7 @@
               "sourceReference": "سورة البقرة: 127",
               "meaningAndBenefit": "قال وهيب بن الورد وهو يقرأ هذه الآية ويبكي: يا خليل الرحمن ترفع قوائم بيت الرحمن وأنت مشفق ألا يتقبل منك! فالمؤمن يعمل الصالحات ويسأل الله القبول.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_2",
@@ -145,7 +145,7 @@
               "sourceReference": "سورة البقرة: 128-129",
               "meaningAndBenefit": "يعلّم المسلم أن يمتد دعاؤه ليشمل صلاح الأجيال القادمة وبقاء الهداية والعلم في ذريته وأمته.",
               "scholarlyNote": "",
-              "imageKey": "makkah_clock"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_3",
@@ -159,7 +159,7 @@
               "sourceReference": "سورة إبراهيم: 35 — سورة البقرة: 126",
               "meaningAndBenefit": "قال إبراهيم التيمي: ومن يأمن البلاء بعد إبراهيم! فالدعاء بالأمان للبلاد وبسلامة العقيدة من أعظم القربات.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_4",
@@ -173,7 +173,7 @@
               "sourceReference": "سورة إبراهيم: 37",
               "meaningAndBenefit": "يبين أن الغاية الكبرى من الاستقرار والرزق هي إقامة الصلاة وشكر الله تعالى، وأن الصدق في التوكل يفتح أبواب الرزق من حيث لا يُحتسب.",
               "scholarlyNote": "",
-              "imageKey": "makkah_clock"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_5",
@@ -187,7 +187,7 @@
               "sourceReference": "سورة إبراهيم: 40",
               "meaningAndBenefit": "من أجمل الأدعية اليومية للآباء والأمهات؛ ليحفظ الله أبناءهم بالمحافظة على الصلاة واستقامتهم عليها.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_6",
@@ -201,7 +201,7 @@
               "sourceReference": "سورة إبراهيم: 41",
               "meaningAndBenefit": "دعاء عظيم يُردّد في السجود وأدبار الصلوات؛ يجمع بر الوالدين وحب الخير لجميع المؤمنين يوم القيامة.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_7",
@@ -215,7 +215,7 @@
               "sourceReference": "سورة الصافات: 100-101",
               "meaningAndBenefit": "دعاء مختصر عظيم الأثر لمن يرجو الذرية؛ إذ قيّد الطلب بالصلاح لأن بركة الولد في صلاحه ودينه.",
               "scholarlyNote": "",
-              "imageKey": "garden_fountain"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_8",
@@ -229,7 +229,7 @@
               "sourceReference": "سورة الشعراء: 83-85",
               "meaningAndBenefit": "استجاب الله له فصار جميع أهل الملل يُثنون عليه ويصلّي عليه المسلمون في كل تشهد في صلواتهم!",
               "scholarlyNote": "",
-              "imageKey": "isfahan_dome"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_9",
@@ -243,7 +243,7 @@
               "sourceReference": "سورة الشعراء: 87-89",
               "meaningAndBenefit": "يذكّر المؤمن بتعاهد قلبه وتنقيته من الحسد والرياء وسؤال الله الستر والأمان يوم العرض الأكبر.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "p_ibrahim_10",
@@ -257,7 +257,7 @@
               "sourceReference": "سورة الممتحنة: 4-5",
               "meaningAndBenefit": "من أعظم أدعية الثبات في زمن الفتن؛ يجمع التوكل والإنابة وطلب العزة والمغفرة.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "ibrahim_sanctuary"
             }
           ]
         },
@@ -265,7 +265,7 @@
           "id": "sg_yaqub_yusuf",
           "title": "يعقوب ويوسف عليهما السلام",
           "subtitle": "دعوات الصبر الجميل وبث الحزن والثبات على الإسلام والإلحاق بالصالحين",
-          "imageKey": "garden_fountain",
+          "imageKey": "yaqub_yusuf",
           "intro": "من أعذب مناجاة الصابرين والمُبتَلَين في القرآن؛ بين حزن يعقوب وبثّه شكواه إلى الله وحده، وبين شكر يوسف عليه السلام بعد التمكين والاجتماع.",
           "items": [
             {
@@ -280,7 +280,7 @@
               "sourceReference": "سورة يوسف: 86",
               "meaningAndBenefit": "الشكوى إلى الله تعالى لا تنافي الصبر الجميل، بل هي عين العبودية والتوكل وسبب انشراح الصدر وعودة الغائب.",
               "scholarlyNote": "",
-              "imageKey": "garden_fountain"
+              "imageKey": "yaqub_yusuf"
             },
             {
               "id": "p_yusuf_1",
@@ -294,7 +294,7 @@
               "sourceReference": "سورة يوسف: 33-34",
               "meaningAndBenefit": "أعظم منهج للشباب والمؤمنين عند تعرضهم لفتن الشهوات: الفرار إلى الله وطلب العصمة منه سبحانه لا الاغترار بالنفس.",
               "scholarlyNote": "",
-              "imageKey": "isfahan_dome"
+              "imageKey": "yaqub_yusuf"
             },
             {
               "id": "p_yusuf_2",
@@ -308,7 +308,7 @@
               "sourceReference": "سورة يوسف: 101",
               "meaningAndBenefit": "أجمل دعاء لحسن الخاتمة وتمام الشكر عند بلوغ النعم والنجاحات الدنيوية.",
               "scholarlyNote": "",
-              "imageKey": "sulayman_palace"
+              "imageKey": "yaqub_yusuf"
             }
           ]
         },
@@ -316,7 +316,7 @@
           "id": "sg_hud_lut_shuayb",
           "title": "هود ولوط وشعيب عليهم السلام",
           "subtitle": "دعوات التوكل والنجاة من الفساد وطلب الفتح بالحق",
-          "imageKey": "musa_sinai",
+          "imageKey": "prophets_desert",
           "intro": "مواقف ثبات عظيمة لأنبياء الله في مواجهة أقوامهم الطغاة؛ لجؤوا فيها إلى التوكل على الله وطلب النجاة والفتح بالحق.",
           "items": [
             {
@@ -331,7 +331,7 @@
               "sourceReference": "سورة هود: 56",
               "meaningAndBenefit": "تملأ القلب طمأنينة وشجاعة عند الخوف من الخلق؛ فمن علم أن نواصي الجميع بيد الله لم يخشَ أحداً سواه.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "prophets_desert"
             },
             {
               "id": "p_lut_1",
@@ -345,7 +345,7 @@
               "sourceReference": "سورة العنكبوت: 30 — سورة الشعراء: 169",
               "meaningAndBenefit": "دعاء مبارك لطلب حماية النفس والأسرة من بيئات الفساد والفتن الأخلاقية.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "prophets_desert"
             },
             {
               "id": "p_shuayb_1",
@@ -359,7 +359,7 @@
               "sourceReference": "سورة الأعراف: 89",
               "meaningAndBenefit": "دعاء نافع عند الخصومات والابتلاء في الحق، يجمع بين التوكل والاحتكام إلى عدل الله وفتحه.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "prophets_desert"
             }
           ]
         },
@@ -1341,14 +1341,14 @@
       "title": "أدعية «ربنا» وعباد الله في القرآن الكريم",
       "subtitle": "مجموعة شاملة لأدعية «ربنا» و«ربّ» في المصحف الشريف مع السورة والآية والقصة والفائدة",
       "filterTag": "قرآن",
-      "imageKey": "arch_calligraphy",
+      "imageKey": "rabbana_quran",
       "intro": "أعظم الأدعية القرآنية التي تضرع بها المؤمنون وأولو الألباب وعباد الرحمن وأصحاب الكهف وحملة العرش؛ مرتبة في أربع مجموعات واضحة.",
       "subGroups": [
         {
           "id": "sg_rabbana_hidayah",
           "title": "أدعية «ربنا» في الهداية والثبات والمغفرة",
           "subtitle": "أجمع أدعية المؤمنين في البقرة وآل عمران والحشر والتحريم",
-          "imageKey": "arch_calligraphy",
+          "imageKey": "rabbana_quran",
           "intro": "دعوات قرآنية خالدة افتُتحت بنداء «ربنا» لطلب الهداية والثبات على الإيمان والمغفرة والعفو والنصر.",
           "items": [
             {
@@ -1363,7 +1363,7 @@
               "sourceReference": "سورة البقرة: 201 — متفق عليه (البخاري ومسلم)",
               "meaningAndBenefit": "جمع كل خير مطلوب في الدنيا من عافية ورزق حلال وأسرة صالحة، وكل نعيم في الآخرة من رضوان وجنة ونجاة من النار.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_2",
@@ -1377,7 +1377,7 @@
               "sourceReference": "سورة البقرة: 286 — صحيح مسلم (125، 126)",
               "meaningAndBenefit": "من أعظم أدعية الأمة وقد تكفل الله بإجابتها، وتكفي قراءتها في الليل كفاية وحفظاً.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_3",
@@ -1391,7 +1391,7 @@
               "sourceReference": "سورة آل عمران: 8",
               "meaningAndBenefit": "أوثق دعاء للثبات على الاستقامة في زمن الشبهات وتقلّب الأحوال.",
               "scholarlyNote": "",
-              "imageKey": "isfahan_dome"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_4",
@@ -1405,7 +1405,7 @@
               "sourceReference": "سورة آل عمران: 16",
               "meaningAndBenefit": "التوسل بالإيمان والعمل الصالح من أعظم أسباب استجابة الدعاء ومغفرة الذنوب.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_5",
@@ -1419,7 +1419,7 @@
               "sourceReference": "سورة البقرة: 250 — وانظر آل عمران: 147",
               "meaningAndBenefit": "دعاء عظيم في مواقف الشدة والامتحان الصعب؛ يسأل فيه العبد صبراً يغمر القلب وثباتاً وتأييداً.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_6",
@@ -1433,7 +1433,7 @@
               "sourceReference": "سورة آل عمران: 147",
               "meaningAndBenefit": "يجمع بين محاسبة النفس على التقصير والإسراف وبين طلب الثبات والنصر.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_7",
@@ -1447,7 +1447,7 @@
               "sourceReference": "سورة الحشر: 10",
               "meaningAndBenefit": "بلسم للقلوب؛ يطهر الصدر من الحسد والشحناء ويجلب محبة الله ورأفته.",
               "scholarlyNote": "",
-              "imageKey": "garden_fountain"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_8",
@@ -1461,7 +1461,7 @@
               "sourceReference": "سورة التحريم: 8",
               "meaningAndBenefit": "دعاء رائع لطلب النور في القلب والبصيرة في الدنيا، وتمام النور على الصراط يوم القيامة.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "rabbana_quran"
             },
             {
               "id": "q_rab_9",
@@ -1475,7 +1475,7 @@
               "sourceReference": "سورة المؤمنون: 109",
               "meaningAndBenefit": "يسلي المؤمن عند الأذى ويجمعه على الإيمان والاستغفار ورجاء رحمة الله.",
               "scholarlyNote": "",
-              "imageKey": "madinah_arch"
+              "imageKey": "rabbana_quran"
             }
           ]
         },
@@ -1548,7 +1548,7 @@
           "id": "sg_rabbana_stories",
           "title": "أدعية أهل الكهف والسحرة وآسية وامرأة عمران والحواريين",
           "subtitle": "دعوات قرآنية خالدة لصالحين وصالحات استجاب الله لهم في أشد المواقف",
-          "imageKey": "isfahan_dome",
+          "imageKey": "kahf_light",
           "intro": "خلّد القرآن الكريم دعوات فتية آمنوا بربهم، وسحرة ثبتوا بعد إيمانهم، ونساء صالحات ضربن أروع الأمثلة في الصدق والتقوى.",
           "items": [
             {
@@ -1563,7 +1563,7 @@
               "sourceReference": "سورة الكهف: 10",
               "meaningAndBenefit": "من أعظم الأدعية عند الحيرة والشدة وطلب التوفيق والسداد في القرارات الصعبة.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "kahf_light"
             },
             {
               "id": "q_st_2",
@@ -1577,7 +1577,7 @@
               "sourceReference": "سورة الأعراف: 126",
               "meaningAndBenefit": "أصبحوا سحرةً في أول النهار وأمسوا شهداء بررةً في آخره؛ وهو دعاء الثبات وحسن الخاتمة عند الشدائد.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "kahf_light"
             },
             {
               "id": "q_st_3",
@@ -1591,7 +1591,7 @@
               "sourceReference": "سورة التحريم: 11",
               "meaningAndBenefit": "مثال عظيم لعلوّ الهمة في طلب القرب من الله والنجاة من الظلم وبيئة السوء.",
               "scholarlyNote": "",
-              "imageKey": "isfahan_dome"
+              "imageKey": "kahf_light"
             },
             {
               "id": "q_st_4",
@@ -1605,7 +1605,7 @@
               "sourceReference": "سورة آل عمران: 35-36 — وفي الصحيحين أثر هذه الإعاذة",
               "meaningAndBenefit": "أعظم دعاء للوالدين لتعويذ أولادهم وذرياتهم بالله من الشيطان الرجيم.",
               "scholarlyNote": "",
-              "imageKey": "zakariyya_mihrab"
+              "imageKey": "kahf_light"
             },
             {
               "id": "q_st_5",
@@ -1619,7 +1619,7 @@
               "sourceReference": "سورة آل عمران: 53",
               "meaningAndBenefit": "دعاء مبارك لتثبيت الإيمان بالكتاب واتباع السنة والالتحاق بركب الصادقين.",
               "scholarlyNote": "",
-              "imageKey": "madinah_arch"
+              "imageKey": "kahf_light"
             },
             {
               "id": "q_st_6",
@@ -1633,7 +1633,7 @@
               "sourceReference": "سورة يونس: 85-86",
               "meaningAndBenefit": "حصن للمستضعفين والمؤمنين في أوقات الخوف وطغيان الظالمين.",
               "scholarlyNote": "",
-              "imageKey": "musa_sinai"
+              "imageKey": "kahf_light"
             }
           ]
         },
@@ -1641,7 +1641,7 @@
           "id": "sg_rabbana_angels_parents",
           "title": "أدعية حملة العرش والوالدين والأبرار",
           "subtitle": "دعاء الملائكة للمؤمنين ودعاء البر بالوالدين ودعاء الأربعين وشكر النعم",
-          "imageKey": "dawn_mosque",
+          "imageKey": "angels_sky",
           "intro": "مختارات مباركة من دعاء الملائكة الكرام للمؤمنين، والدعوات القرآنية الخالدة للوالدين وصلاح الذرية والقلب.",
           "items": [
             {
@@ -1656,7 +1656,7 @@
               "sourceReference": "سورة غافر: 7-9",
               "meaningAndBenefit": "أعظم دافع للتوبة والاستقامة؛ ليدخل المؤمن وأسرته في دعوة حملة العرش المباركة.",
               "scholarlyNote": "",
-              "imageKey": "bg_prayer_1"
+              "imageKey": "angels_sky"
             },
             {
               "id": "q_ang_2",
@@ -1670,7 +1670,7 @@
               "sourceReference": "سورة الإسراء: 24",
               "meaningAndBenefit": "من أعظم أعمال البر المستمرة للوالدين أحياءً وأمواتاً، وهو سبب لصلاح الأبناء وبرّهم.",
               "scholarlyNote": "",
-              "imageKey": "garden_fountain"
+              "imageKey": "angels_sky"
             },
             {
               "id": "q_ang_3",
@@ -1684,7 +1684,7 @@
               "sourceReference": "سورة الأحقاف: 15-16",
               "meaningAndBenefit": "يجمع أصول السعادة كلها: شكر النعم، بر الوالدين، العمل المرضي، صلاح الذرية، وتجديد التوبة.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "angels_sky"
             },
             {
               "id": "q_ang_4",
@@ -1698,7 +1698,7 @@
               "sourceReference": "سورة الأعراف: 47",
               "meaningAndBenefit": "دعاء موجز عظيم للنجاة من مصاحبة الظالمين في الدنيا ومصيرهم في الآخرة.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "angels_sky"
             },
             {
               "id": "q_ang_5",
@@ -1712,7 +1712,7 @@
               "sourceReference": "سورة آل عمران: 173 — سورة التوبة: 129 — صحيح البخاري (4563)",
               "meaningAndBenefit": "أعظم ذكر للتفويض عند الخوف وتكالب الهموم، يكفي الله به العبد ما أهمّه.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "angels_sky"
             }
           ]
         }
@@ -3630,14 +3630,14 @@
       "title": "أدعية الصحابة الكرام والسلف الصالح",
       "subtitle": "أدعية مأثورة وموثقة عن أبي بكر وعمر وعثمان وعلي وابن مسعود وابن عباس وعائشة ومعاذ رضي الله عنهم",
       "filterTag": "صحابة",
-      "imageKey": "bg_prayer_3",
+      "imageKey": "companions_lantern",
       "intro": "مختارات موثقة من أروع ما دعا به أصحاب رسول الله ﷺ أو علّمهم إياه النبي ﷺ، مرتبة حسب كل صحابي جليل مع القصة والتخريج.",
       "subGroups": [
         {
           "id": "sg_abubakr",
           "title": "أبو بكر الصديق رضي الله عنه",
           "subtitle": "دعاء الصديق في الصلاة ودعاؤه عند مدح الناس",
-          "imageKey": "madinah_arch",
+          "imageKey": "companions_lantern",
           "intro": "خليفة رسول الله ﷺ وأفضل هذه الأمة بعد نبيها؛ نُقلت عنه أدعية عظيمة في الإخلاص والمغفرة والتواضع.",
           "items": [
             {
@@ -3652,7 +3652,7 @@
               "sourceReference": "متفق عليه: صحيح البخاري (834) وصحيح مسلم (2705)",
               "meaningAndBenefit": "من أعظم أدعية آخر الصلاة قبل السلام، يُربي القلب على التواضع والافتقار مهما علا قدر العبد.",
               "scholarlyNote": "",
-              "imageKey": "madinah_arch"
+              "imageKey": "companions_lantern"
             },
             {
               "id": "c_abubakr_2",
@@ -3666,7 +3666,7 @@
               "sourceReference": "شعب الإيمان للبيهقي (4877) — الأدب المفرد للبخاري (761) وصححه الألباني لمعناه",
               "meaningAndBenefit": "علاج نبوي وصحابي فذّ لآفة العُجب والغرور عند سماع الثناء والمدح.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "companions_lantern"
             }
           ]
         },
@@ -3674,7 +3674,7 @@
           "id": "sg_umar",
           "title": "عمر بن الخطاب رضي الله عنه",
           "subtitle": "دعاء الفاروق في الشهادة وإخلاص العمل والصلاح",
-          "imageKey": "isfahan_dome",
+          "imageKey": "prophets_desert",
           "intro": "الفاروق الملهَم رضي الله عنه؛ كانت دعواته تفيض صدقاً في الإخلاص وتطلعاً للشهادة في سبيل الله.",
           "items": [
             {
@@ -3689,7 +3689,7 @@
               "sourceReference": "صحيح البخاري (1890)",
               "meaningAndBenefit": "برهان ساطع على أن الدعاء الصادق يُحقق به الله ما يراه الناس بعيداً في ظاهر الأسباب.",
               "scholarlyNote": "",
-              "imageKey": "madinah_arch"
+              "imageKey": "prophets_desert"
             },
             {
               "id": "c_umar_2",
@@ -3703,7 +3703,7 @@
               "sourceReference": "مصنف ابن أبي شيبة — حلية الأولياء لأبي نعيم",
               "meaningAndBenefit": "يجمع شرطي قبول كل عبادة وعمل: الصواب على السنة والإخلاص الخالص لله وحده.",
               "scholarlyNote": "",
-              "imageKey": "isfahan_dome"
+              "imageKey": "prophets_desert"
             },
             {
               "id": "c_umar_3",
@@ -3717,7 +3717,7 @@
               "sourceReference": "مصنف ابن أبي شيبة (29839)",
               "meaningAndBenefit": "دعاء موجز عظيم لحسن العاقبة وصحبة الأخيار في الدنيا والآخرة.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "prophets_desert"
             }
           ]
         },
@@ -3725,7 +3725,7 @@
           "id": "sg_uthman_ali",
           "title": "عثمان وعلي رضي الله عنهما",
           "subtitle": "أدعية ذي النورين وأبي الحسنين في التواضع والاستغفار والهداية",
-          "imageKey": "arch_calligraphy",
+          "imageKey": "ibrahim_sanctuary",
           "intro": "مأثورات صحيحة ثابتة عن الخليفتين الراشدين عثمان بن عفان وعلي بن أبي طالب رضي الله عنهما.",
           "items": [
             {
@@ -3740,7 +3740,7 @@
               "sourceReference": "صحيح مسلم (2725)",
               "meaningAndBenefit": "كلمتان خفيفتان على اللسان جامعتان لكل صواب في الفكر والقول والعمل.",
               "scholarlyNote": "",
-              "imageKey": "arch_calligraphy"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "c_ali_2",
@@ -3754,7 +3754,7 @@
               "sourceReference": "رواه الترمذي (3563) وحسنه، وصححه الحاكم، وحسنه الألباني",
               "meaningAndBenefit": "أشهر دعاء لسداد الديون والغنى بالحلال والعفة عن سؤال الناس.",
               "scholarlyNote": "",
-              "imageKey": "sulayman_palace"
+              "imageKey": "ibrahim_sanctuary"
             },
             {
               "id": "c_uthman_1",
@@ -3768,7 +3768,7 @@
               "sourceReference": "رواه أبو داود (5088) والترمذي (3388) وصححه الألباني",
               "meaningAndBenefit": "حصن يومي لا غنى عنه في الصباح والمساء للوقاية من فجأة البلاء وكل شر.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "ibrahim_sanctuary"
             }
           ]
         },
@@ -3776,7 +3776,7 @@
           "id": "sg_ibn_masud_abbas",
           "title": "ابن مسعود وابن عباس رضي الله عنهما",
           "subtitle": "أدعية فقهاء الصحابة في الإيمان الدائم والتأييد والتفقه في الدين",
-          "imageKey": "garden_fountain",
+          "imageKey": "yaqub_yusuf",
           "intro": "أدعية بليغة جامعة ثبتت عن فقيه الأمة عبد الله بن مسعود وحبر الأمة عبد الله بن عباس رضي الله عنهما.",
           "items": [
             {
@@ -3791,7 +3791,7 @@
               "sourceReference": "مسند أحمد (3797) — صحيح ابن حبان (1970) — السلسلة الصحيحة (2301)",
               "meaningAndBenefit": "دعاء عظيم القدر جمع خير الدين والآخرة وأعلى مراتب القرب من رسول الله ﷺ.",
               "scholarlyNote": "",
-              "imageKey": "madinah_arch"
+              "imageKey": "yaqub_yusuf"
             },
             {
               "id": "c_abbas_1",
@@ -3805,7 +3805,7 @@
               "sourceReference": "رواه أبو داود (1510) والترمذي (3551) وابن ماجه (3830) وصححه الألباني",
               "meaningAndBenefit": "من أجمع أدعية التزكية والنصر وتيسير الهدى وتقلب القلب في مقامات الشكر والذكر والإنابة.",
               "scholarlyNote": "",
-              "imageKey": "garden_fountain"
+              "imageKey": "yaqub_yusuf"
             },
             {
               "id": "c_abbas_2",
@@ -3819,7 +3819,7 @@
               "sourceReference": "متفق عليه: صحيح البخاري (6316) وصحيح مسلم (763)",
               "meaningAndBenefit": "يطلب فيه المسلم نور الإيمان والعلم والبصيرة في جميع جوارحه وجهاته.",
               "scholarlyNote": "",
-              "imageKey": "dawn_mosque"
+              "imageKey": "yaqub_yusuf"
             }
           ]
         },
@@ -3827,7 +3827,7 @@
           "id": "sg_aisha",
           "title": "أم المؤمنين عائشة رضي الله عنها",
           "subtitle": "دعاء ليلة القدر ودعاء الجوامع الكوامل للخير كله",
-          "imageKey": "zakariyya_mihrab",
+          "imageKey": "aisha_courtyard",
           "intro": "الصدّيقة بنت الصدّيق رضي الله عنها؛ كانت حريصة على سؤال النبي ﷺ عن أجمع الأدعية وأفضلها فحفظت للأمة كنوزاً لا تُقدّر بثمن.",
           "items": [
             {
@@ -3842,7 +3842,7 @@
               "sourceReference": "رواه الترمذي (3513) وابن ماجه (3850) وصححه الألباني",
               "meaningAndBenefit": "العفو أبلغ من المغفرة لأنه محوٌ للذنب وتجاوزٌ عن آثاره، وهو أنفس دعاء في العشر الأواخر وفي كل ليلة.",
               "scholarlyNote": "",
-              "imageKey": "zakariyya_mihrab"
+              "imageKey": "aisha_courtyard"
             },
             {
               "id": "c_aisha_2",
@@ -3856,7 +3856,7 @@
               "sourceReference": "رواه ابن ماجه (3846) وأحمد (25019) وصححه الألباني في السلسلة الصحيحة (1542)",
               "meaningAndBenefit": "كنز عظيم لمن أراد أن يجمع في دقائق معدودة كل ما سأل النبي ﷺ وكل ما استعاذ منه.",
               "scholarlyNote": "",
-              "imageKey": "kaaba_lanterns"
+              "imageKey": "aisha_courtyard"
             }
           ]
         },
@@ -3864,7 +3864,7 @@
           "id": "sg_muadh_dardaa",
           "title": "معاذ بن جبل وأبو الدرداء وأبو أمامة رضي الله عنهم",
           "subtitle": "وصايا نبوية وأدعية صحابية في الشكر والهم والدين وحفظ الأهل",
-          "imageKey": "bg_prayer_3",
+          "imageKey": "companions_lantern",
           "intro": "أدعية عظيمة أوصى بها النبي ﷺ خيار الصحابة الكرام أو اشتهروا بالمواظبة عليها في الصباح والمساء وأدبار الصلوات.",
           "items": [
             {
@@ -3879,7 +3879,7 @@
               "sourceReference": "رواه أبو داود (1522) والنسائي (1303) وصححه الألباني",
               "meaningAndBenefit": "أعظم معين على الاستقامة؛ إذ يجمع مدار العبودية كله: الذكر والشكر والإحسان في العبادة.",
               "scholarlyNote": "",
-              "imageKey": "bg_prayer_3"
+              "imageKey": "companions_lantern"
             },
             {
               "id": "c_umama_1",
@@ -3893,7 +3893,7 @@
               "sourceReference": "رواه أبو داود (1555) — وأصله في صحيح البخاري (6369)",
               "meaningAndBenefit": "علاج نبوي شامل لثمانية أمراض نفسية واجتماعية تُقعد الإنسان عن السعادة والإنجاز.",
               "scholarlyNote": "",
-              "imageKey": "ayyub_oasis"
+              "imageKey": "companions_lantern"
             },
             {
               "id": "c_dardaa_1",
@@ -3907,7 +3907,7 @@
               "sourceReference": "عمل اليوم والليلة لابن السني (57) — الدعاء للطبراني (مع تنبيه أهل العلم على ضعف سنده المرفوع وجمال معناه المأثور)",
               "meaningAndBenefit": "دعاء يغرس التسليم لقضاء الله وقدره والتحصن بالله من شر النفس وشر كل ذي شر.",
               "scholarlyNote": "تنبيه علمي: هذا الدعاء مأثور حسن المعنى عن أبي الدرداء، ونبّه المحدثون على ضعف رفعه للنبي ﷺ، ويُدعى به لما فيه من معاني التوكل والتفويض الصادقة.",
-              "imageKey": "bg_prayer_1"
+              "imageKey": "companions_lantern"
             }
           ]
         }

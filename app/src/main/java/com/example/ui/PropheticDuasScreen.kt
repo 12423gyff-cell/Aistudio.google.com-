@@ -49,6 +49,7 @@ fun PropheticDuasHomeScreen(
     chapters: List<PropheticChapter>,
     favorites: Set<String>,
     onChapterClick: (Int) -> Unit,
+    onQuickSubGroupClick: (Int, String) -> Unit = { _, _ -> },
     onToggleFavorite: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -99,6 +100,30 @@ fun PropheticDuasHomeScreen(
     val visibleChapters = remember(chapters, selectedFilter) {
         if (selectedFilter == "الكل" || selectedFilter == "المفضلة") chapters
         else chapters.filter { it.filterTag == selectedFilter }
+    }
+
+    val quickStories = remember(chapters) {
+        val targetIds = listOf(
+            "sg_ibrahim" to "إبراهيم",
+            "sg_musa_harun" to "موسى",
+            "sg_nuh" to "نوح",
+            "sg_yaqub_yusuf" to "يوسف ويعقوب",
+            "sg_ayyub_yunus" to "أيوب ويونس",
+            "sg_zakariyya_isa" to "زكريا وعيسى",
+            "sg_rabbana_stories" to "أهل الكهف",
+            "sg_rabbana_hidayah" to "أدعية ربنا",
+            "sg_muhammad_quran" to "النبي ﷺ",
+            "sg_abubakr" to "أبو بكر",
+            "sg_umar" to "عمر",
+            "sg_aisha" to "عائشة"
+        )
+        targetIds.mapNotNull { (sgId, shortLabel) ->
+            chapters.firstNotNullOfOrNull { ch ->
+                ch.subGroups.find { it.id == sgId }?.let { sg ->
+                    Triple(ch.id, sg, shortLabel)
+                }
+            }
+        }
     }
 
     if (chapters.isEmpty()) {
@@ -234,6 +259,100 @@ fun PropheticDuasHomeScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // 3b. Quick Illustrated Jump Strip (Direct 1-tap access to Prophets, Stories & Companions)
+        if (searchQuery.isBlank() && selectedFilter != "المفضلة" && quickStories.isNotEmpty()) {
+            item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = colors.secondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "وصول سريع لقصص الأدعية",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurface
+                            )
+                        }
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(quickStories, key = { it.second.id }) { (chId, sg, label) ->
+                                Surface(
+                                    modifier = Modifier
+                                        .width(106.dp)
+                                        .height(114.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .clickable { onQuickSubGroupClick(chId, sg.id) }
+                                        .testTag("quick_story_${sg.id}"),
+                                    shape = RoundedCornerShape(18.dp),
+                                    border = BorderStroke(1.dp, Color(0xFFF3CA6C).copy(alpha = 0.50f)),
+                                    shadowElevation = 3.dp
+                                ) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        Image(
+                                            painter = painterResource(id = PropheticDuasRepository.resolveDrawableRes(sg.imageKey)),
+                                            contentDescription = label,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        colors = listOf(
+                                                            Color(0xFF061019).copy(alpha = 0.14f),
+                                                            Color(0xFF061019).copy(alpha = 0.55f),
+                                                            Color(0xFF061019).copy(alpha = 0.92f)
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFF0B1C2B).copy(alpha = 0.80f),
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(6.dp)
+                                        ) {
+                                            Text(
+                                                text = "${sg.items.size}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFFF3CA6C),
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFFDFBF7),
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 6.dp, vertical = 8.dp)
+                                        )
+                                    }
+                                }
+                            }
                     }
                 }
             }

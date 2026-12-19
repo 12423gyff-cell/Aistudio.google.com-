@@ -333,4 +333,65 @@ class HisnAlMuslimVerificationTest {
         )
         assertEquals("الفجر", robustAt9Pm.nextPrayerName)
     }
+
+    @Test
+    fun compassMath_smoothsWraparoundAngles_andValidatesLevelTilt() {
+        // Wraparound across 359° -> 2° must move clockwise through 0°, NEVER through 180°
+        val blended = com.example.prayer.CompassMath.circularLowPassFilter(359f, 2f, 0.5f)
+        assertTrue("Expected wraparound angle near 0.5° (actual=$blended)", blended < 5f || blended > 355f)
+
+        val deltaRight = com.example.prayer.CompassMath.shortestSignedDeltaDegrees(targetDeg = 10.0, currentDeg = 350.0)
+        assertEquals(20f, deltaRight, 0.01f)
+
+        val deltaLeft = com.example.prayer.CompassMath.shortestSignedDeltaDegrees(targetDeg = 350.0, currentDeg = 10.0)
+        assertEquals(-20f, deltaLeft, 0.01f)
+
+        assertTrue(com.example.prayer.CompassMath.isLevelForCompass(pitchDeg = 4f, rollDeg = -6f))
+        assertFalse(com.example.prayer.CompassMath.isLevelForCompass(pitchDeg = 38f, rollDeg = 2f))
+        assertFalse(com.example.prayer.CompassMath.isLevelForCompass(pitchDeg = 3f, rollDeg = -32f))
+    }
+
+    @Test
+    fun tasbeehWidgetGeometry_keepsAllBeadsInsideSafeBounds_andAdvancesPerTap() {
+        val sizes = listOf(440f to 520f, 500f to 500f, 640f to 420f, 360f to 440f)
+        for ((w, h) in sizes) {
+            val beadSize = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.beadSizeFor(w, h)
+            val halfBead = beadSize * 0.5f
+            for (i in 0..40) {
+                val t = i / 40f
+                val (x, y, _) = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.sampleCradleArcPoint(t, w, h)
+                assertTrue("Bead x=$x clips left on ($w x $h)", x - halfBead >= 0f)
+                assertTrue("Bead x=$x clips right on ($w x $h)", x + halfBead <= w)
+                assertTrue("Bead y=$y overlaps top buttons on ($w x $h)", y - halfBead >= h * 0.48f)
+                assertTrue("Bead y=$y clips bottom on ($w x $h)", y + halfBead <= h)
+            }
+        }
+        val p1 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.activeBeadProgressForTap(1)
+        val p2 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.activeBeadProgressForTap(2)
+        val p3 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.activeBeadProgressForTap(3)
+        val p4 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.activeBeadProgressForTap(4)
+        assertTrue("Consecutive taps must visibly advance active bead", p1 < p2 && p2 < p3 && p3 < p4)
+    }
+
+    @Test
+    fun propheticDuas_newGeneratedStoryArtwork_keysAreValidAndMapped() {
+        val expectedKeys = listOf(
+            "ibrahim_sanctuary",
+            "yaqub_yusuf",
+            "prophets_desert",
+            "kahf_light",
+            "companions_lantern",
+            "rabbana_quran",
+            "angels_sky",
+            "aisha_courtyard"
+        )
+        for (key in expectedKeys) {
+            val res = PropheticDuasRepository.resolveDrawableRes(key)
+            assertTrue("Expected valid drawable for key '$key'", res != 0)
+        }
+        val rawJson = resolveAppFile("src/main/assets/prophetic_duas.json").readText(Charsets.UTF_8)
+        for (key in expectedKeys) {
+            assertTrue("Expected '$key' to be used in prophetic_duas.json", rawJson.contains("\"$key\""))
+        }
+    }
 }
