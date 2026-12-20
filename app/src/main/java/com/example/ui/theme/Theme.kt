@@ -221,6 +221,7 @@ fun MyApplicationTheme(
     dynamicColor: Boolean = false,
     textSizeMultiplier: Float = 1.0f,
     accentColorIndex: Int = 0,
+    fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.THICK_NASKH_SWASH,
     content: @Composable () -> Unit
 ) {
     // Strictly ignore OS dynamic colors and system Force Dark — deterministic palette only
@@ -271,27 +272,30 @@ fun MyApplicationTheme(
         outlineVariant = harmonizedOutlineVariant
     )
 
+    val activeFontFamily = fontFamilyFor(fontChoice)
+    val baseTypography = buildTypography(activeFontFamily, fontChoice)
+
     fun TextStyle.scaled(multiplier: Float) = copy(
         fontSize = if (fontSize.isSp) fontSize * multiplier else fontSize,
         lineHeight = if (lineHeight.isSp) lineHeight * multiplier else lineHeight
     )
 
-    val scaledTypography = Typography.copy(
-        displayLarge = Typography.displayLarge.scaled(textSizeMultiplier),
-        displayMedium = Typography.displayMedium.scaled(textSizeMultiplier),
-        displaySmall = Typography.displaySmall.scaled(textSizeMultiplier),
-        headlineLarge = Typography.headlineLarge.scaled(textSizeMultiplier),
-        headlineMedium = Typography.headlineMedium.scaled(textSizeMultiplier),
-        headlineSmall = Typography.headlineSmall.scaled(textSizeMultiplier),
-        titleLarge = Typography.titleLarge.scaled(textSizeMultiplier),
-        titleMedium = Typography.titleMedium.scaled(textSizeMultiplier),
-        titleSmall = Typography.titleSmall.scaled(textSizeMultiplier),
-        bodyLarge = Typography.bodyLarge.scaled(textSizeMultiplier),
-        bodyMedium = Typography.bodyMedium.scaled(textSizeMultiplier),
-        bodySmall = Typography.bodySmall.scaled(textSizeMultiplier),
-        labelLarge = Typography.labelLarge.scaled(textSizeMultiplier),
-        labelMedium = Typography.labelMedium.scaled(textSizeMultiplier),
-        labelSmall = Typography.labelSmall.scaled(textSizeMultiplier)
+    val scaledTypography = baseTypography.copy(
+        displayLarge = baseTypography.displayLarge.scaled(textSizeMultiplier),
+        displayMedium = baseTypography.displayMedium.scaled(textSizeMultiplier),
+        displaySmall = baseTypography.displaySmall.scaled(textSizeMultiplier),
+        headlineLarge = baseTypography.headlineLarge.scaled(textSizeMultiplier),
+        headlineMedium = baseTypography.headlineMedium.scaled(textSizeMultiplier),
+        headlineSmall = baseTypography.headlineSmall.scaled(textSizeMultiplier),
+        titleLarge = baseTypography.titleLarge.scaled(textSizeMultiplier),
+        titleMedium = baseTypography.titleMedium.scaled(textSizeMultiplier),
+        titleSmall = baseTypography.titleSmall.scaled(textSizeMultiplier),
+        bodyLarge = baseTypography.bodyLarge.scaled(textSizeMultiplier),
+        bodyMedium = baseTypography.bodyMedium.scaled(textSizeMultiplier),
+        bodySmall = baseTypography.bodySmall.scaled(textSizeMultiplier),
+        labelLarge = baseTypography.labelLarge.scaled(textSizeMultiplier),
+        labelMedium = baseTypography.labelMedium.scaled(textSizeMultiplier),
+        labelSmall = baseTypography.labelSmall.scaled(textSizeMultiplier)
     )
 
     MaterialTheme(
@@ -300,6 +304,8 @@ fun MyApplicationTheme(
     ) {
         CompositionLocalProvider(
             LocalContentColor provides colorScheme.onSurface,
+            LocalAppFontChoice provides fontChoice,
+            LocalAppFontFamily provides activeFontFamily,
             androidx.compose.material3.LocalTextStyle provides scaledTypography.bodyMedium
         ) {
             content()

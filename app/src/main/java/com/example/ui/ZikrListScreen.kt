@@ -237,7 +237,7 @@ fun ZikrListScreen(
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 22.sp,
-                            fontFamily = if (isQuranCat) QuranFontFamily else BushraFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         ), 
                         color = MaterialTheme.colorScheme.onSurface 
                     ) 
@@ -734,7 +734,7 @@ fun ZikrLuxuryCard(
                         Text(
                             text = indexText,
                             style = MaterialTheme.typography.labelLarge.copy(
-                                fontFamily = BushraFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             ),
@@ -974,7 +974,7 @@ fun ZikrLuxuryCard(
                 Text(
                     text = formattedZekrText,
                     style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = HadithFontFamily,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         fontSize = (27f * textSizeMultiplier).sp,
@@ -1014,7 +1014,7 @@ fun ZikrLuxuryCard(
                     Text(
                         text = zikr.instructions,
                         style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = BushraFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontWeight = FontWeight.Bold
                         ),
                         color = pillTextColor,

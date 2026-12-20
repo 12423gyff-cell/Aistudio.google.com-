@@ -194,7 +194,7 @@ fun PropheticDuaCard(
                         }
                         Text(
                             text = formattedDua,
-                            fontFamily = if (dua.isQuran) QuranFontFamily else HadithFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontSize = (21.5f * textSizeMultiplier).sp,
                             lineHeight = (36f * textSizeMultiplier).sp,
                             fontWeight = FontWeight.Bold,
@@ -230,7 +230,7 @@ fun PropheticDuaCard(
                         }
                         Text(
                             text = dua.story,
-                            fontFamily = BushraFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontSize = (15f * textSizeMultiplier).sp,
                             lineHeight = (25f * textSizeMultiplier).sp,
                             color = colors.onSurface,
@@ -274,7 +274,7 @@ fun PropheticDuaCard(
                             if (dua.evidenceVerseOrHadith.isNotBlank()) {
                                 Text(
                                     text = dua.evidenceVerseOrHadith,
-                                    fontFamily = HadithFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontSize = (15.5f * textSizeMultiplier).sp,
                                     lineHeight = (26f * textSizeMultiplier).sp,
                                     color = colors.onTertiaryContainer
@@ -330,7 +330,7 @@ fun PropheticDuaCard(
                             }
                             Text(
                                 text = dua.meaningAndBenefit,
-                                fontFamily = BushraFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontSize = (14.5f * textSizeMultiplier).sp,
                                 lineHeight = (23f * textSizeMultiplier).sp,
                                 color = colors.onSurfaceVariant

@@ -570,7 +570,7 @@ fun CategoryListScreen(
                                             text = "باب ${convertToArabicNumerals(category.id.toString())}",
                                             style = MaterialTheme.typography.labelMedium.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = BushraFontFamily
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                             ),
                                             color = MaterialTheme.colorScheme.secondary,
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
@@ -609,7 +609,7 @@ fun CategoryListScreen(
                                     Text(
                                         text = "الباب: ${category.displayTitle}",
                                         style = MaterialTheme.typography.labelMedium.copy(
-                                            fontFamily = BushraFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold
                                         ),
@@ -674,7 +674,7 @@ fun CategoryListScreen(
                                             text = "جاري تحميل أبواب حصن المسلم...",
                                             style = MaterialTheme.typography.titleSmall.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = BushraFontFamily
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                             ),
                                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                                         )
@@ -709,7 +709,7 @@ fun CategoryListScreen(
                                             text = "باب ${convertToArabicNumerals(category.id.toString())}",
                                             style = MaterialTheme.typography.labelMedium.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = BushraFontFamily
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                             ),
                                             color = MaterialTheme.colorScheme.secondary,
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
@@ -881,7 +881,7 @@ fun CategoryItem(category: Category, onClick: () -> Unit) {
                         text = category.displayTitle,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            fontFamily = if (isQuran) QuranFontFamily else BushraFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         ),
                         color = Color.White,
                         maxLines = 2,
@@ -1062,7 +1062,7 @@ fun SearchResultItem(result: SearchResult, onClick: () -> Unit) {
                         text = result.category.displayTitle,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            fontFamily = if (isQuran) QuranFontFamily else BushraFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         ),
                         color = Color.White,
                         maxLines = 2,
@@ -1075,7 +1075,7 @@ fun SearchResultItem(result: SearchResult, onClick: () -> Unit) {
                         Text(
                             text = result.matchedZikr.text,
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontFamily = if (result.matchedZikr.isQuran) QuranFontFamily else HadithFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontWeight = FontWeight.Medium
                             ),
                             color = Color(0xFFE2E8F0),

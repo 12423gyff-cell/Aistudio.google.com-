@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -350,12 +351,14 @@ fun MosqueClockPrayerBoard(
     state: PrayerUiState.Success,
     iqamahDurations: Map<String, Int>,
     selectedTheme: MosqueBoardTheme,
+    weatherInfo: com.example.prayer.WeatherInfo? = null,
     isAutoTheme: Boolean = true,
     onCycleThemeMode: () -> Unit = {},
     onSelectTheme: (MosqueBoardTheme) -> Unit = {},
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeFont = com.example.ui.theme.LocalAppFontFamily.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -438,55 +441,68 @@ fun MosqueClockPrayerBoard(
                     contentScale = ContentScale.FillBounds
                 )
 
-                // 2. Top-left Mosque Silhouette Icon (matching reference top corner)
-                MosqueSilhouetteBadge(
-                    tint = Color.White.copy(alpha = 0.92f),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 14.dp, end = 14.dp)
-                        .size(34.dp)
-                )
-
-                // Top-right subtle City + Settings quick pill
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(top = 12.dp, start = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        onClick = onOpenSettings,
-                        shape = CircleShape,
-                        color = Color(0x99061224),
-                        border = BorderStroke(1.dp, selectedTheme.archBorder.copy(alpha = 0.75f)),
-                        modifier = Modifier.size(32.dp)
+                // 2. Physical Top-Left Live Weather Badge (`25°C` + thermometer/weather glyph)
+                //    and Top-Right subtle Mosque / Settings trigger matching reference spandrels
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 12.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Tune,
-                                contentDescription = "تعديل أوقات الإقامة والأذان",
-                                tint = Color(0xFFFFD87A),
-                                modifier = Modifier.size(16.dp)
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .testTag("prayer_board_weather_badge"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = weatherInfo?.formattedTemp ?: "--°C",
+                                style = TextStyle(
+                                    fontFamily = activeFont,
+                                    color = Color.White,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Black,
+                                    shadow = androidx.compose.ui.graphics.Shadow(
+                                        color = Color(0xCC021024),
+                                        offset = Offset(0f, 1.5f),
+                                        blurRadius = 6f
+                                    )
+                                )
+                            )
+                            WeatherThermometerGlyph(
+                                symbol = weatherInfo?.symbol,
+                                tint = Color.White,
+                                accentGold = Color(0xFFFFD87A),
+                                modifier = Modifier.size(width = 18.dp, height = 26.dp)
                             )
                         }
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color(0x99061224),
-                        border = BorderStroke(1.dp, selectedTheme.archBorder.copy(alpha = 0.75f))
-                    ) {
-                        Text(
-                            text = state.selectedCityNameAr,
-                            color = Color(0xFFFFFBF0),
-                            style = TextStyle(
-                                fontFamily = MilanTitlesFontFamily,
-                                fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+
+                        Row(
+                            modifier = Modifier.align(Alignment.TopEnd),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Surface(
+                                onClick = onOpenSettings,
+                                shape = CircleShape,
+                                color = Color(0x66061224),
+                                border = BorderStroke(1.dp, selectedTheme.archBorder.copy(alpha = 0.72f)),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .size(34.dp)
+                                    .testTag("prayer_board_tune_button")
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Tune,
+                                        contentDescription = "تعديل أوقات الإقامة والأذان",
+                                        tint = Color(0xFFFFD87A),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -494,8 +510,8 @@ fun MosqueClockPrayerBoard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 18.dp)
-                        .padding(top = 112.dp, bottom = 18.dp),
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 84.dp, bottom = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Day of Week flanked by delicate golden diamond lines (exact reference crown)
@@ -513,7 +529,7 @@ fun MosqueClockPrayerBoard(
                         Text(
                             text = dayOfWeekAr,
                             style = TextStyle(
-                                fontFamily = MilanTitlesFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.timeAccent,
                                 fontSize = 23.sp,
@@ -536,7 +552,7 @@ fun MosqueClockPrayerBoard(
                         Text(
                             text = cleanHijri,
                             style = TextStyle(
-                                fontFamily = MilanTitlesFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.primaryText,
                                 fontSize = 19.sp,
@@ -550,7 +566,7 @@ fun MosqueClockPrayerBoard(
                     Text(
                         text = gregorianDateAr,
                         style = TextStyle(
-                            fontFamily = MilanTitlesFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                             color = selectedTheme.timeAccent,
                             fontSize = 16.sp,
@@ -570,7 +586,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = "$clockH12 : $clockMin",
                                 style = TextStyle(
-                                    fontFamily = MilanTitlesFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.clockColor,
                                     fontSize = 58.sp,
@@ -586,7 +602,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = clockSec,
                                     style = TextStyle(
-                                        fontFamily = MilanTitlesFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.clockColor,
                                         fontSize = 23.sp,
@@ -607,7 +623,7 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = amPmText,
                                         style = TextStyle(
-                                            fontFamily = MilanTitlesFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = Color.White,
                                             fontSize = 13.sp,
@@ -641,7 +657,7 @@ fun MosqueClockPrayerBoard(
                                 MosqueVerses[verseIndex]
                             },
                             style = TextStyle(
-                                fontFamily = MilanTitlesFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.primaryText,
                                 fontSize = 16.5.sp,
@@ -680,7 +696,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = "المتبقي لإقامة صلاة ${countdown.currentPrayerName}",
                                     style = TextStyle(
-                                        fontFamily = MilanTitlesFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 14.5.sp,
@@ -691,7 +707,7 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = countdown.countdownText,
                                         style = TextStyle(
-                                            fontFamily = MilanTitlesFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = selectedTheme.clockColor,
                                             fontSize = 36.sp,
@@ -723,7 +739,7 @@ fun MosqueClockPrayerBoard(
                                         "المتبقي لصلاة ${countdown.nextPrayerName}"
                                     },
                                     style = TextStyle(
-                                        fontFamily = MilanTitlesFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.primaryText,
                                         fontSize = 13.5.sp,
@@ -734,7 +750,7 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = countdown.countdownText,
                                         style = TextStyle(
-                                            fontFamily = MilanTitlesFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = selectedTheme.timeAccent,
                                             fontSize = 16.sp,
@@ -770,7 +786,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = "الأذان",
                                 style = TextStyle(
-                                    fontFamily = MilanTitlesFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
                                     fontSize = 14.5.sp,
@@ -782,7 +798,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = "الصلاة",
                                 style = TextStyle(
-                                    fontFamily = MilanTitlesFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
                                     fontSize = 14.5.sp,
@@ -794,7 +810,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = "الإقامة",
                                 style = TextStyle(
-                                    fontFamily = MilanTitlesFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
                                     fontSize = 14.5.sp,
@@ -842,7 +858,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = adhan12,
                                     style = TextStyle(
-                                        fontFamily = MilanTitlesFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 23.sp,
@@ -857,7 +873,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = name,
                                 style = TextStyle(
-                                    fontFamily = MilanTitlesFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.primaryText,
                                     fontSize = 24.sp,
@@ -872,7 +888,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = iqamah12,
                                     style = TextStyle(
-                                        fontFamily = MilanTitlesFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 23.sp,
@@ -910,7 +926,7 @@ fun MosqueClockPrayerBoard(
                     Text(
                         text = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
                         style = TextStyle(
-                            fontFamily = MilanTitlesFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                             color = selectedTheme.primaryText,
                             fontSize = 15.5.sp,
@@ -1177,5 +1193,61 @@ private fun BottomGoldenDiamondDivider(
             close()
         }
         drawPath(star, color = color)
+    }
+}
+
+@Composable
+private fun WeatherThermometerGlyph(
+    symbol: com.example.prayer.WeatherSymbol?,
+    tint: Color,
+    accentGold: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val cx = w * 0.5f
+        val tubeW = w * 0.34f
+        val tubeTop = h * 0.08f
+        val bulbR = w * 0.32f
+        val bulbCy = h - bulbR - h * 0.05f
+        val tubeBottom = bulbCy - bulbR * 0.45f
+
+        val mercuryColor = when (symbol) {
+            com.example.prayer.WeatherSymbol.RAIN,
+            com.example.prayer.WeatherSymbol.STORM,
+            com.example.prayer.WeatherSymbol.SNOW -> Color(0xFF7DD3FC)
+            com.example.prayer.WeatherSymbol.FOG,
+            com.example.prayer.WeatherSymbol.CLOUDY -> Color(0xFFE2E8F0)
+            else -> accentGold
+        }
+
+        // Glass outline
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(cx - tubeW / 2f, tubeTop),
+            size = androidx.compose.ui.geometry.Size(tubeW, tubeBottom - tubeTop + bulbR * 0.5f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(tubeW / 2f, tubeW / 2f),
+            style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+        )
+        drawCircle(
+            color = tint,
+            radius = bulbR,
+            center = Offset(cx, bulbCy),
+            style = Stroke(width = 1.6.dp.toPx())
+        )
+        // Warm mercury column & bulb fill
+        drawCircle(
+            color = mercuryColor,
+            radius = bulbR * 0.66f,
+            center = Offset(cx, bulbCy)
+        )
+        drawLine(
+            color = mercuryColor,
+            start = Offset(cx, bulbCy - bulbR * 0.3f),
+            end = Offset(cx, tubeTop + (tubeBottom - tubeTop) * 0.38f),
+            strokeWidth = tubeW * 0.42f,
+            cap = StrokeCap.Round
+        )
     }
 }

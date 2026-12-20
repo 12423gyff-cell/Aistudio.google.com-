@@ -155,6 +155,9 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _uiState = MutableStateFlow<PrayerUiState>(PrayerUiState.Loading)
     val uiState: StateFlow<PrayerUiState> = _uiState.asStateFlow()
 
+    private val _weatherState = MutableStateFlow<WeatherInfo?>(WeatherRepository.loadCached(context))
+    val weatherState: StateFlow<WeatherInfo?> = _weatherState.asStateFlow()
+
     private val _iqamahDurations = MutableStateFlow(loadIqamahDurations())
     val iqamahDurations: StateFlow<Map<String, Int>> = _iqamahDurations.asStateFlow()
 
@@ -358,10 +361,29 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     fun getCurrentAsrMadhhab(): Int = prefs.getInt("pref_asr_madhhab", -1)
 
     fun refresh() {
-        loadTimings()
+        loadTimings(forceWeatherRefresh = true)
     }
 
-    private fun loadTimings() {
+    private fun refreshWeatherAsync(latitude: Double, longitude: Double, forceRefresh: Boolean = false) {
+        viewModelScope.launch {
+            val info = WeatherRepository.getWeather(
+                context = context,
+                latitude = latitude,
+                longitude = longitude,
+                forceRefresh = forceRefresh
+            )
+            if (info != null) {
+                val changed = _weatherState.value?.temperatureC != info.temperatureC ||
+                    _weatherState.value?.weatherCode != info.weatherCode
+                _weatherState.value = info
+                if (changed) {
+                    notifyPrayerWidgets()
+                }
+            }
+        }
+    }
+
+    private fun loadTimings(forceWeatherRefresh: Boolean = false) {
         viewModelScope.launch {
             _uiState.value = PrayerUiState.Loading
             try {
@@ -424,9 +446,10 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                     .putString("active_country", countryCode ?: meta.countryCode ?: "YE")
                     .apply()
 
-                // Reschedule exact background prayer alarms
+                // Reschedule exact background prayer alarms & smart Azkar reminders
                 try {
                     PrayerAlarmScheduler.scheduleAll(context)
+                    SmartAzkarReminderScheduler.scheduleNext(context)
                 } catch (e: Exception) {
                     Log.e("PrayerViewModel", "Failed to schedule background prayer alarms", e)
                 }
@@ -435,6 +458,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
                 prefs.edit().putString("active_city_name_ar", cityNameAr).apply()
 
                 updateStateWithTime(System.currentTimeMillis(), cityNameAr)
+                refreshWeatherAsync(latitude, longitude, forceRefresh = forceWeatherRefresh)
                 notifyPrayerWidgets()
             } catch (e: Exception) {
                 Log.e("PrayerViewModel", "Error loading prayer times", e)

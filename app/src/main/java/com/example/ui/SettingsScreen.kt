@@ -60,6 +60,7 @@ fun SettingsScreen(
 
     val themeMode by settingsManager.themeMode.collectAsState()
     val textSizeMultiplier by settingsManager.textSizeMultiplier.collectAsState()
+    val appFontChoice by settingsManager.appFontChoice.collectAsState()
     val wallpaperOverlayAlpha by settingsManager.wallpaperOverlayAlpha.collectAsState()
     val appBackgroundId by settingsManager.appBackgroundId.collectAsState()
     val accentColorIndex by settingsManager.appAccentColorIndex.collectAsState()
@@ -152,7 +153,7 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "حِصْنُ المُسْلِمِ",
-                            fontFamily = QuranFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
                             color = colors.secondary
@@ -416,6 +417,7 @@ fun SettingsScreen(
             val wallpapers = remember {
                 listOf(
                     WallpaperItem("محراب الزمرد", R.drawable.wp_emerald_arch_allah, 1),
+                    WallpaperItem("باب الزمرد والرخام", R.drawable.wp_sacred_night_mosque, 1),
                     WallpaperItem("النافذة الأندلسية", R.drawable.wp_islamic_window, 2),
                     WallpaperItem("خشوع المصلي", R.drawable.wp_muslim_praying, 0),
                     WallpaperItem("الركن اليماني", R.drawable.wp_kaaba_corner, 0),
@@ -723,11 +725,69 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Unified Font Size Slider & Quick Presets (Scales ALL app UI + Azkar + Settings)
+            // 6. Unified Font Style Switcher (Thick Naskh Swash / Arsenica) & Size Slider
             SettingsCardContainer(
-                title = "حجم الخط في كامل التطبيق والأذكار",
+                title = "نوع وحجم الخط في كامل التطبيق",
                 icon = Icons.Default.FormatSize
             ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    com.example.model.AppFontChoice.entries.forEach { choice ->
+                        val isSelected = appFontChoice == choice
+                        val previewFamily = com.example.ui.theme.fontFamilyFor(choice)
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 74.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { settingsManager.setAppFontChoice(choice) }
+                                .testTag("font_choice_${choice.key}"),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
+                            border = BorderStroke(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) colors.secondary else colors.outlineVariant
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(
+                                    text = choice.labelAr,
+                                    fontFamily = previewFamily,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = choice.subtitleAr,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.5.sp,
+                                    color = if (isSelected) colors.secondary else colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(
+                    color = colors.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                )
+
                 val fontPercent = (textSizeMultiplier * 100f).toInt()
                 Column(
                     modifier = Modifier
@@ -840,7 +900,7 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
-                            fontFamily = QuranFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontSize = (22f * textSizeMultiplier).sp,
                             lineHeight = (36f * textSizeMultiplier).sp,
                             color = colors.secondary,

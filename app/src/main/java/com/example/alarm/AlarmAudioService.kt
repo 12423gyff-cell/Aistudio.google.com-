@@ -67,7 +67,7 @@ class AlarmAudioService : Service() {
         currentAlarmId = alarmId
         val zikrTitle = intent?.getStringExtra("zikr_title") ?: "تنبيه الأذكار"
         val linkedZikrId = intent?.getIntExtra("linked_zikr_id", -1) ?: -1
-        val sound = intent?.getStringExtra("sound") ?: "raw:adhan"
+        val sound = AlarmSoundPlayer.normalizeLegacyAzkarSoundKey(intent?.getStringExtra("sound"))
         val useVibration = intent?.getBooleanExtra("vibration", true) ?: true
         val volume = intent?.getFloatExtra("volume", 0.8f) ?: 0.8f
 

@@ -205,7 +205,7 @@ object ZikrCardImageExporter {
         categoryTitle: String,
         isDark: Boolean
     ): Bitmap {
-        val milanTypeface = ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold) ?: Typeface.SERIF
+        val milanTypeface = com.example.ui.theme.resolveAppTypeface(context)
         val khalidTypeface = milanTypeface
         val bushraTypeface = milanTypeface
 

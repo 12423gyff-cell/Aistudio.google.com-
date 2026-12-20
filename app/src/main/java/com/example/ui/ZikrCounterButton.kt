@@ -595,7 +595,7 @@ fun OrnateZikrCounterButton(
                         val restText = "${convertToArabicNumerals("$curTarget")} / ${convertToArabicNumerals("$curTarget")}"
                         Text(
                             text = restText,
-                            fontFamily = ArsenicaFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = 23.sp,
                             color = numberColor,
@@ -612,7 +612,7 @@ fun OrnateZikrCounterButton(
                         }
                         Text(
                             text = convertToArabicNumerals("$curRemaining"),
-                            fontFamily = ArsenicaFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = digitSize,
                             color = numberColor,

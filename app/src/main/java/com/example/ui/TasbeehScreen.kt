@@ -394,7 +394,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                 Text(
                     text = "ذكّرني",
                     color = CosmicIvory,
-                    fontFamily = KhalidArtFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -438,7 +438,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             color = CosmicIvory,
                             fontSize = (if (uiState.currentCount >= 10000) 32f else if (uiState.currentCount >= 1000) 38f else 46f).sp * counterPulse.value,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = KhalidArtFontFamily,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             lineHeight = 46.sp
                         )
                         Text(
@@ -446,7 +446,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             color = if (uiState.targetCount != null) CosmicIvory.copy(alpha = 0.86f) else CosmicGoldBright.copy(alpha = 0.90f),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            fontFamily = KhalidArtFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
                     }
                 }
@@ -509,7 +509,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             color = CosmicIvory,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = KhalidArtFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -524,7 +524,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             border = BorderStroke(1.dp, CosmicGold.copy(alpha = 0.6f)),
                             contentPadding = PaddingValues(horizontal = 6.dp)
                         ) {
-                            Text("استمرار", color = CosmicIvory, fontSize = 13.sp, fontFamily = KhalidArtFontFamily)
+                            Text("استمرار", color = CosmicIvory, fontSize = 13.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
                         Button(
                             onClick = {
@@ -539,7 +539,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             ),
                             contentPadding = PaddingValues(horizontal = 6.dp)
                         ) {
-                            Text("تصفير", fontWeight = FontWeight.Bold, fontSize = 13.sp, fontFamily = KhalidArtFontFamily)
+                            Text("تصفير", fontWeight = FontWeight.Bold, fontSize = 13.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
                         OutlinedButton(
                             onClick = {
@@ -551,7 +551,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             border = BorderStroke(1.dp, CosmicGoldBright),
                             contentPadding = PaddingValues(horizontal = 6.dp)
                         ) {
-                            Text("التالي", color = CosmicGoldBright, fontSize = 13.sp, fontFamily = KhalidArtFontFamily)
+                            Text("التالي", color = CosmicGoldBright, fontSize = 13.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
                     }
                 }
@@ -721,7 +721,7 @@ private fun DhikrGlassPlaque(
             Text(
                 text = item.text,
                 color = CosmicIvory,
-                fontFamily = KhalidArtFontFamily,
+                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                 fontSize = when {
                     item.text.length > 110 -> 16.5.sp
                     item.text.length > 55 -> 19.5.sp
@@ -745,7 +745,7 @@ private fun DhikrGlassPlaque(
                 Text(
                     text = item.title,
                     color = CosmicIvory.copy(alpha = 0.95f),
-                    fontFamily = KhalidArtFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -761,7 +761,7 @@ private fun DhikrGlassPlaque(
                 Text(
                     text = subtitleText,
                     color = CosmicIvory.copy(alpha = 0.78f),
-                    fontFamily = KhalidArtFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     fontSize = 12.5.sp,
                     lineHeight = 19.sp,
                     textAlign = TextAlign.Center,
@@ -917,14 +917,14 @@ private fun TargetCountDialog(
                     color = CosmicGoldBright,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = KhalidArtFontFamily
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "يمكنك إبقاء العداد مفتوحاً بلا حد، أو كتابة أي رقم مستهدف تريده (مثل 1000)",
                     color = CosmicIvory.copy(alpha = 0.78f),
                     fontSize = 12.sp,
-                    fontFamily = KhalidArtFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     textAlign = TextAlign.Center
                 )
 
@@ -951,7 +951,7 @@ private fun TargetCountDialog(
                                 color = if (currentTarget == null) Color(0xFF0A1428) else CosmicIvory,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
-                                fontFamily = KhalidArtFontFamily
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                             )
                         }
                     }
@@ -973,7 +973,7 @@ private fun TargetCountDialog(
                                     color = CosmicIvory,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
-                                    fontFamily = KhalidArtFontFamily
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                             }
                         }
@@ -990,7 +990,7 @@ private fun TargetCountDialog(
                     },
                     singleLine = true,
                     isError = hasError,
-                    label = { Text("أو اكتب رقماً مخصصاً (مثلاً 1000)", fontFamily = KhalidArtFontFamily) },
+                    label = { Text("أو اكتب رقماً مخصصاً (مثلاً 1000)", fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Done
@@ -1026,7 +1026,7 @@ private fun TargetCountDialog(
                         text = "يرجى إدخال رقم صحيح أكبر من صفر",
                         color = Color(0xFFFF7A7A),
                         fontSize = 12.sp,
-                        fontFamily = KhalidArtFontFamily
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                     )
                 }
 
@@ -1066,7 +1066,7 @@ private fun TargetCountDialog(
                     TextButton(onClick = onResetCount) {
                         Icon(Icons.Default.Refresh, contentDescription = null, tint = CosmicGold, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("تصفير العداد الحالي ($currentCount)", color = CosmicGold, fontFamily = KhalidArtFontFamily)
+                        Text("تصفير العداد الحالي ($currentCount)", color = CosmicGold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                 }
 
@@ -1081,7 +1081,7 @@ private fun TargetCountDialog(
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
                     ) {
-                        Text("إلغاء", color = CosmicIvory, fontFamily = KhalidArtFontFamily)
+                        Text("إلغاء", color = CosmicIvory, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                     Button(
                         onClick = {
@@ -1102,7 +1102,7 @@ private fun TargetCountDialog(
                             contentColor = Color(0xFF0A1428)
                         )
                     ) {
-                        Text("اعتماد", fontWeight = FontWeight.Bold, fontFamily = KhalidArtFontFamily)
+                        Text("اعتماد", fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                 }
             }
@@ -1140,7 +1140,7 @@ private fun BeadStylePickerDialog(
                     color = CosmicGoldBright,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = KhalidArtFontFamily
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -1176,13 +1176,13 @@ private fun BeadStylePickerDialog(
                                     color = CosmicIvory,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = KhalidArtFontFamily
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                                 Text(
                                     text = subtitle,
                                     color = CosmicIvory.copy(alpha = 0.68f),
                                     fontSize = 12.sp,
-                                    fontFamily = KhalidArtFontFamily
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                             }
                             if (isSelected) {
@@ -1272,13 +1272,13 @@ private fun TasbeehLibrarySelectorSheet(
                         color = CosmicGoldBright,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = KhalidArtFontFamily
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                     )
                     Text(
                         text = "العداد مفتوح افتراضياً مع بيان الصحيح والمسنون",
                         color = CosmicIvory.copy(alpha = 0.65f),
                         fontSize = 11.sp,
-                        fontFamily = KhalidArtFontFamily
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                     )
                 }
                 FilledTonalButton(
@@ -1297,7 +1297,7 @@ private fun TasbeehLibrarySelectorSheet(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = if (showAddForm) "إغلاق" else "إضافة",
-                        fontFamily = KhalidArtFontFamily,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1319,7 +1319,7 @@ private fun TasbeehLibrarySelectorSheet(
                         OutlinedTextField(
                             value = customText,
                             onValueChange = { customText = it },
-                            label = { Text("نص الذكر أو التسبيح", fontFamily = KhalidArtFontFamily) },
+                            label = { Text("نص الذكر أو التسبيح", fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = CosmicIvory,
@@ -1333,7 +1333,7 @@ private fun TasbeehLibrarySelectorSheet(
                             OutlinedTextField(
                                 value = customVirtue,
                                 onValueChange = { customVirtue = it },
-                                label = { Text("ملاحظة أو فضل", fontFamily = KhalidArtFontFamily) },
+                                label = { Text("ملاحظة أو فضل", fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                                 modifier = Modifier.weight(1.5f),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -1347,7 +1347,7 @@ private fun TasbeehLibrarySelectorSheet(
                             OutlinedTextField(
                                 value = customCount,
                                 onValueChange = { customCount = it },
-                                label = { Text("الهدف (اختياري)", fontFamily = KhalidArtFontFamily) },
+                                label = { Text("الهدف (اختياري)", fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                                 modifier = Modifier.weight(1f),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1374,7 +1374,7 @@ private fun TasbeehLibrarySelectorSheet(
                                 contentColor = Color(0xFF0A1428)
                             )
                         ) {
-                            Text("حفظ واختيار", fontWeight = FontWeight.Bold, fontFamily = KhalidArtFontFamily)
+                            Text("حفظ واختيار", fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
                     }
                 }
@@ -1386,7 +1386,7 @@ private fun TasbeehLibrarySelectorSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("ابحث في التسابيح والاستغفار والأدعية...", color = CosmicIvory.copy(alpha = 0.5f), fontSize = 13.sp, fontFamily = KhalidArtFontFamily) },
+                placeholder = { Text("ابحث في التسابيح والاستغفار والأدعية...", color = CosmicIvory.copy(alpha = 0.5f), fontSize = 13.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = CosmicGold) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
@@ -1462,7 +1462,7 @@ private fun TasbeehLibrarySelectorSheet(
                             text = "هذا القسم منفصل للصيغ المختلف فيها بين أهل العلم، ولا يُنسب كسنة نبوية ثابتة.",
                             color = Color(0xFFFFE0B2),
                             fontSize = 11.5.sp,
-                            fontFamily = KhalidArtFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
                     }
                 }
@@ -1508,7 +1508,7 @@ private fun TasbeehLibrarySelectorSheet(
                                     color = CosmicGoldBright,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = KhalidArtFontFamily,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     modifier = Modifier.weight(1f),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1523,7 +1523,7 @@ private fun TasbeehLibrarySelectorSheet(
                                         color = badgeColor,
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        fontFamily = KhalidArtFontFamily,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
@@ -1550,7 +1550,7 @@ private fun TasbeehLibrarySelectorSheet(
                                 color = CosmicIvory,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = KhalidArtFontFamily,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 lineHeight = 28.sp
                             )
 
@@ -1567,7 +1567,7 @@ private fun TasbeehLibrarySelectorSheet(
                                                 text = "${step.text.take(18)} (${step.count})",
                                                 color = CosmicGoldBright,
                                                 fontSize = 11.sp,
-                                                fontFamily = KhalidArtFontFamily,
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                             )
                                         }
@@ -1583,7 +1583,7 @@ private fun TasbeehLibrarySelectorSheet(
                                     color = CosmicIvory.copy(alpha = 0.74f),
                                     fontSize = 12.sp,
                                     lineHeight = 19.sp,
-                                    fontFamily = KhalidArtFontFamily
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                             }
 
@@ -1602,7 +1602,7 @@ private fun TasbeehLibrarySelectorSheet(
                                             text = firstRef,
                                             color = CosmicGold.copy(alpha = 0.78f),
                                             fontSize = 10.5.sp,
-                                            fontFamily = KhalidArtFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f)
@@ -1624,7 +1624,7 @@ private fun TasbeehLibrarySelectorSheet(
                                                 color = Color(0xFFA7F3D0),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                fontFamily = KhalidArtFontFamily,
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                             )
                                         }
@@ -1661,7 +1661,7 @@ private fun CategoryFilterPill(
             color = if (selected) Color(0xFF0A1428) else CosmicIvory,
             fontSize = 12.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            fontFamily = KhalidArtFontFamily,
+            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
         )
     }

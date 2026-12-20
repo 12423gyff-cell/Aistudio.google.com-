@@ -88,8 +88,9 @@ class AlarmActivity : ComponentActivity() {
         }
         val defaultSound = if (isPrayerAlarm) {
             if (audioType == "ADHAN") "raw:adhan" else "raw:iqamah"
-        } else "raw:adhan"
-        val sound = intent.getStringExtra("sound") ?: defaultSound
+        } else AlarmSoundPlayer.KEY_ALARM_SOUND_1
+        val rawSoundExtra = intent.getStringExtra("sound") ?: defaultSound
+        val sound = if (isPrayerAlarm) rawSoundExtra else AlarmSoundPlayer.normalizeLegacyAzkarSoundKey(rawSoundExtra)
         val useVibration = intent.getBooleanExtra("vibration", true)
         val volume = intent.getFloatExtra("volume", 0.8f)
         val autoOpen = intent.getBooleanExtra("auto_open", false)
@@ -116,7 +117,8 @@ class AlarmActivity : ComponentActivity() {
                 context = this,
                 soundKey = sound,
                 volume = volume,
-                looping = isLooping
+                looping = isLooping,
+                allowPrayerAudio = isPrayerAlarm
             )
             mediaPlayer?.setOnCompletionListener {
                 if (isPrayerAlarm) {
@@ -164,7 +166,9 @@ class AlarmActivity : ComponentActivity() {
                 }
             }
 
-            MyApplicationTheme {
+            val alarmSettingsManager = remember { com.example.model.SettingsManager.getInstance(this@AlarmActivity) }
+            val alarmFontChoice by alarmSettingsManager.appFontChoice.collectAsState()
+            MyApplicationTheme(fontChoice = alarmFontChoice) {
                 var isVisible by remember { mutableStateOf(false) }
                 var isDismissing by remember { mutableStateOf(false) }
                 val coroutineScope = rememberCoroutineScope()
@@ -312,7 +316,7 @@ class AlarmActivity : ComponentActivity() {
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = SoftGold,
-                                        fontFamily = com.example.ui.ArabicFont,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                                     )
                                 }
@@ -326,7 +330,7 @@ class AlarmActivity : ComponentActivity() {
                                     fontSize = 42.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFFFFDF5),
-                                    fontFamily = com.example.ui.ArabicFont,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     textAlign = TextAlign.Center,
                                     style = androidx.compose.ui.text.TextStyle(
                                         shadow = androidx.compose.ui.graphics.Shadow(
@@ -344,7 +348,7 @@ class AlarmActivity : ComponentActivity() {
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = SoftGold,
-                                    fontFamily = com.example.ui.ArabicFont,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -383,14 +387,14 @@ class AlarmActivity : ComponentActivity() {
                                             fontSize = 26.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color(0xFFF8FAFC),
-                                            fontFamily = com.example.ui.ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "• $dayStr",
                                             fontSize = 18.sp,
                                             color = SoftGold.copy(alpha = 0.9f),
-                                            fontFamily = com.example.ui.ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
 
@@ -400,7 +404,7 @@ class AlarmActivity : ComponentActivity() {
                                             text = hijriDateStr,
                                             fontSize = 14.sp,
                                             color = Color(0xFF9CA3AF),
-                                            fontFamily = com.example.ui.ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
 
@@ -413,14 +417,14 @@ class AlarmActivity : ComponentActivity() {
                                         fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = SoftGold,
-                                        fontFamily = com.example.ui.ArabicFont
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "يتم تشغيل الصوت تلقائياً لمرة واحدة فقط وينتهي ذاتياً",
                                         fontSize = 13.sp,
                                         color = Color(0xFF94A3B8),
-                                        fontFamily = com.example.ui.ArabicFont
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                     )
                                 }
                             }
@@ -454,7 +458,7 @@ class AlarmActivity : ComponentActivity() {
                                         fontWeight = FontWeight.Bold,
                                         color = SoftGold,
                                         modifier = Modifier.padding(bottom = 20.dp),
-                                        fontFamily = com.example.ui.ArabicFont
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                     )
                                 }
                                 
@@ -474,7 +478,7 @@ class AlarmActivity : ComponentActivity() {
                                     text = dateText,
                                     fontSize = 16.sp,
                                     color = Color(0xFF9CA3AF),
-                                    fontFamily = com.example.ui.ArabicFont,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -514,7 +518,7 @@ class AlarmActivity : ComponentActivity() {
                                         fontSize = 32.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFFF8FAFC),
-                                        fontFamily = com.example.ui.ArabicFont,
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                         textAlign = TextAlign.Center
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -522,7 +526,7 @@ class AlarmActivity : ComponentActivity() {
                                         text = subtitleText,
                                         fontSize = 16.sp,
                                         color = SoftGold.copy(alpha = 0.9f),
-                                        fontFamily = com.example.ui.ArabicFont
+                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                     )
                                 }
                             }
@@ -552,7 +556,7 @@ class AlarmActivity : ComponentActivity() {
                                 Text(
                                     text = if (isPrayerAlarm) "إيقاف الصوت ✕" else "إيقاف",
                                     fontSize = if (isPrayerAlarm) 17.sp else 20.sp,
-                                    fontFamily = com.example.ui.ArabicFont,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -571,7 +575,7 @@ class AlarmActivity : ComponentActivity() {
                                 ),
                                 modifier = Modifier.weight(1f).height(64.dp)
                             ) {
-                                Text(confirmButtonText, fontSize = if (isPrayerAlarm) 17.sp else 20.sp, fontWeight = FontWeight.Bold, fontFamily = com.example.ui.ArabicFont)
+                                Text(confirmButtonText, fontSize = if (isPrayerAlarm) 17.sp else 20.sp, fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                             }
                         }
                     }

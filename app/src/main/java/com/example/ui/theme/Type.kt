@@ -1,26 +1,42 @@
 package com.example.ui.theme
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.core.content.res.ResourcesCompat
 import com.example.R
+import com.example.model.AppFontChoice
+import com.example.model.SettingsManager
 
 /**
- * OpenType feature settings for Arsenica Arabic Antiqua Extrabold.
- * Uses clean default Arabic shaping (GSUB contains calt/liga/rlig/ss01-ss10, no 'salt' table).
+ * OpenType feature settings default (clean Arabic shaping across both Thick Naskh Swash and Arsenica).
  */
 const val ARSENICA_FONT_FEATURE_SETTINGS = ""
 
-/** Backward-compatible alias so any legacy reference resolves safely to Arsenica defaults. */
+/** Backward-compatible alias so legacy references resolve safely. */
 const val MILAN_SALT_FEATURE_SETTINGS = ARSENICA_FONT_FEATURE_SETTINGS
 
 /**
- * Unified Arabic display & reading font (Arsenica Arabic Antiqua Extrabold) applied consistently
- * across the entire app: Azkar, Quranic verses, Hadiths, category titles, Settings,
- * navigation chrome, Prayer Times, Alarms, Tasbeeh, PNG exports, and Widgets.
+ * Primary default Arabic font: Thick Naskh Swash (bundled locally as R.font.thick_naskh_swash).
+ * Every weight slot maps directly to the bundled TrueType file so Compose never synthesizes broken fallbacks.
+ */
+val ThickNaskhSwashFontFamily = FontFamily(
+    Font(R.font.thick_naskh_swash, FontWeight.Normal),
+    Font(R.font.thick_naskh_swash, FontWeight.Medium),
+    Font(R.font.thick_naskh_swash, FontWeight.SemiBold),
+    Font(R.font.thick_naskh_swash, FontWeight.Bold),
+    Font(R.font.thick_naskh_swash, FontWeight.ExtraBold),
+    Font(R.font.thick_naskh_swash, FontWeight.Black)
+)
+
+/**
+ * Secondary selectable Arabic font: Arsenica Arabic Antiqua Extrabold.
  */
 val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Normal),
@@ -31,123 +47,167 @@ val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Black)
 )
 
-// All legacy aliases resolve to ArsenicaFontFamily so every screen shares one cohesive font.
-val MilanTitlesFontFamily = ArsenicaFontFamily
-val KhalidArtFontFamily = ArsenicaFontFamily
-val BushraFontFamily = ArsenicaFontFamily
-val AppFontFamily = ArsenicaFontFamily
-val QuranFontFamily = ArsenicaFontFamily
-val HadithFontFamily = ArsenicaFontFamily
-val AmiriFontFamily = ArsenicaFontFamily
-val ArefRuqaaFontFamily = ArsenicaFontFamily
-val CairoFontFamily = ArsenicaFontFamily
+fun fontFamilyFor(choice: AppFontChoice): FontFamily {
+    return when (choice) {
+        AppFontChoice.THICK_NASKH_SWASH -> ThickNaskhSwashFontFamily
+        AppFontChoice.ARSENICA -> ArsenicaFontFamily
+    }
+}
 
-// Full Material 3 Typography scale powered by ArsenicaFontFamily
-// Tuned for crisp Arabic legibility and scaled globally by textSizeMultiplier in MyApplicationTheme.
-val Typography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 52.sp,
-        letterSpacing = 0.sp
-    ),
-    displayMedium = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 46.sp,
-        letterSpacing = 0.sp
-    ),
-    displaySmall = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 42.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 42.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 38.sp,
-        letterSpacing = 0.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 34.sp,
-        letterSpacing = 0.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 35.sp,
-        letterSpacing = 0.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 18.5.sp,
-        lineHeight = 30.sp,
-        letterSpacing = 0.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.5.sp,
-        lineHeight = 26.sp,
-        letterSpacing = 0.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
-        lineHeight = 30.sp,
-        letterSpacing = 0.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 27.sp,
-        letterSpacing = 0.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 25.sp,
-        letterSpacing = 0.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 15.5.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.5.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = ArsenicaFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 13.5.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.sp
+fun fontResFor(choice: AppFontChoice): Int {
+    return when (choice) {
+        AppFontChoice.THICK_NASKH_SWASH -> R.font.thick_naskh_swash
+        AppFontChoice.ARSENICA -> R.font.arsenica_arabic_extrabold
+    }
+}
+
+fun resolveAppTypeface(
+    context: Context,
+    choice: AppFontChoice = SettingsManager.getInstance(context).appFontChoice.value
+): Typeface {
+    return try {
+        ResourcesCompat.getFont(context, fontResFor(choice))
+            ?: ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
+            ?: Typeface.DEFAULT_BOLD
+    } catch (_: Exception) {
+        Typeface.DEFAULT_BOLD
+    }
+}
+
+/**
+ * Reactive CompositionLocals driving 100% glitch-free live font switching across every screen
+ * and nested component without leaving stale static fonts mixed in.
+ */
+val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.THICK_NASKH_SWASH }
+val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { ThickNaskhSwashFontFamily }
+
+// All legacy aliases resolve to ThickNaskhSwashFontFamily as the safe primary default.
+val MilanTitlesFontFamily = ThickNaskhSwashFontFamily
+val KhalidArtFontFamily = ThickNaskhSwashFontFamily
+val BushraFontFamily = ThickNaskhSwashFontFamily
+val AppFontFamily = ThickNaskhSwashFontFamily
+val QuranFontFamily = ThickNaskhSwashFontFamily
+val HadithFontFamily = ThickNaskhSwashFontFamily
+val AmiriFontFamily = ThickNaskhSwashFontFamily
+val ArefRuqaaFontFamily = ThickNaskhSwashFontFamily
+val CairoFontFamily = ThickNaskhSwashFontFamily
+
+/**
+ * Builds a complete Material 3 Typography scale calibrated for the active Arabic font family.
+ * Thick Naskh Swash gets slightly gentler line height so diacritics and swashes never clip.
+ */
+fun buildTypography(
+    fontFamily: FontFamily,
+    choice: AppFontChoice = AppFontChoice.THICK_NASKH_SWASH
+): Typography {
+    val lineBoost = if (choice == AppFontChoice.THICK_NASKH_SWASH) 1.06f else 1.0f
+    return Typography(
+        displayLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 36.sp,
+            lineHeight = (52f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        displayMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 32.sp,
+            lineHeight = (46f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        displaySmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = (42f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = (42f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            lineHeight = (38f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            lineHeight = (34f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        titleLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            lineHeight = (35f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        titleMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.5.sp,
+            lineHeight = (30f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        titleSmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.5.sp,
+            lineHeight = (26f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 18.sp,
+            lineHeight = (30f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            lineHeight = (27f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        bodySmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 15.sp,
+            lineHeight = (25f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        labelLarge = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.5.sp,
+            lineHeight = (24f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        labelMedium = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.5.sp,
+            lineHeight = (22f * lineBoost).sp,
+            letterSpacing = 0.sp
+        ),
+        labelSmall = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.5.sp,
+            lineHeight = (20f * lineBoost).sp,
+            letterSpacing = 0.sp
+        )
     )
-)
+}
+
+val Typography = buildTypography(ThickNaskhSwashFontFamily, AppFontChoice.THICK_NASKH_SWASH)

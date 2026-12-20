@@ -161,7 +161,7 @@ fun HadithPreambleCard(
     val isLongPreamble = cleanPreamble.length > 42
 
     val preambleStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontFamily = HadithFontFamily,
+        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
         fontWeight = FontWeight.Bold,
         fontSize = 17.5.sp,
         lineHeight = 30.sp,
@@ -291,7 +291,7 @@ fun HadithContextCard(
                 Text(
                     text = "نَصُّ الْحَدِيثِ الشَّرِيفِ وَسِيَاقُ الرِّوَايَةِ",
                     style = MaterialTheme.typography.labelLarge.copy(
-                        fontFamily = HadithFontFamily,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         lineHeight = 23.sp,
@@ -315,7 +315,7 @@ fun HadithContextCard(
             Text(
                 text = contextText.trim(),
                 style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = HadithFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = 19.sp,
                     lineHeight = 33.sp,
@@ -356,7 +356,7 @@ fun HadithSourceCard(
     val cleanGrading = grading?.trim().orEmpty()
 
     val sourceStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontFamily = BushraFontFamily,
+        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
         fontSize = 14.5.sp,
         lineHeight = 23.sp,
         fontWeight = FontWeight.Bold,
@@ -364,7 +364,7 @@ fun HadithSourceCard(
         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS
     )
     val gradingStyle = MaterialTheme.typography.labelMedium.copy(
-        fontFamily = BushraFontFamily,
+        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         lineHeight = 18.sp,

@@ -951,7 +951,7 @@ private fun PropheticHeroHeader(
 
                 Text(
                     text = "مَوْسُوعَةُ الأَدْعِيَةِ وَأَدْعِيَةِ الأَنْبِيَاءِ",
-                    fontFamily = QuranFontFamily,
+                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                     fontSize = 27.sp,
                     lineHeight = 40.sp,
                     fontWeight = FontWeight.Bold,

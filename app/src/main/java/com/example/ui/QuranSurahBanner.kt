@@ -55,7 +55,7 @@ fun QuranSurahBanner(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = QuranFontFamily,
+                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp,
                 textAlign = TextAlign.Center,
@@ -98,7 +98,7 @@ fun QuranBasmalah(
         Text(
             text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
             style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = QuranFontFamily,
+                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = fontSize.sp,
                 textAlign = TextAlign.Center,

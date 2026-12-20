@@ -193,6 +193,7 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(160)
             val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 320).coerceAtLeast(180)
 
+            val cachedWeather = com.example.prayer.WeatherRepository.loadCached(context)
             val boardBitmap = WidgetCardRenderer.renderPrayerBoardBitmap(
                 context = context,
                 widthDp = widthDp,
@@ -204,6 +205,7 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
                 gregorianDate = gregStrAr,
                 clockTime12 = clockTime12,
                 amPmText = amPmText,
+                temperatureText = cachedWeather?.formattedTemp.orEmpty(),
                 nextPrayerStatus = statusLabel,
                 rows = rows
             )

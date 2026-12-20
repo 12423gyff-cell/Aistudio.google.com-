@@ -51,7 +51,7 @@ fun QuranicTextRenderer(
     baseColor: Color = MaterialTheme.colorScheme.onSurface,
     fontSize: Float = 27f,
     lineHeightScale: Float = 1.85f,
-    fontFamily: FontFamily = QuranFontFamily,
+    fontFamily: FontFamily = com.example.ui.theme.LocalAppFontFamily.current,
     fontWeight: FontWeight = FontWeight.Normal,
     maxLines: Int = Int.MAX_VALUE,
     overflow: androidx.compose.ui.text.style.TextOverflow = androidx.compose.ui.text.style.TextOverflow.Clip
@@ -123,7 +123,7 @@ fun QuranicTextRenderer(
                             fontWeight = FontWeight.Bold,
                             color = numberColor,
                             textAlign = TextAlign.Center,
-                            fontFamily = QuranFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
                     }
                 }

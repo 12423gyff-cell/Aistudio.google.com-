@@ -394,4 +394,98 @@ class HisnAlMuslimVerificationTest {
             assertTrue("Expected '$key' to be used in prophetic_duas.json", rawJson.contains("\"$key\""))
         }
     }
+
+    @Test
+    fun weatherRepository_buildsHttpsUrl_mapsWmo_andChecksCacheFreshness() {
+        val url = com.example.prayer.WeatherRepository.buildOpenMeteoUrl(12.7796, 45.0385)
+        assertTrue(url.startsWith("https://api.open-meteo.com/v1/forecast?"))
+        assertTrue(url.contains("latitude=12.7796"))
+        assertTrue(url.contains("longitude=45.0385"))
+        assertTrue(url.contains("current=temperature_2m,weather_code"))
+
+        val (sunnyText, sunnySym) = com.example.prayer.WeatherRepository.mapWmoCode(0)
+        assertEquals("صافٍ", sunnyText)
+        assertEquals(com.example.prayer.WeatherSymbol.SUNNY, sunnySym)
+
+        val (_, rainSym) = com.example.prayer.WeatherRepository.mapWmoCode(61)
+        assertEquals(com.example.prayer.WeatherSymbol.RAIN, rainSym)
+
+        val (_, stormSym) = com.example.prayer.WeatherRepository.mapWmoCode(95)
+        assertEquals(com.example.prayer.WeatherSymbol.STORM, stormSym)
+
+        val now = 1_700_000_000_000L
+        val cached = com.example.prayer.WeatherInfo(
+            temperatureC = 25,
+            weatherCode = 0,
+            conditionAr = "صافٍ",
+            symbol = com.example.prayer.WeatherSymbol.SUNNY,
+            latitude = 12.78,
+            longitude = 45.04,
+            updatedAtMillis = now - 5 * 60_000L
+        )
+        assertTrue(com.example.prayer.WeatherRepository.isCacheFresh(cached, 12.78, 45.04, now))
+        assertFalse("Stale cache must refresh", com.example.prayer.WeatherRepository.isCacheFresh(cached, 12.78, 45.04, now + 60 * 60_000L))
+        assertFalse("Moved city must refresh", com.example.prayer.WeatherRepository.isCacheFresh(cached, 24.71, 46.67, now))
+    }
+
+    @Test
+    fun appFontChoice_defaultsToThickNaskhSwash_andMapsArsenica() {
+        assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey(null))
+        assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("unknown"))
+        assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("thick_naskh_swash"))
+        assertEquals(com.example.model.AppFontChoice.ARSENICA, com.example.model.AppFontChoice.fromKey("arsenica"))
+    }
+
+    @Test
+    fun smartAzkarReminderCalculator_schedulesPrayerAnchoredWindows_fridayAndRollover() {
+        val tz = java.util.TimeZone.getTimeZone("Asia/Riyadh")
+        val friday = java.util.Calendar.getInstance(tz).apply {
+            set(2026, java.util.Calendar.DECEMBER, 18, 8, 0, 0) // Friday
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val saturday = (friday.clone() as java.util.Calendar).apply { add(java.util.Calendar.DAY_OF_YEAR, 1) }
+
+        val fridayList = com.example.prayer.SmartAzkarReminderCalculator.buildDailyCandidates(
+            friday, "05:10", "06:30", "14:55", "18:35"
+        )
+        val saturdayList = com.example.prayer.SmartAzkarReminderCalculator.buildDailyCandidates(
+            saturday, "05:11", "06:31", "14:56", "18:36"
+        )
+
+        assertTrue("Friday must include FRIDAY_SALAWAT slot", fridayList.any { it.slot == com.example.prayer.SmartReminderSlot.FRIDAY_SALAWAT })
+        assertFalse("Saturday must not include FRIDAY_SALAWAT slot", saturdayList.any { it.slot == com.example.prayer.SmartReminderSlot.FRIDAY_SALAWAT })
+
+        // At 08:00 on Friday -> next is FRIDAY_SALAWAT (10:30)
+        val at8Am = com.example.prayer.SmartAzkarReminderCalculator.pickNextReminder(friday.timeInMillis, fridayList, saturdayList)
+        assertEquals(com.example.prayer.SmartReminderSlot.FRIDAY_SALAWAT, at8Am?.slot)
+
+        // At 23:30 on Friday -> rolls over cleanly to Saturday MORNING
+        val lateFriday = (friday.clone() as java.util.Calendar).apply { set(java.util.Calendar.HOUR_OF_DAY, 23); set(java.util.Calendar.MINUTE, 30) }
+        val atNight = com.example.prayer.SmartAzkarReminderCalculator.pickNextReminder(lateFriday.timeInMillis, fridayList, saturdayList)
+        assertEquals(com.example.prayer.SmartReminderSlot.MORNING, atNight?.slot)
+        assertTrue(atNight!!.triggerAtMillis > lateFriday.timeInMillis)
+    }
+
+    @Test
+    fun alarmSoundPlayer_replacesAdhanAndIqamahWithNewSounds_andMigratesLegacyKeys() {
+        val defaults = com.example.alarm.AlarmSoundPlayer.DEFAULT_SOUNDS
+        assertEquals(3, defaults.size)
+        assertEquals("صوت ١", defaults[0].displayName)
+        assertEquals("raw:alarm_sound_1", defaults[0].key)
+        assertEquals("صوت ٢", defaults[1].displayName)
+        assertEquals("raw:alarm_sound_2", defaults[1].key)
+        assertEquals("نغمة الجهاز الافتراضية", defaults[2].displayName)
+        assertEquals("system_default", defaults[2].key)
+
+        assertFalse(defaults.any { it.key.contains("adhan", ignoreCase = true) || it.key.contains("iqamah", ignoreCase = true) })
+
+        // Legacy migrations
+        assertEquals("raw:alarm_sound_1", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("raw:adhan"))
+        assertEquals("raw:alarm_sound_1", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("raw:iqamah"))
+        assertEquals("raw:alarm_sound_1", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("soft_bell.wav"))
+        assertEquals("raw:alarm_sound_1", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey(null))
+        assertEquals("raw:alarm_sound_2", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("raw:alarm_sound_2"))
+        assertEquals("system_default", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("system_default"))
+        assertEquals("custom:/data/my_sound.mp3", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("custom:/data/my_sound.mp3"))
+    }
 }

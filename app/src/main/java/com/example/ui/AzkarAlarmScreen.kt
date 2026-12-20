@@ -171,7 +171,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                             color = iosPrimaryText,
                             fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = ArabicFont
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
 
                         Surface(
@@ -258,14 +258,14 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                                             text = "الوقت الحالي",
                                             color = iosSecondaryText,
                                             fontSize = 12.sp,
-                                            fontFamily = ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                         Text(
                                             text = if (nextAlarmPair != null) "المنبهات المفعلة: ${alarms.count { it.isEnabled }}" else "لا يوجد منبه مفعل",
                                             color = iosPrimaryText,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            fontFamily = ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
                                 }
@@ -328,7 +328,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                                                 color = iosPrimaryText,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                fontFamily = ArabicFont,
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -338,7 +338,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                                             color = IosAmberAccent,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
                                 }
@@ -355,7 +355,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                             color = iosSecondaryText,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = ArabicFont,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
@@ -412,7 +412,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                         ) {
                             Icon(Icons.Default.AddAlarm, contentDescription = null, modifier = Modifier.size(19.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("منبه جديد", fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = ArabicFont)
+                            Text("منبه جديد", fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
 
                         OutlinedButton(
@@ -427,7 +427,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                                     minute = calendar.get(Calendar.MINUTE),
                                     days = setOf(),
                                     linkedZikrTitle = "تجربة المنبه",
-                                    sound = "raw:adhan",
+                                    sound = AlarmSoundPlayer.KEY_ALARM_SOUND_1,
                                     vibration = true,
                                     volume = 1.0f,
                                     repeatMode = "TEST",
@@ -447,7 +447,7 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                         ) {
                             Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("تجربة (10 ث)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = ArabicFont)
+                            Text("تجربة (10 ث)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                         }
                     }
                 }
@@ -489,14 +489,14 @@ fun AzkarAlarmScreen(categories: List<Category>, onBackClick: () -> Unit) {
                                     color = iosPrimaryText,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = ArabicFont
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "اضغط على زر (+) بالأعلى لضبط منبه أنيق لمواقيت أذكارك اليومية",
                                     color = iosSecondaryText,
                                     fontSize = 13.sp,
-                                    fontFamily = ArabicFont,
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -621,7 +621,7 @@ fun AlarmCard(
                                 color = IosAmberAccent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = ArabicFont,
+                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
@@ -658,7 +658,7 @@ fun AlarmCard(
                             color = if (alarm.isEnabled) primaryText else secondaryText,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            fontFamily = ArabicFont,
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -668,7 +668,7 @@ fun AlarmCard(
                         text = "${alarm.repeatMode}  •  $soundDisplayName",
                         color = secondaryText,
                         fontSize = 12.sp,
-                        fontFamily = ArabicFont,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -717,7 +717,12 @@ fun CreateAlarmDialog(
     var selectedDays by remember { mutableStateOf(initialAlarm?.days ?: setOf(1, 2, 3, 4, 5, 6, 7)) }
     var linkedZikrTitle by remember { mutableStateOf(initialAlarm?.linkedZikrTitle ?: "أذكار الصباح") }
     var linkedZikrId by remember { mutableIntStateOf(initialAlarm?.linkedZikrId ?: -1) }
-    var sound by remember { mutableStateOf(initialAlarm?.sound ?: "raw:adhan") }
+    var sound by remember {
+        mutableStateOf(
+            if (initialAlarm != null) AlarmSoundPlayer.normalizeLegacyAzkarSoundKey(initialAlarm.sound)
+            else AlarmSoundPlayer.KEY_ALARM_SOUND_1
+        )
+    }
     var vibration by remember { mutableStateOf(initialAlarm?.vibration ?: true) }
     var volume by remember { mutableFloatStateOf(initialAlarm?.volume ?: 0.85f) }
     var repeatMode by remember { mutableStateOf(initialAlarm?.repeatMode ?: "كل يوم") }
@@ -823,14 +828,14 @@ fun CreateAlarmDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء", color = IosAmberAccent, fontSize = 15.sp, fontFamily = ArabicFont)
+                        Text("إلغاء", color = IosAmberAccent, fontSize = 15.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                     Text(
                         text = if (initialAlarm == null) "منبه جديد" else "تعديل المنبه",
                         color = primaryText,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = ArabicFont
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                     )
                     TextButton(
                         onClick = {
@@ -852,7 +857,7 @@ fun CreateAlarmDialog(
                         },
                         modifier = Modifier.testTag("alarm_save_button")
                     ) {
-                        Text("حفظ", color = IosAmberAccent, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = ArabicFont)
+                        Text("حفظ", color = IosAmberAccent, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                 }
 
@@ -887,7 +892,7 @@ fun CreateAlarmDialog(
                                     color = secondaryText,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    fontFamily = ArabicFont
+                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 val repeatOptions = listOf("مرة واحدة", "كل يوم", "أيام العمل", "اختيار أيام")
@@ -911,7 +916,7 @@ fun CreateAlarmDialog(
                                                 color = if (isSelected) Color.Black else primaryText,
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 13.sp,
-                                                fontFamily = ArabicFont,
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                             )
                                         }
@@ -954,7 +959,7 @@ fun CreateAlarmDialog(
                                                         color = if (chosen) Color.Black else primaryText,
                                                         fontWeight = FontWeight.Bold,
                                                         fontSize = 13.sp,
-                                                        fontFamily = ArabicFont
+                                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                                     )
                                                 }
                                             }
@@ -981,13 +986,13 @@ fun CreateAlarmDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("باب الذكر", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = ArabicFont)
+                                    Text("باب الذكر", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
                                         Text(
                                             text = linkedZikrTitle,
                                             color = secondaryText,
                                             fontSize = 14.sp,
-                                            fontFamily = ArabicFont,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.padding(start = 12.dp)
@@ -1007,13 +1012,13 @@ fun CreateAlarmDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("النغمة", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = ArabicFont)
+                                    Text("النغمة", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = AlarmSoundPlayer.getDisplayName(context, sound),
                                             color = secondaryText,
                                             fontSize = 13.sp,
-                                            fontFamily = ArabicFont,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -1042,7 +1047,7 @@ fun CreateAlarmDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("الاهتزاز", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = ArabicFont)
+                                    Text("الاهتزاز", color = primaryText, fontSize = 15.sp, fontWeight = FontWeight.Medium, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                     IosPillSwitch(
                                         checked = vibration,
                                         onCheckedChange = { vibration = it }
@@ -1062,7 +1067,7 @@ fun CreateAlarmDialog(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.VolumeUp, contentDescription = null, tint = IosAmberAccent, modifier = Modifier.size(19.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("مستوى الصوت", color = primaryText, fontSize = 14.sp, fontFamily = ArabicFont)
+                                        Text("مستوى الصوت", color = primaryText, fontSize = 14.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                     }
                                     Slider(
                                         value = volume,
@@ -1110,7 +1115,7 @@ fun CreateAlarmDialog(
                         color = IosAmberAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
-                        fontFamily = ArabicFont,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
@@ -1118,7 +1123,7 @@ fun CreateAlarmDialog(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("ابحث في أبواب الأذكار...", color = secondaryText, fontSize = 13.sp, fontFamily = ArabicFont) },
+                        placeholder = { Text("ابحث في أبواب الأذكار...", color = secondaryText, fontSize = 13.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = IosAmberAccent) },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -1152,7 +1157,7 @@ fun CreateAlarmDialog(
                                 ) {
                                     Icon(Icons.Default.Edit, contentDescription = null, tint = IosAmberAccent, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("كتابة ذكر أو دعاء مخصص...", color = primaryText, fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFamily = ArabicFont)
+                                    Text("كتابة ذكر أو دعاء مخصص...", color = primaryText, fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                 }
                             }
                         }
@@ -1191,7 +1196,7 @@ fun CreateAlarmDialog(
                                         colors = ButtonDefaults.buttonColors(containerColor = IosAmberAccent, contentColor = Color.Black),
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
-                                        Text("تأكيد", fontWeight = FontWeight.Bold, fontFamily = ArabicFont)
+                                        Text("تأكيد", fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                                     }
                                 }
                             }
@@ -1228,7 +1233,7 @@ fun CreateAlarmDialog(
                                             color = if (isSelected) IosAmberAccent else primaryText,
                                             fontSize = 14.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            fontFamily = ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
                                     if (category.azkar.isNotEmpty()) {
@@ -1236,7 +1241,7 @@ fun CreateAlarmDialog(
                                             text = "${category.azkar.size} ذكر",
                                             fontSize = 11.sp,
                                             color = secondaryText,
-                                            fontFamily = ArabicFont
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                         )
                                     }
                                 }
@@ -1251,7 +1256,7 @@ fun CreateAlarmDialog(
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryText)
                     ) {
-                        Text("إغلاق", fontFamily = ArabicFont)
+                        Text("إغلاق", fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                 }
             }
@@ -1281,14 +1286,14 @@ fun CreateAlarmDialog(
                         color = IosAmberAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
-                        fontFamily = ArabicFont,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         modifier = Modifier.padding(bottom = 6.dp)
                     )
                     Text(
                         "يمكنك اختيار صوت الأذان أو الإقامة، نغمة الجهاز، أو ملف صوتي من هاتفك",
                         color = secondaryText,
                         fontSize = 12.sp,
-                        fontFamily = ArabicFont,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
@@ -1300,7 +1305,7 @@ fun CreateAlarmDialog(
                     ) {
                         Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(19.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("اختيار ملف صوتي من الهاتف", fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = ArabicFont)
+                        Text("اختيار ملف صوتي من الهاتف", fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -1348,7 +1353,7 @@ fun CreateAlarmDialog(
                                                 color = if (isSelected) IosAmberAccent else primaryText,
                                                 fontSize = 13.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                                fontFamily = ArabicFont,
+                                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                                 maxLines = 1
                                             )
                                             if (soundOpt.isCustom) {
@@ -1356,7 +1361,7 @@ fun CreateAlarmDialog(
                                                     text = "ملف مخصص من ذاكرة الجهاز",
                                                     color = IosAmberAccent.copy(alpha = 0.75f),
                                                     fontSize = 10.sp,
-                                                    fontFamily = ArabicFont
+                                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                                                 )
                                             }
                                         }
@@ -1377,7 +1382,7 @@ fun CreateAlarmDialog(
                                                     AlarmSoundPlayer.deleteCustomAudioFile(context, soundOpt.key)
                                                     availableSounds = AlarmSoundPlayer.getAvailableSounds(context)
                                                     if (sound == soundOpt.key) {
-                                                        sound = "raw:adhan"
+                                                        sound = AlarmSoundPlayer.KEY_ALARM_SOUND_1
                                                     }
                                                 },
                                                 modifier = Modifier.size(36.dp)
@@ -1423,7 +1428,7 @@ fun CreateAlarmDialog(
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = IosAmberAccent, contentColor = Color.Black)
                     ) {
-                        Text("تم واختيار الصوت", fontWeight = FontWeight.Bold, fontSize = 14.sp, fontFamily = ArabicFont)
+                        Text("تم واختيار الصوت", fontWeight = FontWeight.Bold, fontSize = 14.sp, fontFamily = com.example.ui.theme.LocalAppFontFamily.current)
                     }
                 }
             }

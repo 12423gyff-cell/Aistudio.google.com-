@@ -100,6 +100,23 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                         }
                         onIntentHandled()
                     }
+                    uriStr.startsWith("hisn://smart_category") && categories.isNotEmpty() -> {
+                        val parsed = android.net.Uri.parse(uriStr)
+                        val query = parsed.getQueryParameter("query").orEmpty().trim()
+                        val matched = if (query.isNotBlank()) {
+                            categories.firstOrNull { it.title.contains(query) }
+                                ?: categories.firstOrNull { query.contains(it.title) }
+                        } else null
+                        if (matched != null) {
+                            navController.navigate("categories") {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                            }
+                            navController.navigate("category/${matched.id}?fromAlarm=false") {
+                                launchSingleTop = true
+                            }
+                        }
+                        onIntentHandled()
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -108,9 +125,29 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
         }
     }
 
+    val notificationPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            com.example.prayer.SmartAzkarReminderScheduler.scheduleNext(context)
+        }
+    }
+
     LaunchedEffect(Unit) {
         ZikrData.loadData(context)
         com.example.model.PropheticDuasRepository.loadIfNeeded(context)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val prefs = context.getSharedPreferences("smart_azkar_reminders_state", android.content.Context.MODE_PRIVATE)
+            val alreadyAsked = prefs.getBoolean("asked_post_notifications", false)
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted && !alreadyAsked) {
+                prefs.edit().putBoolean("asked_post_notifications", true).apply()
+                notificationPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     if (error != null) {

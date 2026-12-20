@@ -16,7 +16,7 @@ data class AlarmItem(
     val days: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7),
     val linkedZikrTitle: String = "أذكار الصباح",
     val linkedZikrId: Int = -1,
-    val sound: String = "soft_bell.wav",
+    val sound: String = AlarmSoundPlayer.KEY_ALARM_SOUND_1,
     val vibration: Boolean = true,
     val volume: Float = 0.8f,
     val repeatMode: String = "كل يوم",
@@ -35,6 +35,7 @@ object AlarmRepository {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val jsonString = prefs.getString("alarms_json", "[]") ?: "[]"
         val alarmsList = mutableListOf<AlarmItem>()
+        var didMigrate = false
         try {
             val jsonArray = JSONArray(jsonString)
             for (i in 0 until jsonArray.length()) {
@@ -48,7 +49,13 @@ object AlarmRepository {
                 } else {
                     daysSet.addAll(setOf(1, 2, 3, 4, 5, 6, 7))
                 }
-                
+
+                val rawSound = obj.optString("sound", AlarmSoundPlayer.KEY_ALARM_SOUND_1)
+                val migratedSound = AlarmSoundPlayer.normalizeLegacyAzkarSoundKey(rawSound)
+                if (migratedSound != rawSound) {
+                    didMigrate = true
+                }
+
                 alarmsList.add(
                     AlarmItem(
                         id = obj.optInt("id", System.currentTimeMillis().toInt()),
@@ -58,7 +65,7 @@ object AlarmRepository {
                         days = daysSet,
                         linkedZikrTitle = obj.optString("linkedZikrTitle", "أذكار الصباح"),
                         linkedZikrId = obj.optInt("linkedZikrId", -1),
-                        sound = obj.optString("sound", "soft_bell.wav"),
+                        sound = migratedSound,
                         vibration = obj.optBoolean("vibration", true),
                         volume = obj.optDouble("volume", 0.8).toFloat(),
                         repeatMode = obj.optString("repeatMode", "كل يوم"),
@@ -73,7 +80,11 @@ object AlarmRepository {
             e.printStackTrace()
         }
         _alarmsFlow.value = alarmsList
-        alarmsList.forEach { AlarmScheduler.scheduleOrCancel(context, it) }
+        if (didMigrate) {
+            save(context, alarmsList)
+        } else {
+            alarmsList.forEach { AlarmScheduler.scheduleOrCancel(context, it) }
+        }
     }
 
     private fun save(context: Context, alarms: List<AlarmItem>) {

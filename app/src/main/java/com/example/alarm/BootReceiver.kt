@@ -22,7 +22,8 @@ class BootReceiver : BroadcastReceiver() {
             AlarmRepository.load(context)
             try {
                 com.example.prayer.PrayerAlarmScheduler.scheduleAll(context)
-                android.util.Log.d("HISN_ALARM", "Prayer alarms successfully rescheduled on boot")
+                com.example.prayer.SmartAzkarReminderScheduler.scheduleNext(context)
+                android.util.Log.d("HISN_ALARM", "Prayer alarms & smart Azkar reminders successfully rescheduled on boot")
             } catch (e: Exception) {
                 android.util.Log.e("HISN_ALARM", "Failed to reschedule prayer alarms on boot", e)
             }

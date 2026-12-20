@@ -2,7 +2,6 @@ package com.example.alarm
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -22,11 +21,37 @@ object AlarmSoundPlayer {
     private const val TAG = "AlarmSoundPlayer"
     private const val CUSTOM_DIR_NAME = "custom_alarms"
 
+    const val KEY_ALARM_SOUND_1 = "raw:alarm_sound_1"
+    const val KEY_ALARM_SOUND_2 = "raw:alarm_sound_2"
+    const val KEY_SYSTEM_DEFAULT = "system_default"
+
     val DEFAULT_SOUNDS = listOf(
-        SoundOption("raw:adhan", "صوت الأذان (القارئ عثمان بن مشعل الحداد) 🕌"),
-        SoundOption("raw:iqamah", "صوت الإقامة (القارئ عثمان بن مشعل الحداد) 📢"),
-        SoundOption("system_default", "نغمة الجهاز الافتراضية 📱")
+        SoundOption(KEY_ALARM_SOUND_1, "صوت ١"),
+        SoundOption(KEY_ALARM_SOUND_2, "صوت ٢"),
+        SoundOption(KEY_SYSTEM_DEFAULT, "نغمة الجهاز الافتراضية")
     )
+
+    /**
+     * Migrates legacy Azkar alarm sound keys (old Adhan / Iqamah / soft_bell) to صوت ١.
+     * Leaves valid Azkar alarm sounds (صوت ١، صوت ٢، system_default, and custom files) untouched.
+     */
+    fun normalizeLegacyAzkarSoundKey(soundKey: String?): String {
+        val trimmed = soundKey?.trim().orEmpty()
+        if (trimmed.isEmpty()) return KEY_ALARM_SOUND_1
+        if (trimmed == KEY_ALARM_SOUND_1 || trimmed == KEY_ALARM_SOUND_2 || trimmed == KEY_SYSTEM_DEFAULT) {
+            return trimmed
+        }
+        if (trimmed.startsWith("custom:") || trimmed.startsWith("/")) {
+            return trimmed
+        }
+        val lower = trimmed.lowercase()
+        return when {
+            lower == "alarm_sound_1" || lower == "sound1" -> KEY_ALARM_SOUND_1
+            lower == "alarm_sound_2" || lower == "sound2" -> KEY_ALARM_SOUND_2
+            lower.contains("adhan") || lower.contains("iqamah") || lower == "soft_bell.wav" -> KEY_ALARM_SOUND_1
+            else -> KEY_ALARM_SOUND_1
+        }
+    }
 
     fun getAvailableSounds(context: Context): List<SoundOption> {
         val result = mutableListOf<SoundOption>()
@@ -40,7 +65,6 @@ object AlarmSoundPlayer {
                 file.isFile && audioExtensions.any { ext -> file.name.endsWith(ext, ignoreCase = true) }
             }?.sortedByDescending { it.lastModified() }?.forEach { file ->
                 val rawName = file.nameWithoutExtension.removePrefix("custom_")
-                // Clean up timestamp prefix if present
                 val cleanName = if (rawName.contains("_") && rawName.substringBefore("_").toLongOrNull() != null) {
                     rawName.substringAfter("_")
                 } else {
@@ -59,9 +83,10 @@ object AlarmSoundPlayer {
     }
 
     fun getDisplayName(context: Context, soundKey: String): String {
-        DEFAULT_SOUNDS.find { it.key == soundKey }?.let { return it.displayName }
-        if (soundKey.startsWith("custom:")) {
-            val path = soundKey.removePrefix("custom:")
+        val normalized = normalizeLegacyAzkarSoundKey(soundKey)
+        DEFAULT_SOUNDS.find { it.key == normalized }?.let { return it.displayName }
+        if (normalized.startsWith("custom:")) {
+            val path = normalized.removePrefix("custom:")
             val file = File(path)
             val rawName = file.nameWithoutExtension.removePrefix("custom_")
             val cleanName = if (rawName.contains("_") && rawName.substringBefore("_").toLongOrNull() != null) {
@@ -71,16 +96,7 @@ object AlarmSoundPlayer {
             }
             return "🎵 $cleanName"
         }
-        if (soundKey == "raw:adhan" || soundKey == "adhan" || soundKey == "raw:adhan_turkish" || soundKey == "adhan_turkish" || soundKey == "adhan_turkish.mp3" || soundKey == "adhan.mp3") {
-            return "صوت الأذان (القارئ عثمان بن مشعل الحداد) 🕌"
-        }
-        if (soundKey == "raw:iqamah" || soundKey == "iqamah" || soundKey == "iqamah.mp3") {
-            return "صوت الإقامة (القارئ عثمان بن مشعل الحداد) 📢"
-        }
-        if (soundKey == "system_default") {
-            return "نغمة الجهاز الافتراضية 📱"
-        }
-        return soundKey
+        return "صوت ١"
     }
 
     fun copyCustomAudioFile(context: Context, sourceUri: Uri): SoundOption? {
@@ -97,7 +113,6 @@ object AlarmSoundPlayer {
                 }
             }
 
-            // If displayName wasn't retrieved, guess from uri or timestamp
             if (fileName.isNullOrBlank()) {
                 val path = sourceUri.path
                 fileName = if (path != null && path.contains("/")) {
@@ -137,7 +152,6 @@ object AlarmSoundPlayer {
                 customDir.mkdirs()
             }
 
-            // Preserve Arabic & alphanumeric characters, strip illegal filesystem symbols
             val safeBaseName = baseName.replace("""[\\/:*?"<>|]""".toRegex(), "_").trim().take(60)
             val uniqueFileName = "custom_${System.currentTimeMillis()}_${safeBaseName}.${extension}"
             val targetFile = File(customDir, uniqueFileName)
@@ -181,14 +195,16 @@ object AlarmSoundPlayer {
         context: Context,
         soundKey: String,
         volume: Float = 0.8f,
-        looping: Boolean = true
+        looping: Boolean = true,
+        allowPrayerAudio: Boolean = false
     ): MediaPlayer? {
         val safeVol = volume.coerceIn(0.1f, 1.0f)
-        Log.d(TAG, "createAndStartPlayer called for soundKey: $soundKey, volume: $safeVol, looping: $looping")
+        val effectiveKey = if (allowPrayerAudio) soundKey else normalizeLegacyAzkarSoundKey(soundKey)
+        Log.d(TAG, "createAndStartPlayer called for soundKey: $effectiveKey, volume: $safeVol, looping: $looping, allowPrayerAudio: $allowPrayerAudio")
 
         // 1. Custom file from phone storage
-        if (soundKey.startsWith("custom:") || soundKey.startsWith("/")) {
-            val path = if (soundKey.startsWith("custom:")) soundKey.removePrefix("custom:") else soundKey
+        if (effectiveKey.startsWith("custom:") || effectiveKey.startsWith("/")) {
+            val path = if (effectiveKey.startsWith("custom:")) effectiveKey.removePrefix("custom:") else effectiveKey
             val file = File(path)
             if (file.exists()) {
                 try {
@@ -212,17 +228,21 @@ object AlarmSoundPlayer {
             }
         }
 
-        // 2. Raw resources (Adhan or Iqamah by Reader Othman Al-Haddad)
-        val isAdhan = soundKey.contains("adhan", ignoreCase = true)
-        val isIqamah = soundKey.contains("iqamah", ignoreCase = true)
-        val rawResId = when {
-            isAdhan -> R.raw.adhan
-            isIqamah -> R.raw.iqamah
-            soundKey.startsWith("raw:") -> {
-                val resName = soundKey.removePrefix("raw:")
-                context.resources.getIdentifier(resName, "raw", context.packageName).takeIf { it != 0 }
+        // 2. Raw resources (Azkar uses صوت ١ / صوت ٢; Prayer Times exclusively uses Adhan / Iqamah)
+        val rawResId = if (allowPrayerAudio) {
+            when {
+                effectiveKey.contains("adhan", ignoreCase = true) -> R.raw.adhan
+                effectiveKey.contains("iqamah", ignoreCase = true) -> R.raw.iqamah
+                effectiveKey == KEY_ALARM_SOUND_1 -> R.raw.alarm_sound_1
+                effectiveKey == KEY_ALARM_SOUND_2 -> R.raw.alarm_sound_2
+                else -> null
             }
-            else -> null
+        } else {
+            when (effectiveKey) {
+                KEY_ALARM_SOUND_1 -> R.raw.alarm_sound_1
+                KEY_ALARM_SOUND_2 -> R.raw.alarm_sound_2
+                else -> null
+            }
         }
 
         if (rawResId != null) {
@@ -239,10 +259,10 @@ object AlarmSoundPlayer {
                     mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                     afd.close()
                     mp.prepare()
-                    mp.setVolume(1.0f, 1.0f)
+                    mp.setVolume(safeVol, safeVol)
                     mp.isLooping = looping
                     mp.start()
-                    Log.d(TAG, "Successfully created and started MediaPlayer for raw resource ($soundKey, resId=$rawResId)")
+                    Log.d(TAG, "Successfully created and started MediaPlayer for raw resource ($effectiveKey, resId=$rawResId)")
                     return mp
                 }
             } catch (e: Exception) {
@@ -250,7 +270,7 @@ object AlarmSoundPlayer {
             }
         }
 
-        // 3. Fallback to System Default Alarm / Notification Ringtone
+        // 3. System Default Alarm / Notification Ringtone
         try {
             val alertUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
@@ -261,7 +281,7 @@ object AlarmSoundPlayer {
                     mp.setVolume(safeVol, safeVol)
                     mp.isLooping = looping
                     mp.start()
-                    Log.d(TAG, "Started system ringtone fallback")
+                    Log.d(TAG, "Started system ringtone")
                     return mp
                 }
             }
@@ -269,9 +289,10 @@ object AlarmSoundPlayer {
             Log.e(TAG, "Fallback to system sound failed: ${e.message}", e)
         }
 
-        // 4. Ultimate fallback to Adhan
+        // 4. Ultimate fallback to صوت ١ (or Adhan only for Prayer Times alarms)
+        val fallbackRes = if (allowPrayerAudio) R.raw.adhan else R.raw.alarm_sound_1
         try {
-            val fallbackMp = MediaPlayer.create(context, R.raw.adhan)
+            val fallbackMp = MediaPlayer.create(context, fallbackRes)
             if (fallbackMp != null) {
                 fallbackMp.setVolume(safeVol, safeVol)
                 fallbackMp.isLooping = looping

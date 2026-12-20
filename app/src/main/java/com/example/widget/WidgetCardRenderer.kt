@@ -59,11 +59,7 @@ object WidgetCardRenderer {
     }
 
     private fun loadCalligraphyTypeface(context: Context): Typeface {
-        return try {
-            ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold) ?: Typeface.DEFAULT_BOLD
-        } catch (_: Exception) {
-            Typeface.DEFAULT_BOLD
-        }
+        return com.example.ui.theme.resolveAppTypeface(context)
     }
 
     private fun <T : Paint> T.applyMilanSalt(tf: Typeface): T {
@@ -128,6 +124,7 @@ object WidgetCardRenderer {
         gregorianDate: String,
         clockTime12: String = "",
         amPmText: String = "",
+        temperatureText: String = "",
         nextPrayerStatus: String,
         rows: List<PrayerWidgetRow>
     ): Bitmap {
@@ -181,14 +178,25 @@ object WidgetCardRenderer {
             cornerRadius, cornerRadius, borderPaint
         )
 
-        // Top-left Mosque Silhouette Icon (matching reference)
-        drawMosqueSilhouette(
-            canvas = canvas,
-            left = w * 0.045f,
-            top = h * 0.028f,
-            size = min(w, h) * 0.088f,
-            color = Color.argb(235, 255, 255, 255)
-        )
+        // Top-left live temperature badge with thermometer glyph (matching exact reference corner)
+        if (temperatureText.isNotBlank()) {
+            drawWeatherCornerBadge(
+                canvas = canvas,
+                text = temperatureText,
+                left = w * 0.042f,
+                top = h * 0.032f,
+                textSize = (min(w, h) * 0.056f).coerceIn(16f, 34f),
+                typeface = tf
+            )
+        } else {
+            drawMosqueSilhouette(
+                canvas = canvas,
+                left = w * 0.045f,
+                top = h * 0.028f,
+                size = min(w, h) * 0.088f,
+                color = Color.argb(235, 255, 255, 255)
+            )
+        }
 
         val goldInt = theme.dividerGold.toArgb()
         val primaryInt = theme.primaryText.toArgb()
@@ -429,6 +437,52 @@ object WidgetCardRenderer {
             close()
         }
         canvas.drawPath(p, paint)
+    }
+
+    private fun drawWeatherCornerBadge(
+        canvas: Canvas,
+        text: String,
+        left: Float,
+        top: Float,
+        textSize: Float,
+        typeface: Typeface
+    ) {
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(typeface).apply {
+            color = Color.WHITE
+            this.textSize = textSize
+            textAlign = Paint.Align.LEFT
+            setShadowLayer(6f, 0f, 1.5f, Color.argb(200, 2, 16, 36))
+        }
+        val fm = textPaint.fontMetrics
+        val baseline = top - fm.ascent
+        canvas.drawText(text, left, baseline, textPaint)
+        val tw = textPaint.measureText(text)
+        val tubeX = left + tw + textSize * 0.42f
+        val tubeTop = top + textSize * 0.12f
+        val tubeBottom = top + textSize * 0.88f
+        val tubeW = textSize * 0.22f
+        val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = max(2f, textSize * 0.11f)
+            strokeCap = Paint.Cap.ROUND
+            setShadowLayer(5f, 0f, 1.5f, Color.argb(190, 2, 16, 36))
+        }
+        canvas.drawRoundRect(
+            RectF(tubeX - tubeW / 2f, tubeTop, tubeX + tubeW / 2f, tubeBottom),
+            tubeW / 2f, tubeW / 2f, strokeP
+        )
+        val bulbR = textSize * 0.22f
+        val bulbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FFD87A")
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(tubeX, tubeBottom + bulbR * 0.25f, bulbR, bulbPaint)
+        canvas.drawLine(tubeX, tubeBottom - textSize * 0.30f, tubeX, tubeBottom + bulbR * 0.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FFD87A")
+            strokeWidth = max(1.8f, tubeW * 0.55f)
+            strokeCap = Paint.Cap.ROUND
+        })
     }
 
     private fun drawMosqueSilhouette(canvas: Canvas, left: Float, top: Float, size: Float, color: Int) {

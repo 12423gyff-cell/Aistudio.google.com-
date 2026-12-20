@@ -80,7 +80,7 @@ fun FavoritesScreen(
                         "المفضلة",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            fontFamily = BushraFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         )
                     )
                 },
@@ -123,7 +123,7 @@ fun FavoritesScreen(
                         style = MaterialTheme.typography.titleLarge.copy(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                             fontWeight = FontWeight.Bold,
-                            fontFamily = BushraFontFamily
+                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
                         ),
                         textAlign = TextAlign.Center
                     )
@@ -193,7 +193,7 @@ fun FavoritesScreen(
                                     Text(
                                         text = shortCatTitle,
                                         style = MaterialTheme.typography.labelMedium.copy(
-                                            fontFamily = BushraFontFamily,
+                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold
                                         ),

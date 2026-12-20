@@ -74,6 +74,11 @@
             android:name=".prayer.PrayerAudioStopReceiver"
             android:enabled="true"
             android:exported="false" />
+
+        <receiver
+            android:name=".prayer.SmartAzkarReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
             
         <receiver
             android:name=".alarm.BootReceiver"

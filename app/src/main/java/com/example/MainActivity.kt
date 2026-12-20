@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
             }
             try {
                 com.example.prayer.PrayerAlarmScheduler.scheduleAll(applicationContext)
+                com.example.prayer.SmartAzkarReminderScheduler.scheduleNext(applicationContext)
             } catch (e: Throwable) {
                 e.printStackTrace()
             }
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by settingsManager.themeMode.collectAsState()
             val textSizeMultiplier by settingsManager.textSizeMultiplier.collectAsState()
             val accentColorIndex by settingsManager.appAccentColorIndex.collectAsState()
+            val appFontChoice by settingsManager.appFontChoice.collectAsState()
 
             // Strictly driven by saved app preference — completely isolated from OS dark mode / Force Dark
             val isDark = themeMode != 1
@@ -97,7 +99,8 @@ class MainActivity : ComponentActivity() {
             MyApplicationTheme(
                 darkTheme = isDark,
                 textSizeMultiplier = textSizeMultiplier,
-                accentColorIndex = accentColorIndex
+                accentColorIndex = accentColorIndex,
+                fontChoice = appFontChoice
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Surface(

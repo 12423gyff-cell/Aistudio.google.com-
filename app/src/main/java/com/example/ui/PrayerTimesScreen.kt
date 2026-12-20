@@ -88,6 +88,7 @@ fun PrayerTimesScreen(
     val adhanAdjustments by viewModel.adhanAdjustments.collectAsState()
     val useGps by viewModel.useGps.collectAsState()
     val playingAudio by viewModel.currentPlayingAudio.collectAsState()
+    val weatherInfo by viewModel.weatherState.collectAsState()
 
     var showPrayerSettingsDialog by remember { mutableStateOf(false) }
     var isFetchingGps by remember { mutableStateOf(false) }
@@ -403,6 +404,7 @@ fun PrayerTimesScreen(
                         state = state,
                         iqamahDurations = iqamahDurations,
                         selectedTheme = mosqueTheme,
+                        weatherInfo = weatherInfo,
                         isAutoTheme = isAutoTheme,
                         onCycleThemeMode = {
                             isAutoTheme = true
@@ -884,7 +886,7 @@ private fun PrayerHeroCountdownCard(
                 ) {
                     Text(
                         text = "﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾",
-                        fontFamily = QuranFontFamily,
+                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
                         fontSize = 18.sp,
                         lineHeight = 30.sp,
                         color = heroGold,

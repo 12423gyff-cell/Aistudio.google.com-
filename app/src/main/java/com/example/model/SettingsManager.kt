@@ -1,14 +1,39 @@
 package com.example.model
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import com.example.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.example.R
+
+enum class AppFontChoice(
+    val key: String,
+    val labelAr: String,
+    val subtitleAr: String
+) {
+    THICK_NASKH_SWASH(
+        key = "thick_naskh_swash",
+        labelAr = "النسخ السميك",
+        subtitleAr = "Thick Naskh Swash • الأساسي"
+    ),
+    ARSENICA(
+        key = "arsenica",
+        labelAr = "أرسينيكا",
+        subtitleAr = "Arsenica Arabic Antiqua"
+    );
+
+    companion object {
+        fun fromKey(key: String?): AppFontChoice {
+            return entries.firstOrNull { it.key == key } ?: THICK_NASKH_SWASH
+        }
+    }
+}
 
 class SettingsManager(context: Context) {
-    private val prefs: SharedPreferences = context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs: SharedPreferences = appContext.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     // Strict explicit theme lock: 1 = Light, 2 = Dark (default).
     // Legacy value 0 ("Auto") is normalized to 2 (Dark) so the OS never hijacks app colors.
@@ -23,17 +48,21 @@ class SettingsManager(context: Context) {
     private val _textSizeMultiplier = MutableStateFlow(prefs.getFloat("text_size_multiplier", 1.0f).coerceIn(0.85f, 1.50f))
     val textSizeMultiplier: StateFlow<Float> = _textSizeMultiplier.asStateFlow()
 
+    private val _appFontChoice = MutableStateFlow(AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.THICK_NASKH_SWASH.key)))
+    val appFontChoice: StateFlow<AppFontChoice> = _appFontChoice.asStateFlow()
+
     // Default 0.06f shows the HD wallpaper crisply in both Light & Dark modes; user can adjust 0%..75% in Settings
     private val _wallpaperOverlayAlpha = MutableStateFlow(prefs.getFloat("wallpaper_overlay_alpha", 0.06f).coerceIn(0f, 0.75f))
     val wallpaperOverlayAlpha: StateFlow<Float> = _wallpaperOverlayAlpha.asStateFlow()
 
-    private val _appBackgroundId = MutableStateFlow(getInitialBackgroundId(context, prefs))
+    private val _appBackgroundId = MutableStateFlow(getInitialBackgroundId(appContext, prefs))
     val appBackgroundId: StateFlow<Int> = _appBackgroundId.asStateFlow()
 
     private fun getInitialBackgroundId(context: Context, prefs: SharedPreferences): Int {
         val defaultId = R.drawable.wp_emerald_arch_allah
         val validWallpapers = setOf(
             R.drawable.wp_emerald_arch_allah,
+            R.drawable.wp_sacred_night_mosque,
             R.drawable.wp_islamic_window,
             R.drawable.wp_muslim_praying,
             R.drawable.wp_kaaba_corner,
@@ -79,6 +108,10 @@ class SettingsManager(context: Context) {
         if (_textSizeMultiplier.value != savedMultiplier) {
             _textSizeMultiplier.value = savedMultiplier
         }
+        val savedFont = AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.THICK_NASKH_SWASH.key))
+        if (_appFontChoice.value != savedFont) {
+            _appFontChoice.value = savedFont
+        }
         val savedOverlay = prefs.getFloat("wallpaper_overlay_alpha", 0.06f).coerceIn(0f, 0.75f)
         if (_wallpaperOverlayAlpha.value != savedOverlay) {
             _wallpaperOverlayAlpha.value = savedOverlay
@@ -93,6 +126,28 @@ class SettingsManager(context: Context) {
         val locked = if (mode == 1) 1 else 2
         prefs.edit().putInt("theme_mode", locked).apply()
         _themeMode.value = locked
+    }
+
+    fun setAppFontChoice(choice: AppFontChoice) {
+        if (_appFontChoice.value == choice && prefs.getString("app_font_choice", null) == choice.key) {
+            return
+        }
+        prefs.edit().putString("app_font_choice", choice.key).apply()
+        _appFontChoice.value = choice
+        notifyWidgetsOfFontChange()
+    }
+
+    private fun notifyWidgetsOfFontChange() {
+        listOf(
+            "com.example.widget.ACTION_PRAYER_SYNC",
+            "com.example.widget.ACTION_TASBEEH_SYNC",
+            "com.example.widget.ACTION_ALARM_SYNC"
+        ).forEach { action ->
+            try {
+                appContext.sendBroadcast(Intent(action).apply { setPackage(appContext.packageName) })
+            } catch (_: Exception) {
+            }
+        }
     }
 
     fun setAutoTurkishAdhanEnabled(enabled: Boolean) {
