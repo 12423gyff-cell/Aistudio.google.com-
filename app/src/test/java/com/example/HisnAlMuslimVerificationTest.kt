@@ -429,9 +429,11 @@ class HisnAlMuslimVerificationTest {
     }
 
     @Test
-    fun appFontChoice_defaultsToThickNaskhSwash_andMapsArsenica() {
-        assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey(null))
-        assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("unknown"))
+    fun appFontChoice_defaultsToFaseh_andMapsAllThreeFonts() {
+        assertEquals(3, com.example.model.AppFontChoice.entries.size)
+        assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey(null))
+        assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey("unknown"))
+        assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey("faseh"))
         assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("thick_naskh_swash"))
         assertEquals(com.example.model.AppFontChoice.ARSENICA, com.example.model.AppFontChoice.fromKey("arsenica"))
     }

@@ -13,20 +13,25 @@ enum class AppFontChoice(
     val labelAr: String,
     val subtitleAr: String
 ) {
+    FASEH(
+        key = "faseh",
+        labelAr = "فصيح",
+        subtitleAr = "الأساسي"
+    ),
     THICK_NASKH_SWASH(
         key = "thick_naskh_swash",
-        labelAr = "النسخ السميك",
-        subtitleAr = "Thick Naskh Swash • الأساسي"
+        labelAr = "النسخ",
+        subtitleAr = "Thick Naskh"
     ),
     ARSENICA(
         key = "arsenica",
         labelAr = "أرسينيكا",
-        subtitleAr = "Arsenica Arabic Antiqua"
+        subtitleAr = "Arsenica"
     );
 
     companion object {
         fun fromKey(key: String?): AppFontChoice {
-            return entries.firstOrNull { it.key == key } ?: THICK_NASKH_SWASH
+            return entries.firstOrNull { it.key == key } ?: FASEH
         }
     }
 }
@@ -42,13 +47,25 @@ class SettingsManager(context: Context) {
         return if (stored == 1) 1 else 2
     }
 
+    private fun resolveInitialFontChoice(): AppFontChoice {
+        val migratedKey = "migrated_default_font_faseh_v1"
+        if (!prefs.getBoolean(migratedKey, false)) {
+            prefs.edit()
+                .putBoolean(migratedKey, true)
+                .putString("app_font_choice", AppFontChoice.FASEH.key)
+                .apply()
+            return AppFontChoice.FASEH
+        }
+        return AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.FASEH.key))
+    }
+
     private val _themeMode = MutableStateFlow(resolveLockedThemeMode())
     val themeMode: StateFlow<Int> = _themeMode.asStateFlow()
 
     private val _textSizeMultiplier = MutableStateFlow(prefs.getFloat("text_size_multiplier", 1.0f).coerceIn(0.85f, 1.50f))
     val textSizeMultiplier: StateFlow<Float> = _textSizeMultiplier.asStateFlow()
 
-    private val _appFontChoice = MutableStateFlow(AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.THICK_NASKH_SWASH.key)))
+    private val _appFontChoice = MutableStateFlow(resolveInitialFontChoice())
     val appFontChoice: StateFlow<AppFontChoice> = _appFontChoice.asStateFlow()
 
     // Default 0.06f shows the HD wallpaper crisply in both Light & Dark modes; user can adjust 0%..75% in Settings
@@ -61,6 +78,7 @@ class SettingsManager(context: Context) {
     private fun getInitialBackgroundId(context: Context, prefs: SharedPreferences): Int {
         val defaultId = R.drawable.wp_emerald_arch_allah
         val validWallpapers = setOf(
+            // General HD App Wallpapers (10)
             R.drawable.wp_emerald_arch_allah,
             R.drawable.wp_sacred_night_mosque,
             R.drawable.wp_islamic_window,
@@ -70,7 +88,15 @@ class SettingsManager(context: Context) {
             R.drawable.wp_kaaba_front,
             R.drawable.wp_dome_of_the_rock,
             R.drawable.wp_makkah_clock_sky,
-            R.drawable.wp_kaaba_kiswah
+            R.drawable.wp_kaaba_kiswah,
+            // Cloned / shared Prayer Times Mihrab Arch Backgrounds (7)
+            R.drawable.bg_prayer_arch_01_royal_blue_white,
+            R.drawable.bg_prayer_arch_02_crimson_cream,
+            R.drawable.bg_prayer_arch_03_beige_royal_blue,
+            R.drawable.bg_prayer_arch_04_silver_slate_teal,
+            R.drawable.bg_prayer_arch_05_maroon_dark_wine,
+            R.drawable.bg_prayer_arch_06_emerald_black,
+            R.drawable.bg_prayer_arch_07_sapphire_navy
         )
         val savedId = prefs.getInt("app_background_id", defaultId)
         return if (savedId in validWallpapers) {
@@ -108,7 +134,7 @@ class SettingsManager(context: Context) {
         if (_textSizeMultiplier.value != savedMultiplier) {
             _textSizeMultiplier.value = savedMultiplier
         }
-        val savedFont = AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.THICK_NASKH_SWASH.key))
+        val savedFont = AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.FASEH.key))
         if (_appFontChoice.value != savedFont) {
             _appFontChoice.value = savedFont
         }
@@ -132,7 +158,10 @@ class SettingsManager(context: Context) {
         if (_appFontChoice.value == choice && prefs.getString("app_font_choice", null) == choice.key) {
             return
         }
-        prefs.edit().putString("app_font_choice", choice.key).apply()
+        prefs.edit()
+            .putBoolean("migrated_default_font_faseh_v1", true)
+            .putString("app_font_choice", choice.key)
+            .apply()
         _appFontChoice.value = choice
         notifyWidgetsOfFontChange()
     }

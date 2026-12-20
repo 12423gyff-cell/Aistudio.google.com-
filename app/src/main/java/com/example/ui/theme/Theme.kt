@@ -221,7 +221,7 @@ fun MyApplicationTheme(
     dynamicColor: Boolean = false,
     textSizeMultiplier: Float = 1.0f,
     accentColorIndex: Int = 0,
-    fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.THICK_NASKH_SWASH,
+    fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.FASEH,
     content: @Composable () -> Unit
 ) {
     // Strictly ignore OS dynamic colors and system Force Dark — deterministic palette only

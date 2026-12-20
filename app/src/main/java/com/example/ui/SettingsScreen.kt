@@ -425,7 +425,14 @@ fun SettingsScreen(
                     WallpaperItem("الكعبة المشرفة", R.drawable.wp_kaaba_front, 0),
                     WallpaperItem("قبة الصخرة", R.drawable.wp_dome_of_the_rock, 4),
                     WallpaperItem("سماء الحرم", R.drawable.wp_makkah_clock_sky, 2),
-                    WallpaperItem("كسوة الكعبة", R.drawable.wp_kaaba_kiswah, 0)
+                    WallpaperItem("كسوة الكعبة", R.drawable.wp_kaaba_kiswah, 0),
+                    WallpaperItem("محراب الأبيض الملكي", R.drawable.bg_prayer_arch_01_royal_blue_white, 3),
+                    WallpaperItem("محراب العنابي الكريمي", R.drawable.bg_prayer_arch_02_crimson_cream, 5),
+                    WallpaperItem("محراب الأزرق الكلاسيكي", R.drawable.bg_prayer_arch_03_beige_royal_blue, 3),
+                    WallpaperItem("محراب الزمردي الفضي", R.drawable.bg_prayer_arch_04_silver_slate_teal, 2),
+                    WallpaperItem("محراب العنابي الليلي", R.drawable.bg_prayer_arch_05_maroon_dark_wine, 5),
+                    WallpaperItem("محراب الأسود الزمردي", R.drawable.bg_prayer_arch_06_emerald_black, 1),
+                    WallpaperItem("محراب الكحلي الفجري", R.drawable.bg_prayer_arch_07_sapphire_navy, 3)
                 )
             }
             val activeWallpaperRecommendedAccent = remember(appBackgroundId) {
@@ -725,7 +732,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Unified Font Style Switcher (Thick Naskh Swash / Arsenica) & Size Slider
+            // 6. Unified Font Style Switcher (Faseh / Thick Naskh Swash / Arsenica) & Size Slider
             SettingsCardContainer(
                 title = "نوع وحجم الخط في كامل التطبيق",
                 icon = Icons.Default.FormatSize
@@ -734,7 +741,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     com.example.model.AppFontChoice.entries.forEach { choice ->
                         val isSelected = appFontChoice == choice
@@ -742,7 +749,7 @@ fun SettingsScreen(
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 74.dp)
+                                .heightIn(min = 78.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable { settingsManager.setAppFontChoice(choice) }
                                 .testTag("font_choice_${choice.key}"),
@@ -756,23 +763,24 @@ fun SettingsScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    .padding(horizontal = 6.dp, vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
                             ) {
                                 Text(
                                     text = choice.labelAr,
                                     fontFamily = previewFamily,
-                                    fontSize = 18.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center
                                 )
                                 Text(
                                     text = choice.subtitleAr,
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 10.sp,
                                     color = if (isSelected) colors.secondary else colors.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

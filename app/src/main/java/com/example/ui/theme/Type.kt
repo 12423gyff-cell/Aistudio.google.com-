@@ -15,7 +15,7 @@ import com.example.model.AppFontChoice
 import com.example.model.SettingsManager
 
 /**
- * OpenType feature settings default (clean Arabic shaping across both Thick Naskh Swash and Arsenica).
+ * OpenType feature settings default (clean Arabic shaping across Faseh, Thick Naskh Swash, and Arsenica).
  */
 const val ARSENICA_FONT_FEATURE_SETTINGS = ""
 
@@ -23,8 +23,19 @@ const val ARSENICA_FONT_FEATURE_SETTINGS = ""
 const val MILAN_SALT_FEATURE_SETTINGS = ARSENICA_FONT_FEATURE_SETTINGS
 
 /**
- * Primary default Arabic font: Thick Naskh Swash (bundled locally as R.font.thick_naskh_swash).
- * Every weight slot maps directly to the bundled TrueType file so Compose never synthesizes broken fallbacks.
+ * Primary default Arabic font: Faseh (فصيح) with genuine Regular and Bold weights.
+ */
+val FasehFontFamily = FontFamily(
+    Font(R.font.faseh_regular, FontWeight.Normal),
+    Font(R.font.faseh_regular, FontWeight.Medium),
+    Font(R.font.faseh_bold, FontWeight.SemiBold),
+    Font(R.font.faseh_bold, FontWeight.Bold),
+    Font(R.font.faseh_bold, FontWeight.ExtraBold),
+    Font(R.font.faseh_bold, FontWeight.Black)
+)
+
+/**
+ * Secondary selectable Arabic font: Thick Naskh Swash.
  */
 val ThickNaskhSwashFontFamily = FontFamily(
     Font(R.font.thick_naskh_swash, FontWeight.Normal),
@@ -36,7 +47,7 @@ val ThickNaskhSwashFontFamily = FontFamily(
 )
 
 /**
- * Secondary selectable Arabic font: Arsenica Arabic Antiqua Extrabold.
+ * Third selectable Arabic font: Arsenica Arabic Antiqua Extrabold.
  */
 val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Normal),
@@ -49,13 +60,15 @@ val ArsenicaFontFamily = FontFamily(
 
 fun fontFamilyFor(choice: AppFontChoice): FontFamily {
     return when (choice) {
+        AppFontChoice.FASEH -> FasehFontFamily
         AppFontChoice.THICK_NASKH_SWASH -> ThickNaskhSwashFontFamily
         AppFontChoice.ARSENICA -> ArsenicaFontFamily
     }
 }
 
-fun fontResFor(choice: AppFontChoice): Int {
+fun fontResFor(choice: AppFontChoice, bold: Boolean = true): Int {
     return when (choice) {
+        AppFontChoice.FASEH -> if (bold) R.font.faseh_bold else R.font.faseh_regular
         AppFontChoice.THICK_NASKH_SWASH -> R.font.thick_naskh_swash
         AppFontChoice.ARSENICA -> R.font.arsenica_arabic_extrabold
     }
@@ -63,10 +76,12 @@ fun fontResFor(choice: AppFontChoice): Int {
 
 fun resolveAppTypeface(
     context: Context,
-    choice: AppFontChoice = SettingsManager.getInstance(context).appFontChoice.value
+    choice: AppFontChoice = SettingsManager.getInstance(context).appFontChoice.value,
+    bold: Boolean = true
 ): Typeface {
     return try {
-        ResourcesCompat.getFont(context, fontResFor(choice))
+        ResourcesCompat.getFont(context, fontResFor(choice, bold))
+            ?: ResourcesCompat.getFont(context, R.font.faseh_bold)
             ?: ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
             ?: Typeface.DEFAULT_BOLD
     } catch (_: Exception) {
@@ -78,29 +93,33 @@ fun resolveAppTypeface(
  * Reactive CompositionLocals driving 100% glitch-free live font switching across every screen
  * and nested component without leaving stale static fonts mixed in.
  */
-val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.THICK_NASKH_SWASH }
-val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { ThickNaskhSwashFontFamily }
+val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.FASEH }
+val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { FasehFontFamily }
 
-// All legacy aliases resolve to ThickNaskhSwashFontFamily as the safe primary default.
-val MilanTitlesFontFamily = ThickNaskhSwashFontFamily
-val KhalidArtFontFamily = ThickNaskhSwashFontFamily
-val BushraFontFamily = ThickNaskhSwashFontFamily
-val AppFontFamily = ThickNaskhSwashFontFamily
-val QuranFontFamily = ThickNaskhSwashFontFamily
-val HadithFontFamily = ThickNaskhSwashFontFamily
-val AmiriFontFamily = ThickNaskhSwashFontFamily
-val ArefRuqaaFontFamily = ThickNaskhSwashFontFamily
-val CairoFontFamily = ThickNaskhSwashFontFamily
+// All legacy aliases resolve to FasehFontFamily as the safe primary default.
+val MilanTitlesFontFamily = FasehFontFamily
+val KhalidArtFontFamily = FasehFontFamily
+val BushraFontFamily = FasehFontFamily
+val AppFontFamily = FasehFontFamily
+val QuranFontFamily = FasehFontFamily
+val HadithFontFamily = FasehFontFamily
+val AmiriFontFamily = FasehFontFamily
+val ArefRuqaaFontFamily = FasehFontFamily
+val CairoFontFamily = FasehFontFamily
 
 /**
  * Builds a complete Material 3 Typography scale calibrated for the active Arabic font family.
- * Thick Naskh Swash gets slightly gentler line height so diacritics and swashes never clip.
+ * Each font receives its optimal line-height multiplier so diacritics and swashes never clip.
  */
 fun buildTypography(
     fontFamily: FontFamily,
-    choice: AppFontChoice = AppFontChoice.THICK_NASKH_SWASH
+    choice: AppFontChoice = AppFontChoice.FASEH
 ): Typography {
-    val lineBoost = if (choice == AppFontChoice.THICK_NASKH_SWASH) 1.06f else 1.0f
+    val lineBoost = when (choice) {
+        AppFontChoice.FASEH -> 1.02f
+        AppFontChoice.THICK_NASKH_SWASH -> 1.06f
+        AppFontChoice.ARSENICA -> 1.0f
+    }
     return Typography(
         displayLarge = TextStyle(
             fontFamily = fontFamily,
@@ -210,4 +229,4 @@ fun buildTypography(
     )
 }
 
-val Typography = buildTypography(ThickNaskhSwashFontFamily, AppFontChoice.THICK_NASKH_SWASH)
+val Typography = buildTypography(FasehFontFamily, AppFontChoice.FASEH)
