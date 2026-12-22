@@ -78,9 +78,8 @@ class SettingsManager(context: Context) {
     private fun getInitialBackgroundId(context: Context, prefs: SharedPreferences): Int {
         val defaultId = R.drawable.wp_emerald_arch_allah
         val validWallpapers = setOf(
-            // General HD App Wallpapers (10)
+            // General HD App Wallpapers (9 unique)
             R.drawable.wp_emerald_arch_allah,
-            R.drawable.wp_sacred_night_mosque,
             R.drawable.wp_islamic_window,
             R.drawable.wp_muslim_praying,
             R.drawable.wp_kaaba_corner,

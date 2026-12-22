@@ -423,9 +423,13 @@ class HisnAlMuslimVerificationTest {
             longitude = 45.04,
             updatedAtMillis = now - 5 * 60_000L
         )
+        assertTrue(com.example.prayer.WeatherRepository.buildMetNoUrl(12.7796, 45.0385).startsWith("https://api.met.no/weatherapi/locationforecast/2.0/compact?"))
+        assertTrue(com.example.prayer.WeatherRepository.buildWttrUrl(12.7796, 45.0385).startsWith("https://wttr.in/12.7796,45.0385?format=j1"))
+
         assertTrue(com.example.prayer.WeatherRepository.isCacheFresh(cached, 12.78, 45.04, now))
         assertFalse("Stale cache must refresh", com.example.prayer.WeatherRepository.isCacheFresh(cached, 12.78, 45.04, now + 60 * 60_000L))
         assertFalse("Moved city must refresh", com.example.prayer.WeatherRepository.isCacheFresh(cached, 24.71, 46.67, now))
+        assertEquals("21 ديسمبر 2026", com.example.ui.toWesternDigits("٢١ ديسمبر ٢٠٢٦"))
     }
 
     @Test

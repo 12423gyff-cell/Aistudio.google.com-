@@ -417,7 +417,6 @@ fun SettingsScreen(
             val wallpapers = remember {
                 listOf(
                     WallpaperItem("محراب الزمرد", R.drawable.wp_emerald_arch_allah, 1),
-                    WallpaperItem("باب الزمرد والرخام", R.drawable.wp_sacred_night_mosque, 1),
                     WallpaperItem("النافذة الأندلسية", R.drawable.wp_islamic_window, 2),
                     WallpaperItem("خشوع المصلي", R.drawable.wp_muslim_praying, 0),
                     WallpaperItem("الركن اليماني", R.drawable.wp_kaaba_corner, 0),

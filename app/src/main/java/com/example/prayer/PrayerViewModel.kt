@@ -158,6 +158,9 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _weatherState = MutableStateFlow<WeatherInfo?>(WeatherRepository.loadCached(context))
     val weatherState: StateFlow<WeatherInfo?> = _weatherState.asStateFlow()
 
+    private val _isWeatherLoading = MutableStateFlow(false)
+    val isWeatherLoading: StateFlow<Boolean> = _isWeatherLoading.asStateFlow()
+
     private val _iqamahDurations = MutableStateFlow(loadIqamahDurations())
     val iqamahDurations: StateFlow<Map<String, Int>> = _iqamahDurations.asStateFlow()
 
@@ -192,6 +195,7 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
     val activeLocationName: StateFlow<String?> = _activeLocationName.asStateFlow()
 
     private var tickerJob: Job? = null
+    private var weatherJob: Job? = null
     private var cachedTimings: CachedPrayerTimes? = null
     private var lastLoadedDayOfYear: Int = -1
 
@@ -364,21 +368,52 @@ class PrayerViewModel(application: Application) : AndroidViewModel(application) 
         loadTimings(forceWeatherRefresh = true)
     }
 
+    fun refreshWeather(forceRefresh: Boolean = true) {
+        val lat = if (currentActiveLatitude != 0.0) {
+            currentActiveLatitude
+        } else {
+            prefs.getFloat("active_lat", _selectedCity.value.latitude.toFloat()).toDouble()
+        }
+        val lon = if (currentActiveLongitude != 0.0) {
+            currentActiveLongitude
+        } else {
+            prefs.getFloat("active_lon", _selectedCity.value.longitude.toFloat()).toDouble()
+        }
+        refreshWeatherAsync(lat, lon, forceRefresh = forceRefresh)
+    }
+
     private fun refreshWeatherAsync(latitude: Double, longitude: Double, forceRefresh: Boolean = false) {
-        viewModelScope.launch {
-            val info = WeatherRepository.getWeather(
-                context = context,
-                latitude = latitude,
-                longitude = longitude,
-                forceRefresh = forceRefresh
-            )
-            if (info != null) {
-                val changed = _weatherState.value?.temperatureC != info.temperatureC ||
-                    _weatherState.value?.weatherCode != info.weatherCode
-                _weatherState.value = info
-                if (changed) {
-                    notifyPrayerWidgets()
+        if (!forceRefresh && weatherJob?.isActive == true) return
+        weatherJob?.cancel()
+        weatherJob = viewModelScope.launch {
+            _isWeatherLoading.value = true
+            try {
+                var info = WeatherRepository.getWeather(
+                    context = context,
+                    latitude = latitude,
+                    longitude = longitude,
+                    forceRefresh = forceRefresh
+                )
+                if (info == null) {
+                    // One quick automatic retry in case network/Wi-Fi finished associating after launch
+                    delay(2500L)
+                    info = WeatherRepository.getWeather(
+                        context = context,
+                        latitude = latitude,
+                        longitude = longitude,
+                        forceRefresh = true
+                    )
                 }
+                if (info != null) {
+                    val changed = _weatherState.value?.temperatureC != info.temperatureC ||
+                        _weatherState.value?.weatherCode != info.weatherCode
+                    _weatherState.value = info
+                    if (changed) {
+                        notifyPrayerWidgets()
+                    }
+                }
+            } finally {
+                _isWeatherLoading.value = false
             }
         }
     }

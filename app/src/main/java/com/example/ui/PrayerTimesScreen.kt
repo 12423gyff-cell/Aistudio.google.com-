@@ -89,6 +89,13 @@ fun PrayerTimesScreen(
     val useGps by viewModel.useGps.collectAsState()
     val playingAudio by viewModel.currentPlayingAudio.collectAsState()
     val weatherInfo by viewModel.weatherState.collectAsState()
+    val isWeatherLoading by viewModel.isWeatherLoading.collectAsState()
+
+    LaunchedEffect(Unit) {
+        if (weatherInfo == null) {
+            viewModel.refreshWeather(forceRefresh = true)
+        }
+    }
 
     var showPrayerSettingsDialog by remember { mutableStateOf(false) }
     var isFetchingGps by remember { mutableStateOf(false) }
@@ -405,6 +412,8 @@ fun PrayerTimesScreen(
                         iqamahDurations = iqamahDurations,
                         selectedTheme = mosqueTheme,
                         weatherInfo = weatherInfo,
+                        isWeatherLoading = isWeatherLoading,
+                        onRefreshWeather = { viewModel.refreshWeather(forceRefresh = true) },
                         isAutoTheme = isAutoTheme,
                         onCycleThemeMode = {
                             isAutoTheme = true

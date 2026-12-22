@@ -312,6 +312,14 @@ fun computeIqamahTime12Hour(adhanTime24: String, offsetMinutes: Int): String {
 fun formatAdhanTime12Hour(adhanTime24: String): String = computeIqamahTime12Hour(adhanTime24, 0)
 
 /**
+ * Normalizes Arabic-Indic digits (٠-٩) to Western digits (0-9) so numeric years/dates stay
+ * razor-sharp and unambiguous across all Arabic display fonts (including Faseh & Thick Naskh).
+ */
+fun toWesternDigits(input: String): String = input
+    .replace('٠', '0').replace('١', '1').replace('٢', '2').replace('٣', '3').replace('٤', '4')
+    .replace('٥', '5').replace('٦', '6').replace('٧', '7').replace('٨', '8').replace('٩', '9')
+
+/**
  * Strips leading Arabic weekday from a combined Hijri date string so the weekday
  * is displayed cleanly once in the crown above the Hijri date.
  */
@@ -352,6 +360,8 @@ fun MosqueClockPrayerBoard(
     iqamahDurations: Map<String, Int>,
     selectedTheme: MosqueBoardTheme,
     weatherInfo: com.example.prayer.WeatherInfo? = null,
+    isWeatherLoading: Boolean = false,
+    onRefreshWeather: () -> Unit = {},
     isAutoTheme: Boolean = true,
     onCycleThemeMode: () -> Unit = {},
     onSelectTheme: (MosqueBoardTheme) -> Unit = {},
@@ -385,14 +395,15 @@ fun MosqueClockPrayerBoard(
         }
     }
     val gregorianDateAr = remember(cal.get(Calendar.DAY_OF_YEAR), boardTz) {
-        try {
+        val raw = try {
             SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("ar")).apply { timeZone = boardTz }.format(cal.time)
         } catch (_: Exception) {
             SimpleDateFormat("yyyy/MM/dd", Locale.US).apply { timeZone = boardTz }.format(cal.time)
         }
+        toWesternDigits(raw)
     }
     val cleanHijri = remember(state.timings.hijriDate, dayOfWeekAr) {
-        stripWeekdayFromHijri(state.timings.hijriDate, dayOfWeekAr)
+        toWesternDigits(stripWeekdayFromHijri(state.timings.hijriDate, dayOfWeekAr))
     }
 
     val (clockH12, isPm) = from24Hour(cal.get(Calendar.HOUR_OF_DAY))
@@ -452,12 +463,20 @@ fun MosqueClockPrayerBoard(
                         Row(
                             modifier = Modifier
                                 .align(Alignment.TopStart)
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onRefreshWeather)
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
                                 .testTag("prayer_board_weather_badge"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = weatherInfo?.formattedTemp ?: "--°C",
+                                text = when {
+                                    weatherInfo != null -> weatherInfo.formattedTemp
+                                    isWeatherLoading -> "...°C"
+                                    else -> "--°C"
+                                },
                                 style = TextStyle(
                                     fontFamily = activeFont,
                                     color = Color.White,
@@ -720,10 +739,16 @@ fun MosqueClockPrayerBoard(
                         Spacer(modifier = Modifier.height(10.dp))
                     } else {
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = selectedTheme.highlightRowBg,
-                            border = BorderStroke(1.dp, selectedTheme.dividerGold.copy(alpha = 0.6f))
+                            color = if (selectedTheme.isLightInterior) {
+                                Color.White.copy(alpha = 0.72f)
+                            } else {
+                                Color.Black.copy(alpha = 0.28f)
+                            },
+                            border = BorderStroke(1.dp, selectedTheme.dividerGold.copy(alpha = 0.7f))
                         ) {
                             Row(
                                 modifier = Modifier

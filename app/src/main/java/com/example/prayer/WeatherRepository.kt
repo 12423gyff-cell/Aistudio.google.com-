@@ -36,9 +36,12 @@ data class WeatherInfo(
 }
 
 /**
- * Lightweight, zero-API-key HTTPS client for the official Open-Meteo Forecast API.
- * Caches the latest reading per rounded city coordinates so both the in-app Prayer Times
- * board and Home Screen Prayer Board Widget display accurate live weather instantaneously.
+ * Multi-provider, zero-API-key HTTPS weather client for the Prayer Times board and Widget.
+ * Order:
+ *  1. Open-Meteo Forecast API (supports both `current` and legacy `current_weather` schemas)
+ *  2. MET Norway Locationforecast 2.0 (global fallback if Open-Meteo is blocked/unreachable)
+ *  3. wttr.in JSON API (secondary fallback)
+ * Caches readings persistently so both the app and Home Screen widget render instantaneously.
  */
 object WeatherRepository {
     private const val TAG = "WeatherRepository"
@@ -52,11 +55,25 @@ object WeatherRepository {
 
     const val DEFAULT_CACHE_MAX_AGE_MS = 30 * 60_000L // 30 minutes
     private const val COORD_TOLERANCE_DEG = 0.08 // ~9km
+    private const val OFFLINE_CACHE_TOLERANCE_DEG = 1.0 // ~110km
+    private const val USER_AGENT = "HisnAlMuslimAndroid/1.0 (+https://open-meteo.com)"
 
     fun buildOpenMeteoUrl(latitude: Double, longitude: Double): String {
         val latStr = String.format(Locale.US, "%.4f", latitude)
         val lonStr = String.format(Locale.US, "%.4f", longitude)
-        return "https://api.open-meteo.com/v1/forecast?latitude=$latStr&longitude=$lonStr&current=temperature_2m,weather_code&timezone=auto"
+        return "https://api.open-meteo.com/v1/forecast?latitude=$latStr&longitude=$lonStr&current=temperature_2m,weather_code&current_weather=true&timezone=auto"
+    }
+
+    fun buildMetNoUrl(latitude: Double, longitude: Double): String {
+        val latStr = String.format(Locale.US, "%.4f", latitude)
+        val lonStr = String.format(Locale.US, "%.4f", longitude)
+        return "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=$latStr&lon=$lonStr"
+    }
+
+    fun buildWttrUrl(latitude: Double, longitude: Double): String {
+        val latStr = String.format(Locale.US, "%.4f", latitude)
+        val lonStr = String.format(Locale.US, "%.4f", longitude)
+        return "https://wttr.in/$latStr,$lonStr?format=j1"
     }
 
     fun mapWmoCode(code: Int): Pair<String, WeatherSymbol> {
@@ -74,6 +91,21 @@ object WeatherRepository {
         }
     }
 
+    private fun mapMetNoSymbol(symbolCode: String): Pair<Int, Pair<String, WeatherSymbol>> {
+        val s = symbolCode.lowercase(Locale.US)
+        val wmo = when {
+            s.contains("thunder") -> 95
+            s.contains("snow") || s.contains("sleet") -> 71
+            s.contains("rain") || s.contains("drizzle") -> 61
+            s.contains("fog") -> 45
+            s.contains("partlycloudy") || s.contains("fair") -> 2
+            s.contains("cloudy") -> 3
+            s.contains("clear") -> 0
+            else -> 2
+        }
+        return wmo to mapWmoCode(wmo)
+    }
+
     fun parseOpenMeteoJson(
         jsonString: String,
         latitude: Double,
@@ -82,11 +114,23 @@ object WeatherRepository {
     ): WeatherInfo? {
         return try {
             val root = JSONObject(jsonString)
-            val current = root.optJSONObject("current") ?: return null
-            if (!current.has("temperature_2m")) return null
-            val tempDouble = current.getDouble("temperature_2m")
+            val current = root.optJSONObject("current")
+            val legacy = root.optJSONObject("current_weather")
+            val tempDouble = when {
+                current != null && current.has("temperature_2m") && !current.isNull("temperature_2m") ->
+                    current.getDouble("temperature_2m")
+                legacy != null && legacy.has("temperature") && !legacy.isNull("temperature") ->
+                    legacy.getDouble("temperature")
+                else -> return null
+            }
             if (tempDouble.isNaN() || tempDouble.isInfinite()) return null
-            val code = current.optInt("weather_code", 0)
+            val code = when {
+                current != null && current.has("weather_code") && !current.isNull("weather_code") ->
+                    current.optInt("weather_code", 0)
+                legacy != null && legacy.has("weathercode") && !legacy.isNull("weathercode") ->
+                    legacy.optInt("weathercode", 0)
+                else -> 0
+            }
             val (condition, symbol) = mapWmoCode(code)
             WeatherInfo(
                 temperatureC = tempDouble.roundToInt(),
@@ -99,6 +143,79 @@ object WeatherRepository {
             )
         } catch (e: Exception) {
             Log.w(TAG, "Failed to parse Open-Meteo JSON: ${e.message}")
+            null
+        }
+    }
+
+    fun parseMetNoJson(
+        jsonString: String,
+        latitude: Double,
+        longitude: Double,
+        nowMillis: Long = System.currentTimeMillis()
+    ): WeatherInfo? {
+        return try {
+            val root = JSONObject(jsonString)
+            val series = root.optJSONObject("properties")?.optJSONArray("timeseries") ?: return null
+            if (series.length() == 0) return null
+            val firstData = series.getJSONObject(0).optJSONObject("data") ?: return null
+            val details = firstData.optJSONObject("instant")?.optJSONObject("details") ?: return null
+            if (!details.has("air_temperature") || details.isNull("air_temperature")) return null
+            val tempDouble = details.getDouble("air_temperature")
+            if (tempDouble.isNaN() || tempDouble.isInfinite()) return null
+            val symbolCode = firstData.optJSONObject("next_1_hours")?.optJSONObject("summary")?.optString("symbol_code")
+                ?: firstData.optJSONObject("next_6_hours")?.optJSONObject("summary")?.optString("symbol_code")
+                ?: "fair_day"
+            val (wmo, pair) = mapMetNoSymbol(symbolCode)
+            WeatherInfo(
+                temperatureC = tempDouble.roundToInt(),
+                weatherCode = wmo,
+                conditionAr = pair.first,
+                symbol = pair.second,
+                latitude = latitude,
+                longitude = longitude,
+                updatedAtMillis = nowMillis
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to parse MET Norway JSON: ${e.message}")
+            null
+        }
+    }
+
+    fun parseWttrJson(
+        jsonString: String,
+        latitude: Double,
+        longitude: Double,
+        nowMillis: Long = System.currentTimeMillis()
+    ): WeatherInfo? {
+        return try {
+            val root = JSONObject(jsonString)
+            val cc = root.optJSONArray("current_condition") ?: return null
+            if (cc.length() == 0) return null
+            val obj = cc.getJSONObject(0)
+            val tempInt = obj.optString("temp_C").toDoubleOrNull()?.roundToInt() ?: return null
+            val wwo = obj.optString("weatherCode").toIntOrNull() ?: 113
+            val wmo = when (wwo) {
+                113 -> 0
+                116 -> 2
+                119, 122 -> 3
+                143, 248, 260 -> 45
+                200, 386, 389, 392, 395 -> 95
+                179, 182, 185, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371 -> 71
+                in 176..377 -> 61
+                else -> 2
+            }
+            val (condition, symbol) = mapWmoCode(wmo)
+            WeatherInfo(
+                temperatureC = tempInt,
+                weatherCode = wmo,
+                conditionAr = condition,
+                symbol = symbol,
+                latitude = latitude,
+                longitude = longitude,
+                updatedAtMillis = nowMillis
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to parse wttr.in JSON: ${e.message}")
             null
         }
     }
@@ -151,7 +268,7 @@ object WeatherRepository {
                 .putFloat(KEY_LAT, info.latitude.toFloat())
                 .putFloat(KEY_LON, info.longitude.toFloat())
                 .putLong(KEY_UPDATED_AT, info.updatedAtMillis)
-                .apply()
+                .commit()
         } catch (_: Exception) {
         }
     }
@@ -168,17 +285,17 @@ object WeatherRepository {
             return@withContext cached
         }
 
-        val fresh = fetchFromNetwork(latitude, longitude, now)
+        val fresh = fetchWithFallbacks(latitude, longitude, now)
         if (fresh != null) {
             saveCached(context, fresh)
             return@withContext fresh
         }
 
-        // Graceful fallback to last cached reading for the same area if offline
+        // Graceful fallback to last cached reading for the same region when offline
         return@withContext if (
             cached != null &&
-            abs(cached.latitude - latitude) <= 0.5 &&
-            abs(cached.longitude - longitude) <= 0.5
+            abs(cached.latitude - latitude) <= OFFLINE_CACHE_TOLERANCE_DEG &&
+            abs(cached.longitude - longitude) <= OFFLINE_CACHE_TOLERANCE_DEG
         ) {
             cached
         } else {
@@ -186,26 +303,51 @@ object WeatherRepository {
         }
     }
 
-    private fun fetchFromNetwork(latitude: Double, longitude: Double, nowMillis: Long): WeatherInfo? {
+    private fun fetchWithFallbacks(latitude: Double, longitude: Double, nowMillis: Long): WeatherInfo? {
+        // Provider 1: Open-Meteo
+        httpGet(buildOpenMeteoUrl(latitude, longitude))?.let { body ->
+            parseOpenMeteoJson(body, latitude, longitude, nowMillis)?.let { return it }
+        }
+        // Provider 2: MET Norway Locationforecast 2.0
+        httpGet(buildMetNoUrl(latitude, longitude))?.let { body ->
+            parseMetNoJson(body, latitude, longitude, nowMillis)?.let { return it }
+        }
+        // Provider 3: wttr.in JSON
+        httpGet(buildWttrUrl(latitude, longitude))?.let { body ->
+            parseWttrJson(body, latitude, longitude, nowMillis)?.let { return it }
+        }
+        return null
+    }
+
+    private fun httpGet(urlString: String, redirectsLeft: Int = 2): String? {
         var conn: HttpURLConnection? = null
         return try {
-            val url = URL(buildOpenMeteoUrl(latitude, longitude))
+            val url = URL(urlString)
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                connectTimeout = 7000
-                readTimeout = 7000
+                instanceFollowRedirects = true
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                useCaches = false
                 setRequestProperty("Accept", "application/json")
+                setRequestProperty("User-Agent", USER_AGENT)
             }
             val code = conn.responseCode
+            if (code in listOf(301, 302, 307, 308) && redirectsLeft > 0) {
+                val loc = conn.getHeaderField("Location")
+                if (!loc.isNullOrBlank() && loc.startsWith("https://")) {
+                    conn.disconnect()
+                    return httpGet(loc, redirectsLeft - 1)
+                }
+            }
             if (code in 200..299) {
-                val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
-                parseOpenMeteoJson(body, latitude, longitude, nowMillis)
+                BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
             } else {
-                Log.w(TAG, "Open-Meteo returned HTTP $code")
+                Log.w(TAG, "Weather endpoint $urlString returned HTTP $code")
                 null
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Open-Meteo request failed: ${e.message}")
+            Log.w(TAG, "Weather request failed ($urlString): ${e.javaClass.simpleName}: ${e.message}")
             null
         } finally {
             try {
