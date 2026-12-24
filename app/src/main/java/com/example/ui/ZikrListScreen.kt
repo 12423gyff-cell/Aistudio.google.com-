@@ -185,45 +185,18 @@ fun ZikrListScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        val scenicBg = getScenicBgForCategory(category.title)
         val surfaceColor = MaterialTheme.colorScheme.surface
         val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         val isQuranCat = isQuranCategory(category.title) || category.azkar.all { it.isQuran }
+        val scenicBg = getScenicBgForCategory(category.title)
 
+        // Category background artwork stays strictly on the doors/categories listing screen,
+        // keeping the reading screen completely calm, focused, and distraction-free.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Transparent)
-        ) {
-            if (!isQuranCat) {
-                // Scenic illustration header for non-Quran categories
-                Image(
-                    painter = painterResource(id = scenicBg),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp),
-                    contentScale = ContentScale.Crop
-                )
-                
-                // Adaptive gradient overlay that softly transitions the header image into the screen background
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    surfaceColor.copy(alpha = if (isDarkTheme) 0.6f else 0.25f),
-                                    surfaceColor.copy(alpha = if (isDarkTheme) 0.2f else 0.05f),
-                                    surfaceColor.copy(alpha = if (isDarkTheme) 0.85f else 0.45f),
-                                    surfaceColor.copy(alpha = if (isDarkTheme) 1.0f else 0.70f)
-                                )
-                            )
-                        )
-                )
-            }
-        }
+        )
 
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -531,126 +504,97 @@ fun CategoryHeroBanner(
     val (engSub, arSub) = getCategorySubtext(category.title)
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
+    val colors = MaterialTheme.colorScheme
+    val activeFont = com.example.ui.theme.LocalAppFontFamily.current
+
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(150.dp),
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = if (isDark) 0.45f else 0.35f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = colors.surfaceContainer.copy(alpha = if (isDark) 0.86f else 0.90f)
+        ),
+        border = BorderStroke(1.dp, colors.secondary.copy(alpha = if (isDark) 0.40f else 0.35f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (isQuranCat) {
-                Image(
-                    painter = painterResource(id = R.drawable.quran_surah_banner_ornate),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = scenicBg),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            }
-
-            // High-contrast atmospheric gradient to make texts pop vibrantly
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.20f),
-                                Color.Black.copy(alpha = 0.50f),
-                                Color.Black.copy(alpha = 0.88f)
-                            )
-                        )
-                    )
-            )
-
-            // Content on top of banner
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Top row: quiet icon badge & count chip (no distracting category photo behind text)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Top row: Category icon badge & hadith count chip
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = colors.secondaryContainer.copy(alpha = 0.72f),
+                    border = BorderStroke(0.8.dp, colors.secondary.copy(alpha = 0.35f)),
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0F172A).copy(alpha = 0.65f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
-                        modifier = Modifier.weight(1f, fill = false)
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            ZikrCategoryIcon(title = category.title, modifier = Modifier.size(20.dp))
-                            Text(
-                                text = engSub,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp
-                                ),
-                                color = Color(0xFFF1F5F9),
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.85f)
-                    ) {
+                        ZikrCategoryIcon(title = category.title, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "${category.azkar.size} أذكار",
+                            text = engSub,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 fontSize = 11.sp
                             ),
-                            color = MaterialTheme.colorScheme.onSecondary,
+                            color = colors.onSecondaryContainer,
                             maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                // Bottom: Title and Arabic subtext
-                Column {
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = colors.secondary.copy(alpha = 0.16f),
+                    border = BorderStroke(0.8.dp, colors.secondary.copy(alpha = 0.45f))
+                ) {
                     Text(
-                        text = category.displayTitle,
-                        style = MaterialTheme.typography.headlineSmall.copy(
+                        text = "${category.azkar.size} أذكار",
+                        style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            fontFamily = if (isQuranCategory(category.title)) QuranFontFamily else BushraFontFamily,
-                            fontSize = 22.sp
+                            fontSize = 11.5.sp,
+                            fontFamily = activeFont
                         ),
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = arSub,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 12.sp
-                        ),
-                        color = Color(0xFFCBD5E1),
-                        maxLines = 1
+                        color = colors.secondary,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
+            }
+
+            // Editorial title & concise Arabic subtitle
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = category.displayTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = activeFont,
+                        fontSize = 22.sp
+                    ),
+                    color = colors.onSurface
+                )
+                Text(
+                    text = arSub,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        fontFamily = activeFont
+                    ),
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1
+                )
             }
         }
     }

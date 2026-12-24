@@ -170,7 +170,7 @@ fun FavoritesScreen(
                     if (favoritedItems.isNotEmpty()) {
                         item {
                             Text(
-                                text = "أذكار حصن المسلم المحفوظة (${favoritedItems.size})",
+                                text = "أذكار حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ المحفوظة (${favoritedItems.size})",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = secondaryColor,

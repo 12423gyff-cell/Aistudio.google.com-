@@ -144,7 +144,7 @@ fun SettingsScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.app_logo_1782755246317),
-                            contentDescription = "شعار تطبيق حصن المسلم",
+                            contentDescription = "شعار تطبيق حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -152,10 +152,10 @@ fun SettingsScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "حِصْنُ المُسْلِمِ",
+                            text = "حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ",
                             fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 23.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             color = colors.secondary
                         )
                         Text(
@@ -731,64 +731,77 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Unified Font Style Switcher (Faseh / Thick Naskh Swash / Arsenica) & Size Slider
+            // 6. Unified Font Style Switcher (Lateef ExtraBold / Faseh / Thick Naskh Swash / Arsenica) in a spacious 2x2 grid
             SettingsCardContainer(
                 title = "نوع وحجم الخط في كامل التطبيق",
                 icon = Icons.Default.FormatSize
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    com.example.model.AppFontChoice.entries.forEach { choice ->
-                        val isSelected = appFontChoice == choice
-                        val previewFamily = com.example.ui.theme.fontFamilyFor(choice)
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 78.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { settingsManager.setAppFontChoice(choice) }
-                                .testTag("font_choice_${choice.key}"),
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
-                            border = BorderStroke(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) colors.secondary else colors.outlineVariant
-                            )
+                    com.example.model.AppFontChoice.entries.chunked(2).forEach { rowChoices ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 6.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
-                            ) {
-                                Text(
-                                    text = choice.labelAr,
-                                    fontFamily = previewFamily,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = choice.subtitleAr,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 10.sp,
-                                    color = if (isSelected) colors.secondary else colors.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center
-                                )
+                            rowChoices.forEach { choice ->
+                                val isSelected = appFontChoice == choice
+                                val previewFamily = com.example.ui.theme.fontFamilyFor(choice)
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 76.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { settingsManager.setAppFontChoice(choice) }
+                                        .testTag("font_choice_${choice.key}"),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
+                                    border = BorderStroke(
+                                        width = if (isSelected) 2.dp else 1.dp,
+                                        color = if (isSelected) colors.secondary else colors.outlineVariant
+                                    )
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                                    ) {
+                                        Text(
+                                            text = choice.labelAr,
+                                            fontFamily = previewFamily,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Text(
+                                            text = choice.subtitleAr,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = 11.sp,
+                                            color = if (isSelected) colors.secondary else colors.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
+                Text(
+                    text = "تظهر أرقام الساعة والمواقيت والعدادات تلقائياً بخط Arsenica الواضح والمميز.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                )
 
                 HorizontalDivider(
                     color = colors.outlineVariant,

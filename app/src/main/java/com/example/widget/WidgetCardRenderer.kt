@@ -169,6 +169,7 @@ object WidgetCardRenderer {
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val tf = loadCalligraphyTypeface(context)
+        val numTf = com.example.ui.theme.resolveNumericTypeface(context)
         val cornerRadius = min(w, h) * 0.06f
 
         val clipPath = Path().apply {
@@ -215,14 +216,15 @@ object WidgetCardRenderer {
             cornerRadius, cornerRadius, borderPaint
         )
 
-        // Always render top-left weather badge cleanly (matching in-app board corner — never a clunky mosque icon)
+        // Always render top-left frosted glass cloud pill + temperature badge matching in-app board
         drawWeatherCornerBadge(
+            context = context,
             canvas = canvas,
             text = temperatureText.ifBlank { "--°C" },
-            left = w * 0.042f,
-            top = h * 0.028f,
-            textSize = (min(w, h) * 0.056f).coerceIn(17f, 34f),
-            typeface = tf
+            left = w * 0.036f,
+            top = h * 0.024f,
+            textSize = (min(w, h) * 0.044f).coerceIn(14f, 26f),
+            typeface = numTf
         )
 
         val goldInt = theme.dividerGold.toArgb()
@@ -381,7 +383,7 @@ object WidgetCardRenderer {
         val rowCount = rows.size.coerceAtLeast(1)
         val rowH = rowsAvailH / rowCount
 
-        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(numTf).apply {
             textAlign = Paint.Align.CENTER
             textSize = min(rowH * 0.56f, min(w, h) * 0.062f).coerceIn(15f, 36f)
         }
@@ -462,6 +464,7 @@ object WidgetCardRenderer {
     }
 
     private fun drawWeatherCornerBadge(
+        context: Context,
         canvas: Canvas,
         text: String,
         left: Float,
@@ -473,36 +476,88 @@ object WidgetCardRenderer {
             color = Color.WHITE
             this.textSize = textSize
             textAlign = Paint.Align.LEFT
-            setShadowLayer(6f, 0f, 1.5f, Color.argb(200, 2, 16, 36))
+            setShadowLayer(4f, 0f, 1f, Color.argb(185, 2, 16, 36))
         }
-        val fm = textPaint.fontMetrics
-        val baseline = top - fm.ascent
-        canvas.drawText(text, left, baseline, textPaint)
         val tw = textPaint.measureText(text)
-        val tubeX = left + tw + textSize * 0.42f
-        val tubeTop = top + textSize * 0.12f
-        val tubeBottom = top + textSize * 0.88f
-        val tubeW = textSize * 0.22f
+        val thermW = textSize * 0.44f
+        val contentRowW = tw + textSize * 0.22f + thermW
+        val cloudW = max(textSize * 2.15f, contentRowW * 0.80f)
+        val cloudH = cloudW * 0.66f
+        val padH = textSize * 0.62f
+        val padV = textSize * 0.36f
+        val gap = textSize * 0.16f
+        val fm = textPaint.fontMetrics
+        val rowH = fm.descent - fm.ascent
+
+        val pillW = max(cloudW, contentRowW) + padH * 2f
+        val pillH = padV + cloudH + gap + rowH + padV
+        val pillRect = RectF(left, top, left + pillW, top + pillH)
+        val pillR = min(pillW, pillH) * 0.28f
+
+        // Frosted translucent glass pill background
+        val pillFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                pillRect.left, pillRect.top, pillRect.left, pillRect.bottom,
+                Color.argb(112, 10, 33, 63),
+                Color.argb(74, 10, 33, 63),
+                Shader.TileMode.CLAMP
+            )
+        }
+        val pillStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(145, 255, 255, 255)
+            style = Paint.Style.STROKE
+            strokeWidth = max(1.4f, textSize * 0.08f)
+        }
+        canvas.drawRoundRect(pillRect, pillR, pillR, pillFill)
+        canvas.drawRoundRect(pillRect, pillR, pillR, pillStroke)
+
+        // Cloud image centered at the top of the glass pill
+        val cloudBmp = try {
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_weather_cloud_pill)
+        } catch (_: Exception) {
+            null
+        }
+        val cloudLeft = pillRect.centerX() - cloudW / 2f
+        val cloudTop = pillRect.top + padV
+        if (cloudBmp != null) {
+            canvas.drawBitmap(
+                cloudBmp,
+                null,
+                RectF(cloudLeft, cloudTop, cloudLeft + cloudW, cloudTop + cloudH),
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            )
+            if (!cloudBmp.isRecycled) cloudBmp.recycle()
+        }
+
+        // Temperature + thermometer glyph centered below the cloud
+        val rowLeft = pillRect.centerX() - contentRowW / 2f
+        val rowTop = cloudTop + cloudH + gap
+        val baseline = rowTop - fm.ascent
+        canvas.drawText(text, rowLeft, baseline, textPaint)
+
+        val tubeX = rowLeft + tw + textSize * 0.28f + thermW * 0.25f
+        val tubeTop = rowTop + rowH * 0.14f
+        val tubeBottom = rowTop + rowH * 0.74f
+        val tubeW = max(2.2f, textSize * 0.18f)
         val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
-            strokeWidth = max(2f, textSize * 0.11f)
+            strokeWidth = max(1.4f, textSize * 0.09f)
             strokeCap = Paint.Cap.ROUND
-            setShadowLayer(5f, 0f, 1.5f, Color.argb(190, 2, 16, 36))
         }
         canvas.drawRoundRect(
             RectF(tubeX - tubeW / 2f, tubeTop, tubeX + tubeW / 2f, tubeBottom),
             tubeW / 2f, tubeW / 2f, strokeP
         )
-        val bulbR = textSize * 0.22f
+        val bulbR = max(2.2f, textSize * 0.18f)
         val bulbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD87A")
             style = Paint.Style.FILL
         }
         canvas.drawCircle(tubeX, tubeBottom + bulbR * 0.25f, bulbR, bulbPaint)
-        canvas.drawLine(tubeX, tubeBottom - textSize * 0.30f, tubeX, tubeBottom + bulbR * 0.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        canvas.drawLine(tubeX, tubeBottom - rowH * 0.24f, tubeX, tubeBottom + bulbR * 0.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD87A")
-            strokeWidth = max(1.8f, tubeW * 0.55f)
+            strokeWidth = max(1.4f, tubeW * 0.55f)
             strokeCap = Paint.Cap.ROUND
         })
     }
@@ -815,7 +870,7 @@ object WidgetCardRenderer {
             canvas.drawCircle(tipX, tipY, max(3.5f, ringRadius * 0.072f), tipPaint)
         }
 
-        val countPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        val countPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(com.example.ui.theme.resolveNumericTypeface(context)).apply {
             color = ivoryColor
             textAlign = Paint.Align.CENTER
             textSize = (ringRadius * (if (currentCount >= 1000) 0.60f else 0.76f)).coerceIn(20f, 52f)

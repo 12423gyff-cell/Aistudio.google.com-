@@ -15,7 +15,7 @@ import com.example.model.AppFontChoice
 import com.example.model.SettingsManager
 
 /**
- * OpenType feature settings default (clean Arabic shaping across Faseh, Thick Naskh Swash, and Arsenica).
+ * OpenType feature settings default (clean Arabic shaping across all 4 bundled fonts).
  */
 const val ARSENICA_FONT_FEATURE_SETTINGS = ""
 
@@ -23,7 +23,19 @@ const val ARSENICA_FONT_FEATURE_SETTINGS = ""
 const val MILAN_SALT_FEATURE_SETTINGS = ARSENICA_FONT_FEATURE_SETTINGS
 
 /**
- * Primary default Arabic font: Faseh (فصيح) with genuine Regular and Bold weights.
+ * Primary default Arabic font: Lateef ExtraBold 800 — dignified, editorial, calm classic Arabic typography.
+ */
+val LateefExtraBoldFontFamily = FontFamily(
+    Font(R.font.lateef_extrabold, FontWeight.Normal),
+    Font(R.font.lateef_extrabold, FontWeight.Medium),
+    Font(R.font.lateef_extrabold, FontWeight.SemiBold),
+    Font(R.font.lateef_extrabold, FontWeight.Bold),
+    Font(R.font.lateef_extrabold, FontWeight.ExtraBold),
+    Font(R.font.lateef_extrabold, FontWeight.Black)
+)
+
+/**
+ * Secondary selectable Arabic font: Faseh (فصيح) with genuine Regular and Bold weights.
  */
 val FasehFontFamily = FontFamily(
     Font(R.font.faseh_regular, FontWeight.Normal),
@@ -35,7 +47,7 @@ val FasehFontFamily = FontFamily(
 )
 
 /**
- * Secondary selectable Arabic font: Thick Naskh Swash.
+ * Third selectable Arabic font: Thick Naskh Swash.
  */
 val ThickNaskhSwashFontFamily = FontFamily(
     Font(R.font.thick_naskh_swash, FontWeight.Normal),
@@ -47,7 +59,7 @@ val ThickNaskhSwashFontFamily = FontFamily(
 )
 
 /**
- * Third selectable Arabic font: Arsenica Arabic Antiqua Extrabold.
+ * Fourth selectable Arabic font AND dedicated numeric display font for clocks, prayer times & counters.
  */
 val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Normal),
@@ -60,6 +72,7 @@ val ArsenicaFontFamily = FontFamily(
 
 fun fontFamilyFor(choice: AppFontChoice): FontFamily {
     return when (choice) {
+        AppFontChoice.LATEEF_EXTRABOLD -> LateefExtraBoldFontFamily
         AppFontChoice.FASEH -> FasehFontFamily
         AppFontChoice.THICK_NASKH_SWASH -> ThickNaskhSwashFontFamily
         AppFontChoice.ARSENICA -> ArsenicaFontFamily
@@ -68,6 +81,7 @@ fun fontFamilyFor(choice: AppFontChoice): FontFamily {
 
 fun fontResFor(choice: AppFontChoice, bold: Boolean = true): Int {
     return when (choice) {
+        AppFontChoice.LATEEF_EXTRABOLD -> R.font.lateef_extrabold
         AppFontChoice.FASEH -> if (bold) R.font.faseh_bold else R.font.faseh_regular
         AppFontChoice.THICK_NASKH_SWASH -> R.font.thick_naskh_swash
         AppFontChoice.ARSENICA -> R.font.arsenica_arabic_extrabold
@@ -81,6 +95,7 @@ fun resolveAppTypeface(
 ): Typeface {
     return try {
         ResourcesCompat.getFont(context, fontResFor(choice, bold))
+            ?: ResourcesCompat.getFont(context, R.font.lateef_extrabold)
             ?: ResourcesCompat.getFont(context, R.font.faseh_bold)
             ?: ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
             ?: Typeface.DEFAULT_BOLD
@@ -90,143 +105,158 @@ fun resolveAppTypeface(
 }
 
 /**
- * Reactive CompositionLocals driving 100% glitch-free live font switching across every screen
- * and nested component without leaving stale static fonts mixed in.
+ * Resolves the dedicated numeric Typeface (Arsenica) for Canvas-rendered clocks, prayer times & counters.
  */
-val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.FASEH }
-val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { FasehFontFamily }
-
-// All legacy aliases resolve to FasehFontFamily as the safe primary default.
-val MilanTitlesFontFamily = FasehFontFamily
-val KhalidArtFontFamily = FasehFontFamily
-val BushraFontFamily = FasehFontFamily
-val AppFontFamily = FasehFontFamily
-val QuranFontFamily = FasehFontFamily
-val HadithFontFamily = FasehFontFamily
-val AmiriFontFamily = FasehFontFamily
-val ArefRuqaaFontFamily = FasehFontFamily
-val CairoFontFamily = FasehFontFamily
+fun resolveNumericTypeface(context: Context): Typeface {
+    return try {
+        ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
+            ?: resolveAppTypeface(context)
+    } catch (_: Exception) {
+        Typeface.DEFAULT_BOLD
+    }
+}
 
 /**
- * Builds a complete Material 3 Typography scale calibrated for the active Arabic font family.
- * Each font receives its optimal line-height multiplier so diacritics and swashes never clip.
+ * Reactive CompositionLocals driving 100% glitch-free live font switching across every screen
+ * while preserving Arsenica strictly for clocks, prayer times, and counters.
+ */
+val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.LATEEF_EXTRABOLD }
+val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { LateefExtraBoldFontFamily }
+val LocalNumericFontFamily = staticCompositionLocalOf<FontFamily> { ArsenicaFontFamily }
+
+// All legacy aliases resolve to LateefExtraBoldFontFamily as the safe editorial primary default.
+val MilanTitlesFontFamily = LateefExtraBoldFontFamily
+val KhalidArtFontFamily = LateefExtraBoldFontFamily
+val BushraFontFamily = LateefExtraBoldFontFamily
+val AppFontFamily = LateefExtraBoldFontFamily
+val QuranFontFamily = LateefExtraBoldFontFamily
+val HadithFontFamily = LateefExtraBoldFontFamily
+val AmiriFontFamily = LateefExtraBoldFontFamily
+val ArefRuqaaFontFamily = LateefExtraBoldFontFamily
+val CairoFontFamily = LateefExtraBoldFontFamily
+
+/**
+ * Builds a complete Material 3 Typography scale calibrated for dignified editorial readability.
+ * Lateef ExtraBold gets tuned sizes and generous line-height so tashkeel and classic strokes shine.
  */
 fun buildTypography(
     fontFamily: FontFamily,
-    choice: AppFontChoice = AppFontChoice.FASEH
+    choice: AppFontChoice = AppFontChoice.LATEEF_EXTRABOLD
 ): Typography {
     val lineBoost = when (choice) {
+        AppFontChoice.LATEEF_EXTRABOLD -> 1.08f
         AppFontChoice.FASEH -> 1.02f
         AppFontChoice.THICK_NASKH_SWASH -> 1.06f
         AppFontChoice.ARSENICA -> 1.0f
     }
+    val sizeBoost = if (choice == AppFontChoice.LATEEF_EXTRABOLD) 1.08f else 1.0f
     return Typography(
         displayLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 36.sp,
-            lineHeight = (52f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (36f * sizeBoost).sp,
+            lineHeight = (50f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         displayMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 32.sp,
-            lineHeight = (46f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (32f * sizeBoost).sp,
+            lineHeight = (44f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         displaySmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            lineHeight = (42f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (28f * sizeBoost).sp,
+            lineHeight = (40f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         headlineLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            lineHeight = (42f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (28f * sizeBoost).sp,
+            lineHeight = (40f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         headlineMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            lineHeight = (38f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (24f * sizeBoost).sp,
+            lineHeight = (36f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         headlineSmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
-            lineHeight = (34f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (22f * sizeBoost).sp,
+            lineHeight = (33f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         titleLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
-            lineHeight = (35f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (22f * sizeBoost).sp,
+            lineHeight = (34f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         titleMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.5.sp,
-            lineHeight = (30f * lineBoost).sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = (18.5f * sizeBoost).sp,
+            lineHeight = (29f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         titleSmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.5.sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = (16.5f * sizeBoost).sp,
             lineHeight = (26f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         bodyLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (18f * sizeBoost).sp,
             lineHeight = (30f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         bodyMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            lineHeight = (27f * lineBoost).sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (16f * sizeBoost).sp,
+            lineHeight = (26f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         bodySmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 15.sp,
-            lineHeight = (25f * lineBoost).sp,
+            fontWeight = FontWeight.Medium,
+            fontSize = (15f * sizeBoost).sp,
+            lineHeight = (24f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         labelLarge = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 15.5.sp,
-            lineHeight = (24f * lineBoost).sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = (15.5f * sizeBoost).sp,
+            lineHeight = (23f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         labelMedium = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.5.sp,
-            lineHeight = (22f * lineBoost).sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = (14.5f * sizeBoost).sp,
+            lineHeight = (21f * lineBoost).sp,
             letterSpacing = 0.sp
         ),
         labelSmall = TextStyle(
             fontFamily = fontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.5.sp,
-            lineHeight = (20f * lineBoost).sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = (13.5f * sizeBoost).sp,
+            lineHeight = (19f * lineBoost).sp,
             letterSpacing = 0.sp
         )
     )
 }
 
-val Typography = buildTypography(FasehFontFamily, AppFontChoice.FASEH)
+val Typography = buildTypography(LateefExtraBoldFontFamily, AppFontChoice.LATEEF_EXTRABOLD)

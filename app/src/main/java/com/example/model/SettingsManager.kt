@@ -13,10 +13,15 @@ enum class AppFontChoice(
     val labelAr: String,
     val subtitleAr: String
 ) {
+    LATEEF_EXTRABOLD(
+        key = "lateef_extrabold",
+        labelAr = "لطيف عريض",
+        subtitleAr = "الأساسي · Lateef 800"
+    ),
     FASEH(
         key = "faseh",
         labelAr = "فصيح",
-        subtitleAr = "الأساسي"
+        subtitleAr = "Faseh"
     ),
     THICK_NASKH_SWASH(
         key = "thick_naskh_swash",
@@ -31,7 +36,7 @@ enum class AppFontChoice(
 
     companion object {
         fun fromKey(key: String?): AppFontChoice {
-            return entries.firstOrNull { it.key == key } ?: FASEH
+            return entries.firstOrNull { it.key == key } ?: LATEEF_EXTRABOLD
         }
     }
 }
@@ -48,15 +53,15 @@ class SettingsManager(context: Context) {
     }
 
     private fun resolveInitialFontChoice(): AppFontChoice {
-        val migratedKey = "migrated_default_font_faseh_v1"
+        val migratedKey = "migrated_default_font_lateef_v1"
         if (!prefs.getBoolean(migratedKey, false)) {
             prefs.edit()
                 .putBoolean(migratedKey, true)
-                .putString("app_font_choice", AppFontChoice.FASEH.key)
+                .putString("app_font_choice", AppFontChoice.LATEEF_EXTRABOLD.key)
                 .apply()
-            return AppFontChoice.FASEH
+            return AppFontChoice.LATEEF_EXTRABOLD
         }
-        return AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.FASEH.key))
+        return AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.LATEEF_EXTRABOLD.key))
     }
 
     private val _themeMode = MutableStateFlow(resolveLockedThemeMode())
@@ -133,7 +138,7 @@ class SettingsManager(context: Context) {
         if (_textSizeMultiplier.value != savedMultiplier) {
             _textSizeMultiplier.value = savedMultiplier
         }
-        val savedFont = AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.FASEH.key))
+        val savedFont = AppFontChoice.fromKey(prefs.getString("app_font_choice", AppFontChoice.LATEEF_EXTRABOLD.key))
         if (_appFontChoice.value != savedFont) {
             _appFontChoice.value = savedFont
         }

@@ -221,7 +221,7 @@ fun MyApplicationTheme(
     dynamicColor: Boolean = false,
     textSizeMultiplier: Float = 1.0f,
     accentColorIndex: Int = 0,
-    fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.FASEH,
+    fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.LATEEF_EXTRABOLD,
     content: @Composable () -> Unit
 ) {
     // Strictly ignore OS dynamic colors and system Force Dark — deterministic palette only
@@ -306,6 +306,7 @@ fun MyApplicationTheme(
             LocalContentColor provides colorScheme.onSurface,
             LocalAppFontChoice provides fontChoice,
             LocalAppFontFamily provides activeFontFamily,
+            LocalNumericFontFamily provides ArsenicaFontFamily,
             androidx.compose.material3.LocalTextStyle provides scaledTypography.bodyMedium
         ) {
             content()

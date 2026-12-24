@@ -671,7 +671,7 @@ fun CategoryListScreen(
                                         )
                                         Spacer(modifier = Modifier.height(14.dp))
                                         Text(
-                                            text = "جاري تحميل أبواب حصن المسلم...",
+                                            text = "جاري تحميل أبواب حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ...",
                                             style = MaterialTheme.typography.titleSmall.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontFamily = com.example.ui.theme.LocalAppFontFamily.current
@@ -970,9 +970,9 @@ fun PremiumHeaderBanner(accentColorIndex: Int, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = "حِصْنُ المُسْلِمِ",
+                    text = "حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ",
                     style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     textAlign = TextAlign.Center

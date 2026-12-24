@@ -438,7 +438,7 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                             color = CosmicIvory,
                             fontSize = (if (uiState.currentCount >= 10000) 32f else if (uiState.currentCount >= 1000) 38f else 46f).sp * counterPulse.value,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                            fontFamily = com.example.ui.theme.LocalNumericFontFamily.current,
                             lineHeight = 46.sp
                         )
                         Text(

@@ -41,8 +41,8 @@ class HisnAlMuslimVerificationTest {
     fun appName_isCorrectlySpelled_withoutTypo() {
         val stringsXml = resolveAppFile("src/main/res/values/strings.xml").readText(Charsets.UTF_8)
         assertTrue(
-            "strings.xml must contain <string name=\"app_name\">حصن المسلم</string>",
-            stringsXml.contains("<string name=\"app_name\">حصن المسلم</string>")
+            "strings.xml must contain <string name=\"app_name\">حصن المؤمن ورفيقه</string>",
+            stringsXml.contains("<string name=\"app_name\">حصن المؤمن ورفيقه</string>")
         )
         assertFalse("strings.xml must never contain speech-to-text typo", stringsXml.contains("حسن للمسلم"))
     }
@@ -433,10 +433,11 @@ class HisnAlMuslimVerificationTest {
     }
 
     @Test
-    fun appFontChoice_defaultsToFaseh_andMapsAllThreeFonts() {
-        assertEquals(3, com.example.model.AppFontChoice.entries.size)
-        assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey(null))
-        assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey("unknown"))
+    fun appFontChoice_defaultsToLateefExtraBold_andMapsAllFourFonts() {
+        assertEquals(4, com.example.model.AppFontChoice.entries.size)
+        assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey(null))
+        assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey("unknown"))
+        assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey("lateef_extrabold"))
         assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey("faseh"))
         assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("thick_naskh_swash"))
         assertEquals(com.example.model.AppFontChoice.ARSENICA, com.example.model.AppFontChoice.fromKey("arsenica"))

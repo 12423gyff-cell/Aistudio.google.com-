@@ -56,7 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.ArsenicaFontFamily
+import com.example.ui.theme.LocalNumericFontFamily
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -184,19 +184,21 @@ fun OrnateZikrCounterButton(
         label = "counter_glow_pulse"
     )
 
-    // Theme-matched luxury metallic palette (Light ivory/gold & Dark obsidian/gold)
-    val goldDeep = if (isDark) Color(0xFF9F7C32) else Color(0xFF9C762B)
-    val goldMid = if (isDark) Color(0xFFD6B463) else Color(0xFFC9A24E)
-    val goldBright = if (isDark) Color(0xFFF6DF97) else Color(0xFFEDD07E)
-    val outerFaceTop = if (isDark) Color(0xFF283442) else Color(0xFFFDFBF6)
-    val outerFaceBottom = if (isDark) Color(0xFF141C26) else Color(0xFFECE4D2)
-    val innerPlateTop = if (isDark) Color(0xFF2E3B4A) else Color(0xFFFFFFFF)
-    val innerPlateBottom = if (isDark) Color(0xFF1B2430) else Color(0xFFF2ECE0)
-    val trackColor = if (isDark) Color(0xFF0E141C) else Color(0xFFE3DAC7)
-    val numberColor = if (isDark) Color(0xFFF4DF9F) else Color(0xFF7B5C26)
-    val emeraldLight = Color(0xFF147253)
+    // Fixed warm ivory parchment & brushed gold palette across BOTH Light and Dark modes
+    // (preserving the regal ceramic-and-gold craftsmanship from the reference guide).
+    val goldDeep = Color(0xFF936D24)
+    val goldMid = Color(0xFFC9A14B)
+    val goldBright = Color(0xFFF3D98C)
+    val goldSpec = Color(0xFFFFF4CC)
+    val outerFaceTop = Color(0xFFFFFDF8)
+    val outerFaceBottom = Color(0xFFECE3D0)
+    val innerPlateTop = Color(0xFFFFFFFF)
+    val innerPlateBottom = Color(0xFFF3ECDD)
+    val trackColor = Color(0xFFE1D7C0)
+    val numberColor = Color(0xFF7D5A20)
+    val emeraldLight = Color(0xFF177B59)
     val emeraldMid = Color(0xFF0B4E37)
-    val emeraldDark = Color(0xFF04261B)
+    val emeraldDark = Color(0xFF032218)
 
     val a11yDescription = if (isCompleted) {
         "تم إتمام الذكر"
@@ -237,14 +239,15 @@ fun OrnateZikrCounterButton(
                 end = Offset(left + btnW, top + btnH)
             )
 
-            // Step 8: Soft Golden Radial Glow Halo around completed emerald medallion
+            // Soft golden halo around completed emerald medallion (Step 8),
+            // plus a delicate warm elevation rim in Dark mode so the ivory-gold jewel lifts gracefully.
             if (stage == CounterVisualStage.COMPLETED_SEAL) {
-                val glowRadius = (min(btnW, btnH) * 0.72f) * glowPulse
+                val glowRadius = (min(btnW, btnH) * 0.78f) * glowPulse
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            goldBright.copy(alpha = if (isDark) 0.58f else 0.65f),
-                            goldMid.copy(alpha = if (isDark) 0.25f else 0.30f),
+                            goldBright.copy(alpha = if (isDark) 0.62f else 0.68f),
+                            goldMid.copy(alpha = if (isDark) 0.28f else 0.30f),
                             Color.Transparent
                         ),
                         center = Offset(cx, cy),
@@ -253,6 +256,14 @@ fun OrnateZikrCounterButton(
                     radius = glowRadius,
                     center = Offset(cx, cy)
                 )
+            } else if (isDark) {
+                val auraPad = 7.dp.toPx()
+                drawRoundRect(
+                    color = goldMid.copy(alpha = 0.14f),
+                    topLeft = Offset(left - auraPad, top - auraPad),
+                    size = Size(btnW + auraPad * 2f, btnH + auraPad * 2f),
+                    cornerRadius = CornerRadius(cr + auraPad, cr + auraPad)
+                )
             }
 
             // Radiating Ripple Rings for Step 2 (first tap), active tap feedback, and Step 7 (last tap)
@@ -260,7 +271,7 @@ fun OrnateZikrCounterButton(
                 val rProg = if (stage == CounterVisualStage.FIRST_TAP_FRAME && tapRipple.value >= 0.99f) 0.55f else tapRipple.value
                 for (i in 0..1) {
                     val spread = (6.dp.toPx() + i * 8.dp.toPx()) + rProg * 10.dp.toPx()
-                    val alpha = ((if (stage == CounterVisualStage.FIRST_TAP_FRAME) 0.42f else 0.55f) * (1f - rProg * 0.65f) - i * 0.14f).coerceIn(0f, 0.55f)
+                    val alpha = ((if (stage == CounterVisualStage.FIRST_TAP_FRAME) 0.44f else 0.58f) * (1f - rProg * 0.65f) - i * 0.14f).coerceIn(0f, 0.58f)
                     if (alpha > 0.02f) {
                         drawRoundRect(
                             color = goldMid.copy(alpha = alpha),
@@ -276,20 +287,26 @@ fun OrnateZikrCounterButton(
                 for (i in 0..1) {
                     val phase = (ambientPulse + i * 0.5f) % 1f
                     val spread = 5.dp.toPx() + phase * 18.dp.toPx()
-                    val alpha = (1f - phase) * 0.48f
+                    val alpha = (1f - phase) * 0.52f
                     drawCircle(
-                        color = goldMid.copy(alpha = alpha),
+                        color = goldBright.copy(alpha = alpha),
                         radius = (btnW / 2f) + spread,
                         center = Offset(cx, cy),
-                        style = Stroke(width = 1.3.dp.toPx())
+                        style = Stroke(width = 1.4.dp.toPx())
                     )
                 }
             }
 
-            // Soft ground shadow beneath button frame
+            // Dual-layer soft ground shadow beneath button frame for tactile depth
             drawRoundRect(
-                color = Color.Black.copy(alpha = if (isDark) 0.45f else 0.14f),
-                topLeft = Offset(left + 0.5.dp.toPx(), top + 4.dp.toPx()),
+                color = Color.Black.copy(alpha = if (isDark) 0.52f else 0.16f),
+                topLeft = Offset(left + 0.5.dp.toPx(), top + 4.5.dp.toPx()),
+                size = Size(btnW, btnH),
+                cornerRadius = CornerRadius(cr, cr)
+            )
+            drawRoundRect(
+                color = goldDeep.copy(alpha = if (isDark) 0.16f else 0.12f),
+                topLeft = Offset(left, top + 2.dp.toPx()),
                 size = Size(btnW, btnH),
                 cornerRadius = CornerRadius(cr, cr)
             )
@@ -356,15 +373,26 @@ fun OrnateZikrCounterButton(
                     emeraldLight = emeraldLight
                 )
             } else {
-                // Steps 1..7: Outer metallic gold rim + beveled ivory/slate body
+                // Steps 1..7: Double metallic gold rim + specular highlight + beveled warm ivory body
                 drawRoundRect(
                     brush = goldBrush,
                     topLeft = Offset(left, top),
                     size = Size(btnW, btnH),
                     cornerRadius = CornerRadius(cr, cr)
                 )
+                drawRoundRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(goldSpec.copy(alpha = 0.78f), goldDeep.copy(alpha = 0.36f)),
+                        startY = top,
+                        endY = top + btnH
+                    ),
+                    topLeft = Offset(left + 0.8.dp.toPx(), top + 0.8.dp.toPx()),
+                    size = Size(btnW - 1.6.dp.toPx(), btnH - 1.6.dp.toPx()),
+                    cornerRadius = CornerRadius((cr - 0.8.dp.toPx()).coerceAtLeast(0f), (cr - 0.8.dp.toPx()).coerceAtLeast(0f)),
+                    style = Stroke(width = 0.9.dp.toPx())
+                )
 
-                val bodyInset = 2.8.dp.toPx()
+                val bodyInset = 3.dp.toPx()
                 drawRoundRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(outerFaceTop, outerFaceBottom),
@@ -377,9 +405,9 @@ fun OrnateZikrCounterButton(
                 )
 
                 // Delicate inner golden pinstripe border
-                val pinInset = 5.5.dp.toPx()
+                val pinInset = 5.6.dp.toPx()
                 drawRoundRect(
-                    color = goldMid.copy(alpha = if (isDark) 0.55f else 0.65f),
+                    color = goldMid.copy(alpha = 0.68f),
                     topLeft = Offset(left + pinInset, top + pinInset),
                     size = Size(btnW - pinInset * 2f, btnH - pinInset * 2f),
                     cornerRadius = CornerRadius((cr - pinInset).coerceAtLeast(0f), (cr - pinInset).coerceAtLeast(0f)),
@@ -390,9 +418,9 @@ fun OrnateZikrCounterButton(
                     CounterVisualStage.RESTING_PILL,
                     CounterVisualStage.FIRST_TAP_FRAME -> {
                         // Symmetrical ornate golden scrollwork flourishes inside left & right wings
-                        val flourishColor = if (isDark) goldBright.copy(alpha = 0.85f) else goldDeep.copy(alpha = 0.85f)
-                        val wingPad = 14.dp.toPx()
-                        val wingHeight = btnH * 0.62f
+                        val flourishColor = goldDeep.copy(alpha = 0.88f)
+                        val wingPad = 13.5.dp.toPx()
+                        val wingHeight = btnH * 0.64f
                         drawSideScrollFlourish(
                             anchorX = left + wingPad,
                             centerY = cy,
@@ -408,16 +436,16 @@ fun OrnateZikrCounterButton(
                             color = flourishColor
                         )
 
-                        // Raised center plate for crisp numeral legibility
+                        // Raised center porcelain plate for crisp numeral legibility
                         val plateW = if (stage == CounterVisualStage.RESTING_PILL) btnW - 56.dp.toPx() else btnW - 44.dp.toPx()
-                        val plateH = if (stage == CounterVisualStage.RESTING_PILL) btnH - 22.dp.toPx() else btnH - 26.dp.toPx()
+                        val plateH = if (stage == CounterVisualStage.RESTING_PILL) btnH - 21.dp.toPx() else btnH - 25.dp.toPx()
                         val plateLeft = cx - plateW / 2f
                         val plateTop = cy - plateH / 2f
                         val plateR = plateH / 2f
 
                         drawRoundRect(
-                            color = Color.Black.copy(alpha = if (isDark) 0.30f else 0.08f),
-                            topLeft = Offset(plateLeft, plateTop + 2.dp.toPx()),
+                            color = goldDeep.copy(alpha = 0.14f),
+                            topLeft = Offset(plateLeft, plateTop + 2.2.dp.toPx()),
                             size = Size(plateW, plateH),
                             cornerRadius = CornerRadius(plateR, plateR)
                         )
@@ -432,49 +460,68 @@ fun OrnateZikrCounterButton(
                             cornerRadius = CornerRadius(plateR, plateR)
                         )
                         drawRoundRect(
-                            color = goldMid.copy(alpha = if (isDark) 0.42f else 0.32f),
+                            color = goldMid.copy(alpha = 0.42f),
                             topLeft = Offset(plateLeft, plateTop),
                             size = Size(plateW, plateH),
                             cornerRadius = CornerRadius(plateR, plateR),
-                            style = Stroke(width = 0.9.dp.toPx())
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = 0.7f),
+                            topLeft = Offset(plateLeft + 1.dp.toPx(), plateTop + 1.dp.toPx()),
+                            size = Size(plateW - 2.dp.toPx(), plateH - 2.dp.toPx()),
+                            cornerRadius = CornerRadius((plateR - 1.dp.toPx()).coerceAtLeast(0f), (plateR - 1.dp.toPx()).coerceAtLeast(0f)),
+                            style = Stroke(width = 0.8.dp.toPx())
                         )
                     }
 
                     CounterVisualStage.CIRCULAR_DIAL -> {
                         val dialRadius = (min(btnW, btnH) / 2f) - 11.dp.toPx()
-                        val arcStroke = 7.2.dp.toPx()
+                        val arcStroke = 7.4.dp.toPx()
                         val arcTopLeft = Offset(cx - dialRadius, cy - dialRadius)
                         val arcSize = Size(dialRadius * 2f, dialRadius * 2f)
 
-                        // Recessed track groove circle
+                        // Recessed warm track groove circle with hairline outer border
                         drawCircle(
                             color = trackColor,
                             radius = dialRadius,
                             center = Offset(cx, cy),
-                            style = Stroke(width = arcStroke + 1.4.dp.toPx())
+                            style = Stroke(width = arcStroke + 1.6.dp.toPx())
+                        )
+                        drawCircle(
+                            color = goldDeep.copy(alpha = 0.16f),
+                            radius = dialRadius + arcStroke * 0.55f,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = 0.7.dp.toPx())
                         )
 
-                        // Inner raised circular medallion plate
-                        val innerRadius = dialRadius - arcStroke * 0.92f
+                        // Inner raised circular porcelain medallion plate
+                        val innerRadius = dialRadius - arcStroke * 0.90f
                         drawCircle(
-                            color = Color.Black.copy(alpha = if (isDark) 0.36f else 0.10f),
+                            color = goldDeep.copy(alpha = 0.16f),
                             radius = innerRadius,
-                            center = Offset(cx, cy + 2.dp.toPx())
+                            center = Offset(cx, cy + 2.2.dp.toPx())
                         )
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(innerPlateTop, innerPlateBottom),
-                                center = Offset(cx - innerRadius * 0.25f, cy - innerRadius * 0.3f),
-                                radius = innerRadius * 1.2f
+                                center = Offset(cx - innerRadius * 0.25f, cy - innerRadius * 0.30f),
+                                radius = innerRadius * 1.25f
                             ),
                             radius = innerRadius,
                             center = Offset(cx, cy)
                         )
                         drawCircle(
-                            color = goldMid.copy(alpha = if (isDark) 0.35f else 0.28f),
+                            color = goldMid.copy(alpha = 0.36f),
                             radius = innerRadius,
                             center = Offset(cx, cy),
-                            style = Stroke(width = 0.9.dp.toPx())
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.72f),
+                            radius = innerRadius - 1.2.dp.toPx(),
+                            center = Offset(cx, cy),
+                            style = Stroke(width = 0.75.dp.toPx())
                         )
 
                         // 3D Beveled Golden Clockwise Progress Arc with Arrowhead Tip!
@@ -595,9 +642,10 @@ fun OrnateZikrCounterButton(
                         val restText = "${convertToArabicNumerals("$curTarget")} / ${convertToArabicNumerals("$curTarget")}"
                         Text(
                             text = restText,
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
-                            fontWeight = FontWeight.Bold,
+                            fontFamily = LocalNumericFontFamily.current,
+                            fontWeight = FontWeight.ExtraBold,
                             fontSize = 23.sp,
+                            letterSpacing = 0.4.sp,
                             color = numberColor,
                             textAlign = TextAlign.Center,
                             maxLines = 1
@@ -608,12 +656,12 @@ fun OrnateZikrCounterButton(
                         val digitSize = when {
                             curRemaining >= 100 -> 26.sp
                             curRemaining >= 10 -> 32.sp
-                            else -> 36.sp
+                            else -> 37.sp
                         }
                         Text(
                             text = convertToArabicNumerals("$curRemaining"),
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
-                            fontWeight = FontWeight.Bold,
+                            fontFamily = LocalNumericFontFamily.current,
+                            fontWeight = FontWeight.ExtraBold,
                             fontSize = digitSize,
                             color = numberColor,
                             textAlign = TextAlign.Center,

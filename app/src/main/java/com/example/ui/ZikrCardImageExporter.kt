@@ -113,7 +113,7 @@ fun formatZikrForCopyAndShare(zikr: Zikr, categoryTitle: String): String {
     }
 
     sb.appendLine()
-    sb.append("────────────────────\nتطبيق حصن المسلم")
+    sb.append("────────────────────\nتطبيق حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ")
     return sb.toString().trim()
 }
 

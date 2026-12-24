@@ -369,6 +369,7 @@ fun MosqueClockPrayerBoard(
     modifier: Modifier = Modifier
 ) {
     val activeFont = com.example.ui.theme.LocalAppFontFamily.current
+    val numericFont = com.example.ui.theme.LocalNumericFontFamily.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -460,41 +461,64 @@ fun MosqueClockPrayerBoard(
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 12.dp)
                     ) {
-                        Row(
+                        Surface(
+                            onClick = onRefreshWeather,
+                            shape = RoundedCornerShape(16.dp),
+                            color = Color(0x4DFFFFFF),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f)),
+                            shadowElevation = 2.dp,
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .minimumInteractiveComponentSize()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = onRefreshWeather)
-                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                                .testTag("prayer_board_weather_badge"),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                .testTag("prayer_board_weather_badge")
                         ) {
-                            Text(
-                                text = when {
-                                    weatherInfo != null -> weatherInfo.formattedTemp
-                                    isWeatherLoading -> "...°C"
-                                    else -> "--°C"
-                                },
-                                style = TextStyle(
-                                    fontFamily = activeFont,
-                                    color = Color.White,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Black,
-                                    shadow = androidx.compose.ui.graphics.Shadow(
-                                        color = Color(0xCC021024),
-                                        offset = Offset(0f, 1.5f),
-                                        blurRadius = 6f
+                            Column(
+                                modifier = Modifier
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(Color(0x5A0A213F), Color(0x3D0A213F))
+                                        )
                                     )
+                                    .padding(horizontal = 9.dp, vertical = 5.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_weather_cloud_pill),
+                                    contentDescription = "حالة الطقس",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(width = 30.dp, height = 20.dp)
                                 )
-                            )
-                            WeatherThermometerGlyph(
-                                symbol = weatherInfo?.symbol,
-                                tint = Color.White,
-                                accentGold = Color(0xFFFFD87A),
-                                modifier = Modifier.size(width = 18.dp, height = 26.dp)
-                            )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = when {
+                                            weatherInfo != null -> weatherInfo.formattedTemp
+                                            isWeatherLoading -> "...°C"
+                                            else -> "--°C"
+                                        },
+                                        style = TextStyle(
+                                            fontFamily = numericFont,
+                                            color = Color.White,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            shadow = androidx.compose.ui.graphics.Shadow(
+                                                color = Color(0xCC021024),
+                                                offset = Offset(0f, 1f),
+                                                blurRadius = 4f
+                                            )
+                                        )
+                                    )
+                                    WeatherThermometerGlyph(
+                                        symbol = weatherInfo?.symbol,
+                                        tint = Color.White,
+                                        accentGold = Color(0xFFFFD87A),
+                                        modifier = Modifier.size(width = 12.dp, height = 18.dp)
+                                    )
+                                }
+                            }
                         }
 
                         Row(
@@ -605,7 +629,7 @@ fun MosqueClockPrayerBoard(
                             Text(
                                 text = "$clockH12 : $clockMin",
                                 style = TextStyle(
-                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                    fontFamily = numericFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.clockColor,
                                     fontSize = 58.sp,
@@ -621,7 +645,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = clockSec,
                                     style = TextStyle(
-                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                        fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.clockColor,
                                         fontSize = 23.sp,
@@ -726,7 +750,7 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = countdown.countdownText,
                                         style = TextStyle(
-                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                            fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = selectedTheme.clockColor,
                                             fontSize = 36.sp,
@@ -775,7 +799,7 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = countdown.countdownText,
                                         style = TextStyle(
-                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                            fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = selectedTheme.timeAccent,
                                             fontSize = 16.sp,
@@ -883,7 +907,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = adhan12,
                                     style = TextStyle(
-                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                        fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 23.sp,
@@ -913,7 +937,7 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = iqamah12,
                                     style = TextStyle(
-                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                        fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 23.sp,
