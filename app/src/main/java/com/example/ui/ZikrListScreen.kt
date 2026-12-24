@@ -31,8 +31,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -135,36 +138,76 @@ fun ZikrListScreen(
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     
-    // Auto-scroll states
+    val density = LocalDensity.current.density
+    val haptics = LocalHapticFeedback.current
+    val totalAzkar = category.azkar.size
+
+    // Smart auto-scroll & jump states
     var isAutoScrolling by remember { mutableStateOf(false) }
-    var scrollSpeed by remember { mutableIntStateOf(2) } // 1: 1x, 2: 2x, 3: 3x, 4: 4x (default natural 2x)
+    var selectedSpeed by remember { mutableStateOf(AzkarScrollSpeed.DEFAULT) }
     var isBarExpanded by remember { mutableStateOf(false) }
-    
+    var isSpeedRowVisible by remember { mutableStateOf(false) }
+
+    // Derived active Zikr index (item 0 is CategoryHeroBanner; Zikr cards occupy 1..totalAzkar)
+    val currentZikrIndex by remember(totalAzkar) {
+        derivedStateOf {
+            computeActiveZikrIndex(listState.firstVisibleItemIndex, totalAzkar)
+        }
+    }
+    val canJumpPrevious by remember(totalAzkar) {
+        derivedStateOf {
+            totalAzkar > 0 && (listState.firstVisibleItemIndex > 1 || listState.firstVisibleItemScrollOffset > 72)
+        }
+    }
+    val canJumpNext by remember(totalAzkar) {
+        derivedStateOf {
+            totalAzkar > 0 && listState.firstVisibleItemIndex < totalAzkar && listState.canScrollForward
+        }
+    }
+
     // Progress state
     val progressList by viewModel.progressFlow.collectAsState()
     val favoritesList by viewModel.favoritesFlow.collectAsState()
-    
+
     // Scroll to first zikr if opened from alarm
     LaunchedEffect(fromAlarm) {
         if (fromAlarm && category.azkar.isNotEmpty()) {
             delay(100) // Small delay to let UI compose
-            listState.animateScrollToItem(1)
+            listState.animateScrollToItem(1, scrollOffset = 0)
         }
     }
-    
-    // Auto-scroll effect with 4 smooth, finely calibrated speeds
-    LaunchedEffect(isAutoScrolling, scrollSpeed) {
+
+    // Frame-synchronized smooth auto-scroll engine (withFrameNanos, density-independent dp/sec)
+    // Automatically stops cleanly at the end of the category so no frames are wasted.
+    LaunchedEffect(isAutoScrolling, selectedSpeed, density) {
         if (isAutoScrolling) {
+            var lastFrameTimeNanos = 0L
             while (isAutoScrolling) {
-                val speed = when(scrollSpeed) {
-                    1 -> 1.3f // 1x: قراءة هادئة ومتأنية جداً
-                    2 -> 2.4f // 2x: قراءة طبيعية ومريحة ومتوازنة
-                    3 -> 4.2f // 3x: قراءة سريعة
-                    4 -> 6.5f // 4x: قراءة سريعة جداً لمن يقرأ بحدر
-                    else -> 2.4f
+                if (!listState.canScrollForward) {
+                    isAutoScrolling = false
+                    break
                 }
-                listState.scrollBy(speed)
-                delay(16)
+                val deltaPx = withFrameNanos { frameTimeNanos ->
+                    if (lastFrameTimeNanos == 0L) {
+                        lastFrameTimeNanos = frameTimeNanos
+                        0f
+                    } else {
+                        val elapsed = frameTimeNanos - lastFrameTimeNanos
+                        lastFrameTimeNanos = frameTimeNanos
+                        computeFrameScrollDeltaPx(
+                            speedDpPerSec = selectedSpeed.dpPerSecond,
+                            density = density,
+                            frameDeltaNanos = elapsed
+                        )
+                    }
+                }
+                if (deltaPx > 0f) {
+                    val consumed = listState.scrollBy(deltaPx)
+                    if (consumed <= 0.01f && !listState.canScrollForward) {
+                        isAutoScrolling = false
+                        break
+                    }
+                }
             }
         }
     }
@@ -232,225 +275,62 @@ fun ZikrListScreen(
             )
         },
         floatingActionButton = {
-            AnimatedContent(
-                targetState = isBarExpanded,
-                transitionSpec = {
-                    if (targetState) {
-                        (fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.8f, animationSpec = tween(240)))
-                            .togetherWith(fadeOut(animationSpec = tween(180)) + scaleOut(targetScale = 0.8f, animationSpec = tween(200)))
+            AzkarSmartScrollBar(
+                isExpanded = isBarExpanded,
+                isSpeedRowVisible = isSpeedRowVisible,
+                isAutoScrolling = isAutoScrolling,
+                selectedSpeed = selectedSpeed,
+                currentZikrIndex = currentZikrIndex,
+                totalAzkar = totalAzkar,
+                canJumpPrevious = canJumpPrevious,
+                canJumpNext = canJumpNext,
+                onExpandChange = { expand ->
+                    isBarExpanded = expand
+                    if (!expand) isSpeedRowVisible = false
+                },
+                onToggleSpeedRow = {
+                    isSpeedRowVisible = !isSpeedRowVisible
+                },
+                onToggleAutoScroll = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    if (!isAutoScrolling && !listState.canScrollForward && totalAzkar > 0) {
+                        coroutineScope.launch {
+                            listState.animateScrollToItem(1, scrollOffset = 0)
+                            isAutoScrolling = true
+                        }
                     } else {
-                        (fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.8f, animationSpec = tween(240)))
-                            .togetherWith(fadeOut(animationSpec = tween(180)) + scaleOut(targetScale = 0.8f, animationSpec = tween(200)))
+                        isAutoScrolling = !isAutoScrolling
                     }
                 },
-                label = "AutoScrollNotch"
-            ) { expanded ->
-                if (!expanded) {
-                    // 1. Collapsed Notch: A compact, beautiful circular button that doesn't obstruct the Zikr text
-                    Surface(
-                        onClick = { isBarExpanded = true },
-                        shape = CircleShape,
-                        color = if (isAutoScrolling) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface.copy(alpha = if (isDarkTheme) 0.95f else 0.92f),
-                        shadowElevation = 8.dp,
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (isAutoScrolling) MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f)
-                        ),
-                        modifier = Modifier
-                            .size(54.dp)
-                            .padding(bottom = 4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isAutoScrolling) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Pause,
-                                        contentDescription = "التمرير التلقائي قيد التشغيل - اضغط للفتح أو الإيقاف",
-                                        tint = MaterialTheme.colorScheme.onSecondary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Text(
-                                        text = "${scrollSpeed}x",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSecondary
-                                    )
-                                }
-                            } else {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.KeyboardArrowUp,
-                                        contentDescription = "فتح شريط التحكم في حركة الأذكار",
-                                        tint = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                    Text(
-                                        text = "تمرير",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                                    )
-                                }
-                            }
-                        }
+                onSelectSpeed = { preset ->
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    selectedSpeed = preset
+                },
+                onJumpPrevious = {
+                    isAutoScrolling = false
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val targetIndex = computePreviousZikrLazyIndex(
+                        firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                        firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                        totalAzkar = totalAzkar,
+                        topThresholdPx = 72
+                    )
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
                     }
-                } else {
-                    // 2. Expanded Strip: Full control bar with arrow collapse, stop/play, 4 speeds, and nudge
-                    Card(
-                        modifier = Modifier
-                            .wrapContentWidth()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = if (isDarkTheme) 0.97f else 0.93f)
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-                        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f))
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Collapse Arrow Button (سهم يرجع يلتف وينطرح على شكل دائرة)
-                            IconButton(
-                                onClick = { isBarExpanded = false },
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                                        CircleShape
-                                    )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.KeyboardArrowDown,
-                                    contentDescription = "طي الشريط إلى دائرة",
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-
-                            // Play / Stop Button (إيقاف وتشغيل فوري ومضمون)
-                            Surface(
-                                onClick = {
-                                    isAutoScrolling = !isAutoScrolling
-                                },
-                                shape = RoundedCornerShape(20.dp),
-                                color = if (isAutoScrolling) {
-                                    MaterialTheme.colorScheme.secondary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                                },
-                                modifier = Modifier.height(36.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isAutoScrolling) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                        contentDescription = if (isAutoScrolling) "إيقاف التمرير" else "بدء التمرير",
-                                        tint = if (isAutoScrolling) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = if (isAutoScrolling) "إيقاف" else "بدء",
-                                        style = MaterialTheme.typography.labelMedium.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 12.sp
-                                        ),
-                                        color = if (isAutoScrolling) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-
-                            // 4 Speeds: 1x, 2x, 3x, 4x
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                listOf(1, 2, 3, 4).forEach { speed ->
-                                    val isSelected = scrollSpeed == speed
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                                            )
-                                            .clickable { scrollSpeed = speed },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = "${speed}x",
-                                            color = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Manual Fast scroll buttons (Up / Down)
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            listState.animateScrollBy(-400f)
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.KeyboardArrowUp,
-                                        contentDescription = "تحريك لأعلى",
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-
-                                IconButton(
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            listState.animateScrollBy(400f)
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.KeyboardArrowDown,
-                                        contentDescription = "تحريك لأسفل",
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
+                },
+                onJumpNext = {
+                    isAutoScrolling = false
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val targetIndex = computeNextZikrLazyIndex(
+                        firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                        totalAzkar = totalAzkar
+                    )
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
                     }
                 }
-            }
+            )
         }
     ) { paddingValues ->
         LazyColumn(
@@ -460,7 +340,7 @@ fun ZikrListScreen(
                 start = 16.dp, 
                 end = 16.dp, 
                 top = paddingValues.calculateTopPadding() + 8.dp, 
-                bottom = paddingValues.calculateBottomPadding() + 80.dp
+                bottom = paddingValues.calculateBottomPadding() + 128.dp
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {

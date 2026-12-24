@@ -495,4 +495,54 @@ class HisnAlMuslimVerificationTest {
         assertEquals("system_default", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("system_default"))
         assertEquals("custom:/data/my_sound.mp3", com.example.alarm.AlarmSoundPlayer.normalizeLegacyAzkarSoundKey("custom:/data/my_sound.mp3"))
     }
+
+    @Test
+    fun rugWallpapers_existAtFullQuality_andAreRegistered() {
+        val rugNames = listOf(
+            "wp_rug_heritage_green",
+            "wp_rug_turquoise_floral",
+            "wp_rug_ivory_plum",
+            "wp_rug_warm_amber"
+        )
+        val settingsManagerSrc = resolveAppFile("src/main/java/com/example/model/SettingsManager.kt").readText(Charsets.UTF_8)
+        val settingsScreenSrc = resolveAppFile("src/main/java/com/example/ui/SettingsScreen.kt").readText(Charsets.UTF_8)
+
+        rugNames.forEach { name ->
+            val file = resolveAppFile("src/main/res/drawable-nodpi/$name.jpg")
+            assertTrue("Wallpaper $name must remain full original quality (>900KB)", file.length() > 900_000L)
+            assertTrue("SettingsManager must register $name", settingsManagerSrc.contains("R.drawable.$name"))
+            assertTrue("SettingsScreen must display $name", settingsScreenSrc.contains("R.drawable.$name"))
+        }
+    }
+
+    @Test
+    fun azkarScrollController_calibratesSpeeds_andJumpsBetweenExactCards() {
+        val speeds = com.example.ui.AzkarScrollSpeed.entries
+        assertEquals(5, speeds.size)
+        assertTrue("Speeds must be strictly ascending", speeds.zipWithNext().all { (a, b) -> b.dpPerSecond > a.dpPerSecond })
+
+        // Normal 16ms frame at 2x density
+        val normalStep = com.example.ui.computeFrameScrollDeltaPx(speedDpPerSec = 58f, density = 2f, frameDeltaNanos = 16_000_000L)
+        assertEquals(58f * 2f * 0.016f, normalStep, 0.01f)
+
+        // Frame spike (>50ms) must clamp to 50ms to prevent sudden jumps
+        val clampedStep = com.example.ui.computeFrameScrollDeltaPx(speedDpPerSec = 58f, density = 2f, frameDeltaNanos = 400_000_000L)
+        assertEquals(58f * 2f * 0.05f, clampedStep, 0.01f)
+
+        // Active Zikr index maps header(0) -> 1, cards 1..12 -> 1..12
+        assertEquals(1, com.example.ui.computeActiveZikrIndex(firstVisibleItemIndex = 0, totalAzkar = 12))
+        assertEquals(4, com.example.ui.computeActiveZikrIndex(firstVisibleItemIndex = 4, totalAzkar = 12))
+        assertEquals(12, com.example.ui.computeActiveZikrIndex(firstVisibleItemIndex = 15, totalAzkar = 12))
+
+        // Next jump skips current card straight to next card index (clamped)
+        assertEquals(1, com.example.ui.computeNextZikrLazyIndex(firstVisibleItemIndex = 0, totalAzkar = 12))
+        assertEquals(4, com.example.ui.computeNextZikrLazyIndex(firstVisibleItemIndex = 3, totalAzkar = 12))
+        assertEquals(12, com.example.ui.computeNextZikrLazyIndex(firstVisibleItemIndex = 12, totalAzkar = 12))
+
+        // Previous jump snaps to top of current card if scrolled past threshold, else jumps to previous card
+        assertEquals(3, com.example.ui.computePreviousZikrLazyIndex(firstVisibleItemIndex = 3, firstVisibleItemScrollOffset = 220, totalAzkar = 12))
+        assertEquals(2, com.example.ui.computePreviousZikrLazyIndex(firstVisibleItemIndex = 3, firstVisibleItemScrollOffset = 20, totalAzkar = 12))
+        assertEquals(1, com.example.ui.computePreviousZikrLazyIndex(firstVisibleItemIndex = 1, firstVisibleItemScrollOffset = 0, totalAzkar = 12))
+    }
 }
+

@@ -83,7 +83,7 @@ class SettingsManager(context: Context) {
     private fun getInitialBackgroundId(context: Context, prefs: SharedPreferences): Int {
         val defaultId = R.drawable.wp_emerald_arch_allah
         val validWallpapers = setOf(
-            // General HD App Wallpapers (9 unique)
+            // General HD App Wallpapers (13 unique)
             R.drawable.wp_emerald_arch_allah,
             R.drawable.wp_islamic_window,
             R.drawable.wp_muslim_praying,
@@ -93,6 +93,10 @@ class SettingsManager(context: Context) {
             R.drawable.wp_dome_of_the_rock,
             R.drawable.wp_makkah_clock_sky,
             R.drawable.wp_kaaba_kiswah,
+            R.drawable.wp_rug_heritage_green,
+            R.drawable.wp_rug_turquoise_floral,
+            R.drawable.wp_rug_ivory_plum,
+            R.drawable.wp_rug_warm_amber,
             // Cloned / shared Prayer Times Mihrab Arch Backgrounds (7)
             R.drawable.bg_prayer_arch_01_royal_blue_white,
             R.drawable.bg_prayer_arch_02_crimson_cream,
