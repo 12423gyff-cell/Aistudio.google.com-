@@ -594,4 +594,42 @@ class HisnAlMuslimVerificationTest {
         assertEquals(0.84f, com.example.ui.clampRailVerticalFraction(1.4f), 0.0001f)
         assertEquals(0.56f, com.example.ui.clampRailVerticalFraction(0.56f), 0.0001f)
     }
+
+    @Test
+    fun composePainterResources_neverReferenceUnsupportedXmlDrawables() {
+        val javaRoot = resolveAppFile("src/main/java")
+        val drawableDir = resolveAppFile("src/main/res/drawable")
+        val unsupportedXmlNames = drawableDir.listFiles()
+            .orEmpty()
+            .filter { it.extension == "xml" }
+            .filter { xml ->
+                val text = xml.readText(Charsets.UTF_8)
+                text.contains("<layer-list") ||
+                    text.contains("<shape") ||
+                    text.contains("<selector") ||
+                    text.contains("<ripple") ||
+                    text.contains("<adaptive-icon")
+            }
+            .map { it.nameWithoutExtension }
+            .toSet()
+
+        assertTrue("Expected unsupported XML drawables scan to find ic_launcher_foreground", "ic_launcher_foreground" in unsupportedXmlNames)
+
+        val painterRegex = Regex("""painterResource\(\s*(?:id\s*=\s*)?(?:com\.example\.)?R\.drawable\.([A-Za-z0-9_]+)\s*\)""")
+        val offending = mutableListOf<String>()
+        javaRoot.walkTopDown().filter { it.extension == "kt" }.forEach { file ->
+            val content = file.readText(Charsets.UTF_8)
+            painterRegex.findAll(content).forEach { match ->
+                val resName = match.groupValues[1]
+                if (resName in unsupportedXmlNames) {
+                    offending.add("${file.name}: R.drawable.$resName")
+                }
+            }
+        }
+        assertTrue(
+            "Compose painterResource must NEVER load <layer-list>/<shape>/<selector>/<ripple> XML drawables (causes black screen crash on launch!): $offending",
+            offending.isEmpty()
+        )
+    }
 }
+

@@ -12,6 +12,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,15 +140,15 @@ fun FirstLaunchOnboardingOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
             .testTag("onboarding_overlay")
     ) {
-        // Inherit the live selected wallpaper with serene dark/light glass veil
-        Image(
-            painter = painterResource(id = wallpaperResId),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+        // Serene translucent glass veil over the already-rendered live wallpaper behind this overlay
+        // (avoids decoding a second full-resolution wallpaper bitmap on startup).
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -189,8 +191,9 @@ fun FirstLaunchOnboardingOverlay(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                        contentDescription = null,
+                        painter = painterResource(id = R.drawable.app_logo_1782755246317),
+                        contentDescription = "شعار التطبيق",
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(10.dp))

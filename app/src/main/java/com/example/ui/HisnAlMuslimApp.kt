@@ -262,17 +262,9 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
         }
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
-            // Global persistent wallpaper background
-            val safeBg = remember(appBackgroundId) {
-                try {
-                    context.resources.getResourceName(appBackgroundId)
-                    appBackgroundId
-                } catch (e: Exception) {
-                    com.example.R.drawable.wp_emerald_arch_allah
-                }
-            }
+            // Global persistent wallpaper background (reuse validated rootSafeBg)
             Image(
-                painter = painterResource(id = safeBg),
+                painter = painterResource(id = rootSafeBg),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop

@@ -69,11 +69,16 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
-        Thread.setDefaultUncaughtExceptionHandler { _, exception ->
-            exception.printStackTrace()
-            val stackTrace = exception.stackTraceToString()
-            runOnUiThread {
-                crashDump = stackTrace
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, exception ->
+            android.util.Log.e("MainActivity", "Uncaught exception on thread ${thread.name}", exception)
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                previousHandler?.uncaughtException(thread, exception)
+            } else {
+                val stackTrace = exception.stackTraceToString()
+                runOnUiThread {
+                    crashDump = stackTrace
+                }
             }
         }
 
