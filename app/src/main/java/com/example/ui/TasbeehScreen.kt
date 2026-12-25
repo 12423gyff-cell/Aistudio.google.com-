@@ -465,6 +465,15 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.weight(1f))
+
+            val settingsManager = remember { com.example.model.SettingsManager.getInstance(context) }
+            val dismissedTips by settingsManager.dismissedTips.collectAsState()
+            SmartContextualTipBanner(
+                visible = !showCompletionBanner && "tasbeeh_widget" !in dismissedTips,
+                message = "يمكنك إضافة ويدجت المسبحة إلى الشاشة الرئيسية لتسبيح سريع مع خرز متحرك وشمسة ذهبية متأرجحة.",
+                onDismiss = { settingsManager.markTipDismissed("tasbeeh_widget") },
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
         }
 
         // 10. Gentle Target Reached Celebration Overlay

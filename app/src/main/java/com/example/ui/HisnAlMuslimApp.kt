@@ -52,6 +52,7 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
     val settingsManager = remember { com.example.model.SettingsManager.getInstance(context) }
     val appBackgroundId by settingsManager.appBackgroundId.collectAsState()
     val wallpaperOverlayAlpha by settingsManager.wallpaperOverlayAlpha.collectAsState()
+    val hasCompletedOnboarding by settingsManager.hasCompletedOnboarding.collectAsState()
 
     LaunchedEffect(intent, categories) {
         val uriStr = intent?.data?.toString()
@@ -157,6 +158,16 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
         return
     }
 
+    val rootSafeBg = remember(appBackgroundId) {
+        try {
+            context.resources.getResourceName(appBackgroundId)
+            appBackgroundId
+        } catch (e: Exception) {
+            com.example.R.drawable.wp_emerald_arch_allah
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -535,5 +546,13 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                 }
             }
         }
+    }
+
+    if (!hasCompletedOnboarding) {
+        FirstLaunchOnboardingOverlay(
+            wallpaperResId = rootSafeBg,
+            onFinish = { settingsManager.markOnboardingCompleted() }
+        )
+    }
     }
 }

@@ -453,6 +453,14 @@ fun PrayerTimesScreen(
                 }
             }
 
+            val settingsManager = remember { com.example.model.SettingsManager.getInstance(context) }
+            val dismissedTips by settingsManager.dismissedTips.collectAsState()
+            SmartContextualTipBanner(
+                visible = "prayer_board" !in dismissedTips,
+                message = "اضغط على كبسولة الطقس لتحديث الحرارة، ومن الإعدادات يمكنك تبديل أرقام المواقيت بين العربية والإنجليزية ومزامنة الويدجت تلقائياً.",
+                onDismiss = { settingsManager.markTipDismissed("prayer_board") }
+            )
+
             Spacer(modifier = Modifier.height(24.dp))
         }
     }

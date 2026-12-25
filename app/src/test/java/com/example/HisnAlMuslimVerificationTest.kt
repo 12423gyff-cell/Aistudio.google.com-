@@ -544,5 +544,54 @@ class HisnAlMuslimVerificationTest {
         assertEquals(2, com.example.ui.computePreviousZikrLazyIndex(firstVisibleItemIndex = 3, firstVisibleItemScrollOffset = 20, totalAzkar = 12))
         assertEquals(1, com.example.ui.computePreviousZikrLazyIndex(firstVisibleItemIndex = 1, firstVisibleItemScrollOffset = 0, totalAzkar = 12))
     }
-}
 
+    @Test
+    fun prayerNumeralStyle_formatsWesternAndArabicIndicAccurately() {
+        val western = com.example.model.PrayerNumeralStyle.WESTERN
+        val arabic = com.example.model.PrayerNumeralStyle.ARABIC_INDIC
+
+        assertEquals("12:30", western.format("١٢:٣٠"))
+        assertEquals("08:47:12", western.format("٠٨:٤٧:١٢"))
+        assertEquals("١٢:٣٠", arabic.format("12:30"))
+        assertEquals("٢٥°C", arabic.format("25°C"))
+        assertEquals("12:30", western.format(arabic.format("12:30")))
+        assertEquals(arabic, com.example.model.PrayerNumeralStyle.fromKey("arabic_indic"))
+        assertEquals(western, com.example.model.PrayerNumeralStyle.fromKey("unknown_key"))
+    }
+
+    @Test
+    fun prayerBoardFontMetrics_providesBoundedOpticalScalingForAllFonts() {
+        val choices = com.example.model.AppFontChoice.entries
+        assertEquals(4, choices.size)
+        choices.forEach { choice ->
+            val m = com.example.ui.theme.prayerBoardFontMetrics(choice)
+            assertTrue("nameScale out of range for $choice", m.nameScale in 0.75f..1.35f)
+            assertTrue("headerScale out of range for $choice", m.headerScale in 0.75f..1.35f)
+            assertTrue("dateScale out of range for $choice", m.dateScale in 0.75f..1.35f)
+            assertTrue("verseScale out of range for $choice", m.verseScale in 0.75f..1.35f)
+        }
+        val lateef = com.example.ui.theme.prayerBoardFontMetrics(com.example.model.AppFontChoice.LATEEF_EXTRABOLD)
+        val naskh = com.example.ui.theme.prayerBoardFontMetrics(com.example.model.AppFontChoice.THICK_NASKH_SWASH)
+        assertTrue("Lateef optical scale should exceed Thick Naskh Swash", lateef.nameScale > naskh.nameScale)
+    }
+
+    @Test
+    fun widgetTasbeehGeometry_andDraggableRail_computeValidMotionAndBounds() {
+        val swing0 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.shamsaSwingDegrees(0)
+        val swing1 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.shamsaSwingDegrees(1)
+        assertEquals(0f, swing0, 0.001f)
+        assertTrue("Shamsa must swing visibly on tap", kotlin.math.abs(swing1) > 1f && kotlin.math.abs(swing1) <= 10f)
+
+        val step = 0.088f
+        val adv0 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.beadChainAdvanceFraction(0, step)
+        val adv1 = com.example.widget.WidgetCardRenderer.WidgetTasbeehGeometry.beadChainAdvanceFraction(1, step)
+        assertEquals(0f, adv0, 0.0001f)
+        assertTrue("Bead chain advance must stay strictly within slot step", adv1 in 0f..step)
+
+        assertTrue(com.example.ui.computeRailSnapRight(centerX = 780f, containerWidth = 1080f))
+        assertFalse(com.example.ui.computeRailSnapRight(centerX = 240f, containerWidth = 1080f))
+        assertEquals(0.14f, com.example.ui.clampRailVerticalFraction(-0.5f), 0.0001f)
+        assertEquals(0.84f, com.example.ui.clampRailVerticalFraction(1.4f), 0.0001f)
+        assertEquals(0.56f, com.example.ui.clampRailVerticalFraction(0.56f), 0.0001f)
+    }
+}

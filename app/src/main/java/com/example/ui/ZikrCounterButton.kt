@@ -184,18 +184,21 @@ fun OrnateZikrCounterButton(
         label = "counter_glow_pulse"
     )
 
-    // Fixed warm ivory parchment & brushed gold palette across BOTH Light and Dark modes
-    // (preserving the regal ceramic-and-gold craftsmanship from the reference guide).
-    val goldDeep = Color(0xFF936D24)
-    val goldMid = Color(0xFFC9A14B)
-    val goldBright = Color(0xFFF3D98C)
-    val goldSpec = Color(0xFFFFF4CC)
-    val outerFaceTop = Color(0xFFFFFDF8)
-    val outerFaceBottom = Color(0xFFECE3D0)
-    val innerPlateTop = Color(0xFFFFFFFF)
-    val innerPlateBottom = Color(0xFFF3ECDD)
-    val trackColor = Color(0xFFE1D7C0)
-    val numberColor = Color(0xFF7D5A20)
+    // Harmonized dual-theme luxury metallic palette:
+    //  • Dark Mode: smoky obsidian slate ceramic & luminous brushed gold (matches dark cards seamlessly)
+    //  • Light Mode: warm ivory parchment ceramic & antique brushed gold (matches light cards seamlessly)
+    val goldDeep = if (isDark) Color(0xFF9C762B) else Color(0xFF936D24)
+    val goldMid = if (isDark) Color(0xFFD5B15E) else Color(0xFFC9A14B)
+    val goldBright = if (isDark) Color(0xFFF6DE94) else Color(0xFFF3D98C)
+    val goldSpec = if (isDark) Color(0xFFFFF2C4) else Color(0xFFFFF4CC)
+    val outerFaceTop = if (isDark) Color(0xFF232E3B) else Color(0xFFFFFDF8)
+    val outerFaceBottom = if (isDark) Color(0xFF101720) else Color(0xFFECE3D0)
+    val innerPlateTop = if (isDark) Color(0xFF2B3746) else Color(0xFFFFFFFF)
+    val innerPlateBottom = if (isDark) Color(0xFF17202B) else Color(0xFFF3ECDD)
+    val trackColor = if (isDark) Color(0xFF0A1017) else Color(0xFFE1D7C0)
+    val numberColor = if (isDark) Color(0xFFF6DF9E) else Color(0xFF7D5A20)
+    val plateHighlightColor = if (isDark) Color(0xFF5D7085).copy(alpha = 0.28f) else Color.White.copy(alpha = 0.72f)
+    val flourishColor = if (isDark) goldBright.copy(alpha = 0.88f) else goldDeep.copy(alpha = 0.88f)
     val emeraldLight = Color(0xFF177B59)
     val emeraldMid = Color(0xFF0B4E37)
     val emeraldDark = Color(0xFF032218)
@@ -418,7 +421,6 @@ fun OrnateZikrCounterButton(
                     CounterVisualStage.RESTING_PILL,
                     CounterVisualStage.FIRST_TAP_FRAME -> {
                         // Symmetrical ornate golden scrollwork flourishes inside left & right wings
-                        val flourishColor = goldDeep.copy(alpha = 0.88f)
                         val wingPad = 13.5.dp.toPx()
                         val wingHeight = btnH * 0.64f
                         drawSideScrollFlourish(
@@ -467,7 +469,7 @@ fun OrnateZikrCounterButton(
                             style = Stroke(width = 1.dp.toPx())
                         )
                         drawRoundRect(
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = plateHighlightColor,
                             topLeft = Offset(plateLeft + 1.dp.toPx(), plateTop + 1.dp.toPx()),
                             size = Size(plateW - 2.dp.toPx(), plateH - 2.dp.toPx()),
                             cornerRadius = CornerRadius((plateR - 1.dp.toPx()).coerceAtLeast(0f), (plateR - 1.dp.toPx()).coerceAtLeast(0f)),
@@ -518,7 +520,7 @@ fun OrnateZikrCounterButton(
                             style = Stroke(width = 1.dp.toPx())
                         )
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.72f),
+                            color = plateHighlightColor,
                             radius = innerRadius - 1.2.dp.toPx(),
                             center = Offset(cx, cy),
                             style = Stroke(width = 0.75.dp.toPx())

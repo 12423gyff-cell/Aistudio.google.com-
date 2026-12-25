@@ -142,7 +142,10 @@ fun ZikrListScreen(
     val haptics = LocalHapticFeedback.current
     val totalAzkar = category.azkar.size
 
-    // Smart auto-scroll & jump states
+    // Smart auto-scroll & draggable vertical rail states
+    val railOnRight by settingsManager.azkarRailOnRight.collectAsState()
+    val railVerticalFraction by settingsManager.azkarRailVerticalFraction.collectAsState()
+    val dismissedTips by settingsManager.dismissedTips.collectAsState()
     var isAutoScrolling by remember { mutableStateOf(false) }
     var selectedSpeed by remember { mutableStateOf(AzkarScrollSpeed.DEFAULT) }
     var isBarExpanded by remember { mutableStateOf(false) }
@@ -273,64 +276,6 @@ fun ZikrListScreen(
                 ),
                 scrollBehavior = scrollBehavior
             )
-        },
-        floatingActionButton = {
-            AzkarSmartScrollBar(
-                isExpanded = isBarExpanded,
-                isSpeedRowVisible = isSpeedRowVisible,
-                isAutoScrolling = isAutoScrolling,
-                selectedSpeed = selectedSpeed,
-                currentZikrIndex = currentZikrIndex,
-                totalAzkar = totalAzkar,
-                canJumpPrevious = canJumpPrevious,
-                canJumpNext = canJumpNext,
-                onExpandChange = { expand ->
-                    isBarExpanded = expand
-                    if (!expand) isSpeedRowVisible = false
-                },
-                onToggleSpeedRow = {
-                    isSpeedRowVisible = !isSpeedRowVisible
-                },
-                onToggleAutoScroll = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    if (!isAutoScrolling && !listState.canScrollForward && totalAzkar > 0) {
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(1, scrollOffset = 0)
-                            isAutoScrolling = true
-                        }
-                    } else {
-                        isAutoScrolling = !isAutoScrolling
-                    }
-                },
-                onSelectSpeed = { preset ->
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    selectedSpeed = preset
-                },
-                onJumpPrevious = {
-                    isAutoScrolling = false
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    val targetIndex = computePreviousZikrLazyIndex(
-                        firstVisibleItemIndex = listState.firstVisibleItemIndex,
-                        firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
-                        totalAzkar = totalAzkar,
-                        topThresholdPx = 72
-                    )
-                    coroutineScope.launch {
-                        listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
-                    }
-                },
-                onJumpNext = {
-                    isAutoScrolling = false
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    val targetIndex = computeNextZikrLazyIndex(
-                        firstVisibleItemIndex = listState.firstVisibleItemIndex,
-                        totalAzkar = totalAzkar
-                    )
-                    coroutineScope.launch {
-                        listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
-                    }
-                }
-            )
         }
     ) { paddingValues ->
         LazyColumn(
@@ -340,7 +285,7 @@ fun ZikrListScreen(
                 start = 16.dp, 
                 end = 16.dp, 
                 top = paddingValues.calculateTopPadding() + 8.dp, 
-                bottom = paddingValues.calculateBottomPadding() + 128.dp
+                bottom = paddingValues.calculateBottomPadding() + 48.dp
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
@@ -372,6 +317,80 @@ fun ZikrListScreen(
             }
         }
     }
+
+    // Draggable vertical glass edge rail (right edge by default, freely draggable up/down & left/right)
+    AzkarDraggableVerticalRail(
+        isExpanded = isBarExpanded,
+        isSpeedRowVisible = isSpeedRowVisible,
+        isAutoScrolling = isAutoScrolling,
+        selectedSpeed = selectedSpeed,
+        currentZikrIndex = currentZikrIndex,
+        totalAzkar = totalAzkar,
+        canJumpPrevious = canJumpPrevious,
+        canJumpNext = canJumpNext,
+        dockedOnRight = railOnRight,
+        verticalFraction = railVerticalFraction,
+        onPositionChanged = { onRight, frac ->
+            settingsManager.setAzkarRailPosition(onRight, frac)
+        },
+        onExpandChange = { expand ->
+            isBarExpanded = expand
+            if (!expand) isSpeedRowVisible = false
+        },
+        onToggleSpeedRow = {
+            isSpeedRowVisible = !isSpeedRowVisible
+        },
+        onToggleAutoScroll = {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (!isAutoScrolling && !listState.canScrollForward && totalAzkar > 0) {
+                coroutineScope.launch {
+                    listState.animateScrollToItem(1, scrollOffset = 0)
+                    isAutoScrolling = true
+                }
+            } else {
+                isAutoScrolling = !isAutoScrolling
+            }
+        },
+        onSelectSpeed = { preset ->
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            selectedSpeed = preset
+        },
+        onJumpPrevious = {
+            isAutoScrolling = false
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            val targetIndex = computePreviousZikrLazyIndex(
+                firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                totalAzkar = totalAzkar,
+                topThresholdPx = 72
+            )
+            coroutineScope.launch {
+                listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
+            }
+        },
+        onJumpNext = {
+            isAutoScrolling = false
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            val targetIndex = computeNextZikrLazyIndex(
+                firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                totalAzkar = totalAzkar
+            )
+            coroutineScope.launch {
+                listState.animateScrollToItem(index = targetIndex, scrollOffset = 0)
+            }
+        }
+    )
+
+    // Contextual one-time smart tip styled natively to match the app's glass & gold identity
+    SmartContextualTipBanner(
+        visible = "azkar_rail" !in dismissedTips && totalAzkar > 1,
+        message = "اسحب شريط التحكّم الجانبي لأي ارتفاع أو انقله لليسار؛ واستخدم الأسهم للقفز الدقيق بين الأذكار.",
+        onDismiss = { settingsManager.markTipDismissed("azkar_rail") },
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .navigationBarsPadding()
+            .padding(horizontal = 18.dp, vertical = 14.dp)
+    )
 }
 }
 

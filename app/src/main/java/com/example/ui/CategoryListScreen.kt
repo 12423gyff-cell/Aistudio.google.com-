@@ -904,10 +904,13 @@ fun CategoryItem(category: Category, onClick: () -> Unit) {
 
                     Text(
                         text = engSub,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.5.sp,
+                            lineHeight = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 0.25.sp
                         ),
-                        color = Color(0xFFFCD34D),
+                        color = Color(0xFFFCD34D).copy(alpha = 0.88f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1098,10 +1101,13 @@ fun SearchResultItem(result: SearchResult, onClick: () -> Unit) {
 
                     Text(
                         text = engSub,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.5.sp,
+                            lineHeight = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 0.25.sp
                         ),
-                        color = Color(0xFFFCD34D),
+                        color = Color(0xFFFCD34D).copy(alpha = 0.88f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

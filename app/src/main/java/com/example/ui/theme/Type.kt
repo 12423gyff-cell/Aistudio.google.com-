@@ -123,6 +123,51 @@ fun resolveNumericTypeface(context: Context): Typeface {
 val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.LATEEF_EXTRABOLD }
 val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { LateefExtraBoldFontFamily }
 val LocalNumericFontFamily = staticCompositionLocalOf<FontFamily> { ArsenicaFontFamily }
+val LocalPrayerNumeralStyle = staticCompositionLocalOf<com.example.model.PrayerNumeralStyle> {
+    com.example.model.PrayerNumeralStyle.WESTERN
+}
+
+/**
+ * Calibrated optical size multipliers for the Mosque Prayer Board (both Compose & Widget Canvas)
+ * so every selectable font renders with balanced, harmonious proportions without shrinking or overflowing.
+ */
+data class PrayerBoardFontMetrics(
+    val nameScale: Float,
+    val headerScale: Float,
+    val dateScale: Float,
+    val verseScale: Float
+)
+
+fun prayerBoardFontMetrics(choice: AppFontChoice): PrayerBoardFontMetrics = when (choice) {
+    // Lateef ExtraBold has tall ascenders/descenders and a compact visual x-height -> boost gently.
+    AppFontChoice.LATEEF_EXTRABOLD -> PrayerBoardFontMetrics(
+        nameScale = 1.18f,
+        headerScale = 1.14f,
+        dateScale = 1.16f,
+        verseScale = 1.12f
+    )
+    // Faseh has clean, well-proportioned letterforms.
+    AppFontChoice.FASEH -> PrayerBoardFontMetrics(
+        nameScale = 1.0f,
+        headerScale = 0.98f,
+        dateScale = 1.0f,
+        verseScale = 0.98f
+    )
+    // Thick Naskh Swash has generous wide ornamental strokes -> trim slightly to prevent crowding.
+    AppFontChoice.THICK_NASKH_SWASH -> PrayerBoardFontMetrics(
+        nameScale = 0.88f,
+        headerScale = 0.86f,
+        dateScale = 0.88f,
+        verseScale = 0.86f
+    )
+    // Arsenica Arabic ExtraBold is compact and crisp.
+    AppFontChoice.ARSENICA -> PrayerBoardFontMetrics(
+        nameScale = 0.95f,
+        headerScale = 0.93f,
+        dateScale = 0.95f,
+        verseScale = 0.93f
+    )
+}
 
 // All legacy aliases resolve to LateefExtraBoldFontFamily as the safe editorial primary default.
 val MilanTitlesFontFamily = LateefExtraBoldFontFamily

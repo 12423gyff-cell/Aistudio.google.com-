@@ -81,8 +81,9 @@ fun QuranicTextRenderer(
         return
     }
 
-    val inlineContent = remember(text, fontSize, isDark) { mutableMapOf<String, InlineTextContent>() }
-    val annotatedString = remember(text, fontSize, isDark) {
+    val numericFont = com.example.ui.theme.LocalNumericFontFamily.current
+    val inlineContent = remember(text, fontSize, isDark, numericFont) { mutableMapOf<String, InlineTextContent>() }
+    val annotatedString = remember(text, fontSize, isDark, numericFont) {
         buildAnnotatedString {
             var lastIndex = 0
             matches.forEachIndexed { index, match ->
@@ -120,10 +121,10 @@ fun QuranicTextRenderer(
                         Text(
                             text = arabicNumber,
                             fontSize = (fontSize * 0.40f).sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = numberColor,
                             textAlign = TextAlign.Center,
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current
+                            fontFamily = numericFont
                         )
                     }
                 }

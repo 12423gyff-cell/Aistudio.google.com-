@@ -369,6 +369,9 @@ fun MosqueClockPrayerBoard(
     modifier: Modifier = Modifier
 ) {
     val activeFont = com.example.ui.theme.LocalAppFontFamily.current
+    val activeFontChoice = com.example.ui.theme.LocalAppFontChoice.current
+    val boardMetrics = remember(activeFontChoice) { com.example.ui.theme.prayerBoardFontMetrics(activeFontChoice) }
+    val numStyle = com.example.ui.theme.LocalPrayerNumeralStyle.current
     val numericFont = com.example.ui.theme.LocalNumericFontFamily.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -495,7 +498,7 @@ fun MosqueClockPrayerBoard(
                                 ) {
                                     Text(
                                         text = when {
-                                            weatherInfo != null -> weatherInfo.formattedTemp
+                                            weatherInfo != null -> numStyle.format(weatherInfo.formattedTemp)
                                             isWeatherLoading -> "...°C"
                                             else -> "--°C"
                                         },
@@ -571,11 +574,12 @@ fun MosqueClockPrayerBoard(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = dayOfWeekAr,
+                            maxLines = 1,
                             style = TextStyle(
-                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                fontFamily = activeFont,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.timeAccent,
-                                fontSize = 23.sp,
+                                fontSize = (22f * boardMetrics.dateScale).sp,
                                 fontWeight = FontWeight.Black,
                                 textAlign = TextAlign.Center
                             )
@@ -593,12 +597,13 @@ fun MosqueClockPrayerBoard(
                     // Hijri Date
                     if (cleanHijri.isNotBlank()) {
                         Text(
-                            text = cleanHijri,
+                            text = numStyle.format(cleanHijri),
+                            maxLines = 1,
                             style = TextStyle(
-                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                fontFamily = activeFont,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.primaryText,
-                                fontSize = 19.sp,
+                                fontSize = (18f * boardMetrics.dateScale).sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
@@ -607,12 +612,13 @@ fun MosqueClockPrayerBoard(
 
                     // Gregorian Date
                     Text(
-                        text = gregorianDateAr,
+                        text = numStyle.format(gregorianDateAr),
+                        maxLines = 1,
                         style = TextStyle(
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                            fontFamily = activeFont,
                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                             color = selectedTheme.timeAccent,
-                            fontSize = 16.sp,
+                            fontSize = (15.5f * boardMetrics.dateScale).sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
@@ -627,7 +633,7 @@ fun MosqueClockPrayerBoard(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "$clockH12 : $clockMin",
+                                text = numStyle.format("$clockH12 : $clockMin"),
                                 style = TextStyle(
                                     fontFamily = numericFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -643,7 +649,7 @@ fun MosqueClockPrayerBoard(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = clockSec,
+                                    text = numStyle.format(clockSec),
                                     style = TextStyle(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -700,13 +706,13 @@ fun MosqueClockPrayerBoard(
                                 MosqueVerses[verseIndex]
                             },
                             style = TextStyle(
-                                fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                fontFamily = activeFont,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.primaryText,
-                                fontSize = 16.5.sp,
+                                fontSize = (16f * boardMetrics.verseScale).sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
-                                lineHeight = 26.sp
+                                lineHeight = (25f * boardMetrics.verseScale).sp
                             ),
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -748,7 +754,7 @@ fun MosqueClockPrayerBoard(
                                 )
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                     Text(
-                                        text = countdown.countdownText,
+                                        text = numStyle.format(countdown.countdownText),
                                         style = TextStyle(
                                             fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -797,7 +803,7 @@ fun MosqueClockPrayerBoard(
                                 )
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                     Text(
-                                        text = countdown.countdownText,
+                                        text = numStyle.format(countdown.countdownText),
                                         style = TextStyle(
                                             fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -834,11 +840,12 @@ fun MosqueClockPrayerBoard(
                         ) {
                             Text(
                                 text = "الأذان",
+                                maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                    fontFamily = activeFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = 14.5.sp,
+                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 ),
@@ -846,11 +853,12 @@ fun MosqueClockPrayerBoard(
                             )
                             Text(
                                 text = "الصلاة",
+                                maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                    fontFamily = activeFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = 14.5.sp,
+                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 ),
@@ -858,11 +866,12 @@ fun MosqueClockPrayerBoard(
                             )
                             Text(
                                 text = "الإقامة",
+                                maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                    fontFamily = activeFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = 14.5.sp,
+                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 ),
@@ -879,8 +888,8 @@ fun MosqueClockPrayerBoard(
                             PrayerState.IQAMAH, PrayerState.PRAYING -> countdown.currentPrayerName == name
                             PrayerState.COUNTDOWN -> countdown.nextPrayerName == name
                         }
-                        val adhan12 = formatAdhanTime12Hour(adhanTime24).replace(":", " : ")
-                        val iqamah12 = computeIqamahTime12Hour(adhanTime24, iqamahOffset).replace(":", " : ")
+                        val adhan12 = numStyle.format(formatAdhanTime12Hour(adhanTime24).replace(":", " : "))
+                        val iqamah12 = numStyle.format(computeIqamahTime12Hour(adhanTime24, iqamahOffset).replace(":", " : "))
 
                         Row(
                             modifier = Modifier
@@ -906,6 +915,7 @@ fun MosqueClockPrayerBoard(
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     text = adhan12,
+                                    maxLines = 1,
                                     style = TextStyle(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -921,11 +931,12 @@ fun MosqueClockPrayerBoard(
                             // Center Column: Prayer Name
                             Text(
                                 text = name,
+                                maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                    fontFamily = activeFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.primaryText,
-                                    fontSize = 24.sp,
+                                    fontSize = (23f * boardMetrics.nameScale).sp,
                                     fontWeight = FontWeight.Black,
                                     textAlign = TextAlign.Center
                                 ),
@@ -936,6 +947,7 @@ fun MosqueClockPrayerBoard(
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     text = iqamah12,
+                                    maxLines = 1,
                                     style = TextStyle(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -974,11 +986,12 @@ fun MosqueClockPrayerBoard(
                     // 6. Bottom Dhikr Strip + Centered Golden Star/Diamond Ornament (exact reference footer)
                     Text(
                         text = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+                        maxLines = 1,
                         style = TextStyle(
-                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                            fontFamily = activeFont,
                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                             color = selectedTheme.primaryText,
-                            fontSize = 15.5.sp,
+                            fontSize = (15.5f * boardMetrics.verseScale).sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )

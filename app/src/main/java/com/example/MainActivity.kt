@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
             val textSizeMultiplier by settingsManager.textSizeMultiplier.collectAsState()
             val accentColorIndex by settingsManager.appAccentColorIndex.collectAsState()
             val appFontChoice by settingsManager.appFontChoice.collectAsState()
+            val prayerNumeralStyle by settingsManager.prayerNumeralStyle.collectAsState()
 
             // Strictly driven by saved app preference — completely isolated from OS dark mode / Force Dark
             val isDark = themeMode != 1
@@ -100,7 +101,8 @@ class MainActivity : ComponentActivity() {
                 darkTheme = isDark,
                 textSizeMultiplier = textSizeMultiplier,
                 accentColorIndex = accentColorIndex,
-                fontChoice = appFontChoice
+                fontChoice = appFontChoice,
+                prayerNumeralStyle = prayerNumeralStyle
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Surface(

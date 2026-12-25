@@ -41,6 +41,37 @@ enum class AppFontChoice(
     }
 }
 
+enum class PrayerNumeralStyle(
+    val key: String,
+    val labelAr: String,
+    val sample: String
+) {
+    WESTERN(key = "western", labelAr = "إنجليزية", sample = "12:30"),
+    ARABIC_INDIC(key = "arabic_indic", labelAr = "عربية", sample = "١٢:٣٠");
+
+    fun format(text: String): String = when (this) {
+        WESTERN -> text.map { ch ->
+            when (ch) {
+                '٠' -> '0'; '١' -> '1'; '٢' -> '2'; '٣' -> '3'; '٤' -> '4'
+                '٥' -> '5'; '٦' -> '6'; '٧' -> '7'; '٨' -> '8'; '٩' -> '9'
+                else -> ch
+            }
+        }.joinToString("")
+        ARABIC_INDIC -> text.map { ch ->
+            when (ch) {
+                in '0'..'9' -> "٠١٢٣٤٥٦٧٨٩"[ch - '0']
+                else -> ch
+            }
+        }.joinToString("")
+    }
+
+    companion object {
+        fun fromKey(key: String?): PrayerNumeralStyle {
+            return entries.firstOrNull { it.key == key } ?: WESTERN
+        }
+    }
+}
+
 class SettingsManager(context: Context) {
     private val appContext = context.applicationContext
     private val prefs: SharedPreferences = appContext.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
@@ -129,6 +160,27 @@ class SettingsManager(context: Context) {
     private val _autoIqamahEnabled = MutableStateFlow(prefs.getBoolean("auto_iqamah_enabled", false))
     val autoIqamahEnabled: StateFlow<Boolean> = _autoIqamahEnabled.asStateFlow()
 
+    private val _prayerNumeralStyle = MutableStateFlow(
+        PrayerNumeralStyle.fromKey(prefs.getString("prayer_numeral_style", PrayerNumeralStyle.WESTERN.key))
+    )
+    val prayerNumeralStyle: StateFlow<PrayerNumeralStyle> = _prayerNumeralStyle.asStateFlow()
+
+    private val _azkarRailOnRight = MutableStateFlow(prefs.getBoolean("azkar_rail_on_right", true))
+    val azkarRailOnRight: StateFlow<Boolean> = _azkarRailOnRight.asStateFlow()
+
+    private val _azkarRailVerticalFraction = MutableStateFlow(
+        prefs.getFloat("azkar_rail_vertical_fraction", 0.56f).coerceIn(0.14f, 0.84f)
+    )
+    val azkarRailVerticalFraction: StateFlow<Float> = _azkarRailVerticalFraction.asStateFlow()
+
+    private val _hasCompletedOnboarding = MutableStateFlow(prefs.getBoolean("has_completed_onboarding_v1", false))
+    val hasCompletedOnboarding: StateFlow<Boolean> = _hasCompletedOnboarding.asStateFlow()
+
+    private val _dismissedTips = MutableStateFlow(
+        (prefs.getStringSet("dismissed_smart_tips_v1", emptySet()) ?: emptySet()).toSet()
+    )
+    val dismissedTips: StateFlow<Set<String>> = _dismissedTips.asStateFlow()
+
     /**
      * Re-synchronizes locked theme & display settings from SharedPreferences on Activity resume
      * so returning to the app always restores the exact user-selected theme without OS drift.
@@ -153,6 +205,20 @@ class SettingsManager(context: Context) {
         val savedAccent = prefs.getInt("app_accent_color_index", 0)
         if (_appAccentColorIndex.value != savedAccent) {
             _appAccentColorIndex.value = savedAccent
+        }
+        val savedNumStyle = PrayerNumeralStyle.fromKey(
+            prefs.getString("prayer_numeral_style", PrayerNumeralStyle.WESTERN.key)
+        )
+        if (_prayerNumeralStyle.value != savedNumStyle) {
+            _prayerNumeralStyle.value = savedNumStyle
+        }
+        val savedRight = prefs.getBoolean("azkar_rail_on_right", true)
+        if (_azkarRailOnRight.value != savedRight) {
+            _azkarRailOnRight.value = savedRight
+        }
+        val savedFrac = prefs.getFloat("azkar_rail_vertical_fraction", 0.56f).coerceIn(0.14f, 0.84f)
+        if (_azkarRailVerticalFraction.value != savedFrac) {
+            _azkarRailVerticalFraction.value = savedFrac
         }
     }
 
@@ -217,6 +283,43 @@ class SettingsManager(context: Context) {
     fun setAppAccentColorIndex(index: Int) {
         prefs.edit().putInt("app_accent_color_index", index).apply()
         _appAccentColorIndex.value = index
+    }
+
+    fun setPrayerNumeralStyle(style: PrayerNumeralStyle) {
+        if (_prayerNumeralStyle.value == style && prefs.getString("prayer_numeral_style", null) == style.key) return
+        prefs.edit().putString("prayer_numeral_style", style.key).apply()
+        _prayerNumeralStyle.value = style
+        notifyWidgetsOfFontChange()
+    }
+
+    fun setAzkarRailPosition(onRight: Boolean, verticalFraction: Float) {
+        val clamped = verticalFraction.coerceIn(0.14f, 0.84f)
+        prefs.edit()
+            .putBoolean("azkar_rail_on_right", onRight)
+            .putFloat("azkar_rail_vertical_fraction", clamped)
+            .apply()
+        _azkarRailOnRight.value = onRight
+        _azkarRailVerticalFraction.value = clamped
+    }
+
+    fun markOnboardingCompleted() {
+        prefs.edit().putBoolean("has_completed_onboarding_v1", true).apply()
+        _hasCompletedOnboarding.value = true
+    }
+
+    fun markTipDismissed(tipKey: String) {
+        val updated = _dismissedTips.value + tipKey
+        prefs.edit().putStringSet("dismissed_smart_tips_v1", updated).apply()
+        _dismissedTips.value = updated
+    }
+
+    fun replayOnboardingAndTips() {
+        prefs.edit()
+            .putBoolean("has_completed_onboarding_v1", false)
+            .putStringSet("dismissed_smart_tips_v1", emptySet())
+            .apply()
+        _dismissedTips.value = emptySet()
+        _hasCompletedOnboarding.value = false
     }
 
     companion object {

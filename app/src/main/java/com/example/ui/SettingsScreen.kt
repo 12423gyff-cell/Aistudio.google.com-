@@ -61,6 +61,7 @@ fun SettingsScreen(
     val themeMode by settingsManager.themeMode.collectAsState()
     val textSizeMultiplier by settingsManager.textSizeMultiplier.collectAsState()
     val appFontChoice by settingsManager.appFontChoice.collectAsState()
+    val prayerNumeralStyle by settingsManager.prayerNumeralStyle.collectAsState()
     val wallpaperOverlayAlpha by settingsManager.wallpaperOverlayAlpha.collectAsState()
     val appBackgroundId by settingsManager.appBackgroundId.collectAsState()
     val accentColorIndex by settingsManager.appAccentColorIndex.collectAsState()
@@ -812,6 +813,77 @@ fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                 )
 
+                // Arabic-Indic vs Western numeral style toggle for Prayer Times Board, Clock & Widgets
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "أرقام مواقيت الصلاة والساعة (التطبيق والويدجت)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        com.example.model.PrayerNumeralStyle.entries.forEach { style ->
+                            val isSelected = prayerNumeralStyle == style
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 52.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        settingsManager.setPrayerNumeralStyle(style)
+                                        Toast.makeText(
+                                            context,
+                                            "تم تفعيل الأرقام ال${style.labelAr} (${style.sample})",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    .testTag("prayer_numerals_${style.key}"),
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
+                                border = BorderStroke(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) colors.secondary else colors.outlineVariant
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = style.labelAr,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) colors.onSecondaryContainer else colors.onSurface
+                                    )
+                                    Text(
+                                        text = style.sample,
+                                        fontFamily = com.example.ui.theme.LocalNumericFontFamily.current,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 16.sp,
+                                        color = if (isSelected) colors.secondary else colors.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(
+                    color = colors.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                )
+
                 val fontPercent = (textSizeMultiplier * 100f).toInt()
                 Column(
                     modifier = Modifier
@@ -980,6 +1052,52 @@ fun SettingsScreen(
                                 imageVector = Icons.Default.RestartAlt,
                                 contentDescription = "تصفير العدادات",
                                 tint = colors.onErrorContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+
+                HorizontalDivider(
+                    color = colors.outlineVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp)
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            settingsManager.replayOnboardingAndTips()
+                            Toast.makeText(context, "تم تفعيل الدليل التعريفي والتلميحات الذكية", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(horizontal = 14.dp, vertical = 14.dp)
+                        .testTag("replay_onboarding_button"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "إعادة عرض الدليل التعريفي والتلميحات",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface
+                        )
+                        Text(
+                            text = "عرض بطاقات الترحيب التعريفية وتلميحات الشاشات من جديد",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.secondaryContainer,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = "إعادة عرض الدليل التعريفي",
+                                tint = colors.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

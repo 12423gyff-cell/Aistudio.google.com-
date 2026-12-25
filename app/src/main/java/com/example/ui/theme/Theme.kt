@@ -222,6 +222,7 @@ fun MyApplicationTheme(
     textSizeMultiplier: Float = 1.0f,
     accentColorIndex: Int = 0,
     fontChoice: com.example.model.AppFontChoice = com.example.model.AppFontChoice.LATEEF_EXTRABOLD,
+    prayerNumeralStyle: com.example.model.PrayerNumeralStyle = com.example.model.PrayerNumeralStyle.WESTERN,
     content: @Composable () -> Unit
 ) {
     // Strictly ignore OS dynamic colors and system Force Dark — deterministic palette only
@@ -307,6 +308,7 @@ fun MyApplicationTheme(
             LocalAppFontChoice provides fontChoice,
             LocalAppFontFamily provides activeFontFamily,
             LocalNumericFontFamily provides ArsenicaFontFamily,
+            LocalPrayerNumeralStyle provides prayerNumeralStyle,
             androidx.compose.material3.LocalTextStyle provides scaledTypography.bodyMedium
         ) {
             content()
