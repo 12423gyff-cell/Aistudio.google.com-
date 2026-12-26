@@ -1,6 +1,14 @@
 package com.example.ui
 
 import android.content.Context
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -14,7 +22,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -43,9 +55,12 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.prayer.PrayerState
 import com.example.prayer.PrayerUiState
+import com.example.ui.theme.AlmaraiFontFamily
+import com.example.ui.theme.BarlowSemiCondensedFontFamily
 import com.example.ui.theme.MILAN_SALT_FEATURE_SETTINGS
-import com.example.ui.theme.MilanTitlesFontFamily
+import com.example.ui.theme.QuranUthmaniFontFamily
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.PI
@@ -334,13 +349,15 @@ fun stripWeekdayFromHijri(hijriDate: String, dayNameAr: String): String {
     return result.ifBlank { hijriDate.trim() }
 }
 
-private val MosqueVerses = listOf(
+val MosqueBoardVerses = listOf(
     "وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ",
     "إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا",
-    "وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ",
-    "رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي",
     "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-    "فَاصْبِرْ صَبْرًا جَمِيلًا"
+    "وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ",
+    "فَاصْبِرْ صَبْرًا جَمِيلًا",
+    "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+    "وَأَقِمِ الصَّلَاةَ لِذِكْرِي",
+    "وَتَوَكَّلْ عَلَى اللَّهِ وَكَفَىٰ بِاللَّهِ وَكِيلًا"
 )
 
 /**
@@ -368,16 +385,30 @@ fun MosqueClockPrayerBoard(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val activeFont = com.example.ui.theme.LocalAppFontFamily.current
-    val activeFontChoice = com.example.ui.theme.LocalAppFontChoice.current
-    val boardMetrics = remember(activeFontChoice) { com.example.ui.theme.prayerBoardFontMetrics(activeFontChoice) }
-    val numStyle = com.example.ui.theme.LocalPrayerNumeralStyle.current
-    val numericFont = com.example.ui.theme.LocalNumericFontFamily.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Permanently fixed typography matching the reference Mosque Prayer Board:
+    // Almarai 800 for labels/prayers/dates, Barlow Semi Condensed 800 for numerals,
+    // and bundled Uthmani Mushaf font for rotating Quranic verses.
+    val boardArabicFont = AlmaraiFontFamily
+    val numericFont = BarlowSemiCondensedFontFamily
+    val quranFont = QuranUthmaniFontFamily
+
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var verseTick by remember { mutableIntStateOf(0) }
+    var isExporting by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         while (true) {
             nowMillis = System.currentTimeMillis()
             delay(1000L)
+        }
+    }
+    // Gentle smooth rotation of Quranic verses inside ornate brackets every 8 seconds
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(8000L)
+            verseTick = (verseTick + 1) % MosqueBoardVerses.size
         }
     }
 
@@ -415,12 +446,13 @@ fun MosqueClockPrayerBoard(
     val clockSec = String.format(Locale.US, "%02d", cal.get(Calendar.SECOND))
     val amPmText = if (isPm) "مساءً" else "صباحاً"
 
-    val verseIndex = remember(cal.get(Calendar.HOUR_OF_DAY)) {
-        cal.get(Calendar.HOUR_OF_DAY) % MosqueVerses.size
-    }
-
     val countdown = state.countdownState
     val isIqamahActive = countdown.state == PrayerState.IQAMAH
+    val activeVerseText = if (isIqamahActive) {
+        "الدُّعَاءُ بَيْنَ الْأَذَانِ وَالْإِقَامَةِ لَا يُرَدُّ"
+    } else {
+        MosqueBoardVerses[verseTick % MosqueBoardVerses.size]
+    }
 
     val prayerRows = remember(state.timings, iqamahDurations) {
         listOf(
@@ -433,6 +465,62 @@ fun MosqueClockPrayerBoard(
         )
     }
 
+    fun buildExportPayload(): PrayerBoardExportPayload {
+        return PrayerBoardExportPayload(
+            theme = selectedTheme,
+            cityNameAr = state.selectedCityNameAr,
+            dayNameAr = dayOfWeekAr,
+            hijriDate = cleanHijri,
+            gregorianDate = gregorianDateAr,
+            clockTime12 = "$clockH12 : $clockMin",
+            clockSeconds = clockSec,
+            amPmText = amPmText,
+            temperatureText = weatherInfo?.formattedTemp ?: "--°C",
+            quranVerse = activeVerseText,
+            rows = prayerRows.map { (name, adhan24, iqOffset) ->
+                val isHl = when (countdown.state) {
+                    PrayerState.IQAMAH, PrayerState.PRAYING -> countdown.currentPrayerName == name
+                    PrayerState.COUNTDOWN -> countdown.nextPrayerName == name
+                }
+                PrayerBoardExportRow(
+                    nameAr = name,
+                    adhan12 = formatAdhanTime12Hour(adhan24).replace(":", " : "),
+                    iqamah12 = computeIqamahTime12Hour(adhan24, iqOffset).replace(":", " : "),
+                    isHighlighted = isHl
+                )
+            }
+        )
+    }
+
+    fun handleSavePoster() {
+        if (isExporting) return
+        isExporting = true
+        scope.launch {
+            try {
+                val res = PrayerBoardImageExporter.saveToGallery(context, buildExportPayload())
+                Toast.makeText(context, "تم حفظ صورة المواقيت في المعرض (${res.displayLocation})", Toast.LENGTH_LONG).show()
+            } catch (_: Exception) {
+                Toast.makeText(context, "تعذر حفظ الصورة الآن، حاول مرة أخرى", Toast.LENGTH_SHORT).show()
+            } finally {
+                isExporting = false
+            }
+        }
+    }
+
+    fun handleSharePoster() {
+        if (isExporting) return
+        isExporting = true
+        scope.launch {
+            try {
+                PrayerBoardImageExporter.saveAndLaunchShare(context, buildExportPayload())
+            } catch (_: Exception) {
+                Toast.makeText(context, "تعذر مشاركة صورة المواقيت الآن", Toast.LENGTH_SHORT).show()
+            } finally {
+                isExporting = false
+            }
+        }
+    }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -441,6 +529,7 @@ fun MosqueClockPrayerBoard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .spotlightTarget(SpotlightTargetId.PRAYER_BOARD)
                 .testTag("mosque_prayer_board"),
             shape = RoundedCornerShape(28.dp),
             shadowElevation = 14.dp,
@@ -498,14 +587,14 @@ fun MosqueClockPrayerBoard(
                                 ) {
                                     Text(
                                         text = when {
-                                            weatherInfo != null -> numStyle.format(weatherInfo.formattedTemp)
+                                            weatherInfo != null -> toWesternDigits(weatherInfo.formattedTemp)
                                             isWeatherLoading -> "...°C"
                                             else -> "--°C"
                                         },
                                         style = TextStyle(
                                             fontFamily = numericFont,
                                             color = Color.White,
-                                            fontSize = 14.sp,
+                                            fontSize = 14.5.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             shadow = androidx.compose.ui.graphics.Shadow(
                                                 color = Color(0xCC021024),
@@ -529,6 +618,34 @@ fun MosqueClockPrayerBoard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            Surface(
+                                onClick = { handleSharePoster() },
+                                enabled = !isExporting,
+                                shape = CircleShape,
+                                color = Color(0x66061224),
+                                border = BorderStroke(1.dp, selectedTheme.archBorder.copy(alpha = 0.72f)),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .size(34.dp)
+                                    .testTag("prayer_board_share_button")
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    if (isExporting) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(15.dp),
+                                            strokeWidth = 2.dp,
+                                            color = Color(0xFFFFD87A)
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Share,
+                                            contentDescription = "مشاركة صورة المواقيت",
+                                            tint = Color(0xFFFFD87A),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            }
                             Surface(
                                 onClick = onOpenSettings,
                                 shape = CircleShape,
@@ -556,11 +673,11 @@ fun MosqueClockPrayerBoard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(top = 84.dp, bottom = 20.dp),
+                        .padding(horizontal = 18.dp)
+                        .padding(top = 80.dp, bottom = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Day of Week flanked by delicate golden diamond lines (exact reference crown)
+                    // Day of Week flanked by delicate golden diamond lines (fixed Almarai 800)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
@@ -576,11 +693,11 @@ fun MosqueClockPrayerBoard(
                             text = dayOfWeekAr,
                             maxLines = 1,
                             style = TextStyle(
-                                fontFamily = activeFont,
+                                fontFamily = boardArabicFont,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.timeAccent,
-                                fontSize = (22f * boardMetrics.dateScale).sp,
-                                fontWeight = FontWeight.Black,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center
                             )
                         )
@@ -592,69 +709,69 @@ fun MosqueClockPrayerBoard(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
-                    // Hijri Date
+                    // Hijri Date (Almarai 800 + crisp Western digits)
                     if (cleanHijri.isNotBlank()) {
                         Text(
-                            text = numStyle.format(cleanHijri),
+                            text = cleanHijri,
                             maxLines = 1,
                             style = TextStyle(
-                                fontFamily = activeFont,
+                                fontFamily = boardArabicFont,
                                 fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                 color = selectedTheme.primaryText,
-                                fontSize = (18f * boardMetrics.dateScale).sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
                                 textAlign = TextAlign.Center
                             )
                         )
                     }
 
-                    // Gregorian Date
+                    // Gregorian Date (Almarai 800 + crisp Western digits)
                     Text(
-                        text = numStyle.format(gregorianDateAr),
+                        text = gregorianDateAr,
                         maxLines = 1,
                         style = TextStyle(
-                            fontFamily = activeFont,
+                            fontFamily = boardArabicFont,
                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                             color = selectedTheme.timeAccent,
-                            fontSize = (15.5f * boardMetrics.dateScale).sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
                             textAlign = TextAlign.Center
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                    // HUGE Live Digital Clock (`1 : 24`) + Seconds (`48`) over Gradient `صباحاً/مساءً` Pill
+                    // HUGE Live Digital Clock (`1 : 24`) in Barlow Semi Condensed 800 + Seconds (`48`) over `صباحاً/مساءً` Pill
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = numStyle.format("$clockH12 : $clockMin"),
+                                text = "$clockH12 : $clockMin",
                                 style = TextStyle(
                                     fontFamily = numericFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.clockColor,
-                                    fontSize = 58.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontSize = 64.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = (-1).sp
                                 )
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(
-                                    text = numStyle.format(clockSec),
+                                    text = clockSec,
                                     style = TextStyle(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.clockColor,
-                                        fontSize = 23.sp,
+                                        fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                 )
@@ -672,11 +789,11 @@ fun MosqueClockPrayerBoard(
                                     Text(
                                         text = amPmText,
                                         style = TextStyle(
-                                            fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                            fontFamily = boardArabicFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = Color.White,
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.ExtraBold
                                         )
                                     )
                                 }
@@ -684,43 +801,49 @@ fun MosqueClockPrayerBoard(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                    // Quranic Verse flanked by 8-petal Islamic Rosettes (matching reference!)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        IslamicVerseRosette(
-                            color = selectedTheme.primaryText,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (isIqamahActive) {
-                                "الدعاء بين الأذان والإقامة لا يُرد"
-                            } else {
-                                MosqueVerses[verseIndex]
-                            },
-                            style = TextStyle(
-                                fontFamily = activeFont,
-                                fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
+                    // Animated Rotating Quranic Verses in bundled Uthmani Mushaf font inside ornate ﴿ ... ﴾ brackets
+                    AnimatedContent(
+                        targetState = activeVerseText,
+                        transitionSpec = {
+                            (fadeIn(tween(520)) + slideInVertically(tween(520)) { it / 3 })
+                                .togetherWith(fadeOut(tween(380)) + slideOutVertically(tween(380)) { -it / 3 })
+                        },
+                        label = "prayer_board_quran_verse"
+                    ) { verse ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp)
+                                .clickable { verseTick = (verseTick + 1) % MosqueBoardVerses.size },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            IslamicVerseRosette(
                                 color = selectedTheme.primaryText,
-                                fontSize = (16f * boardMetrics.verseScale).sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                lineHeight = (25f * boardMetrics.verseScale).sp
-                            ),
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        IslamicVerseRosette(
-                            color = selectedTheme.primaryText,
-                            modifier = Modifier.size(18.dp)
-                        )
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "﴿ $verse ﴾",
+                                maxLines = 2,
+                                style = TextStyle(
+                                    fontFamily = quranFont,
+                                    color = selectedTheme.primaryText,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    textAlign = TextAlign.Center,
+                                    lineHeight = 29.sp
+                                ),
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            IslamicVerseRosette(
+                                color = selectedTheme.primaryText,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
 
                     // Live Iqamah Alert OR Compact Next Prayer Countdown Pill
@@ -745,22 +868,22 @@ fun MosqueClockPrayerBoard(
                                 Text(
                                     text = "المتبقي لإقامة صلاة ${countdown.currentPrayerName}",
                                     style = TextStyle(
-                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                        fontFamily = boardArabicFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
                                         fontSize = 14.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.ExtraBold
                                     )
                                 )
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                     Text(
-                                        text = numStyle.format(countdown.countdownText),
+                                        text = toWesternDigits(countdown.countdownText),
                                         style = TextStyle(
                                             fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                             color = selectedTheme.clockColor,
                                             fontSize = 36.sp,
-                                            fontWeight = FontWeight.Black
+                                            fontWeight = FontWeight.ExtraBold
                                         )
                                     )
                                 }
@@ -794,16 +917,16 @@ fun MosqueClockPrayerBoard(
                                         "المتبقي لصلاة ${countdown.nextPrayerName}"
                                     },
                                     style = TextStyle(
-                                        fontFamily = com.example.ui.theme.LocalAppFontFamily.current,
+                                        fontFamily = boardArabicFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.primaryText,
                                         fontSize = 13.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.ExtraBold
                                     )
                                 )
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                     Text(
-                                        text = numStyle.format(countdown.countdownText),
+                                        text = toWesternDigits(countdown.countdownText),
                                         style = TextStyle(
                                             fontFamily = numericFont,
                                             fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
@@ -818,7 +941,7 @@ fun MosqueClockPrayerBoard(
                         Spacer(modifier = Modifier.height(10.dp))
                     }
 
-                    // 4. Iconic 3-Stop Gradient Pill Header Bar: الأذان | الصلاة | الإقامة
+                    // 4. Iconic 3-Stop Gradient Pill Header Bar: الأذان | الصلاة | الإقامة (fixed Almarai 800)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -842,11 +965,11 @@ fun MosqueClockPrayerBoard(
                                 text = "الأذان",
                                 maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = activeFont,
+                                    fontFamily = boardArabicFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     textAlign = TextAlign.Center
                                 ),
                                 modifier = Modifier.weight(1f)
@@ -855,11 +978,11 @@ fun MosqueClockPrayerBoard(
                                 text = "الصلاة",
                                 maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = activeFont,
+                                    fontFamily = boardArabicFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     textAlign = TextAlign.Center
                                 ),
                                 modifier = Modifier.weight(1.08f)
@@ -868,11 +991,11 @@ fun MosqueClockPrayerBoard(
                                 text = "الإقامة",
                                 maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = activeFont,
+                                    fontFamily = boardArabicFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = Color.White,
-                                    fontSize = (14.5f * boardMetrics.headerScale).sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     textAlign = TextAlign.Center
                                 ),
                                 modifier = Modifier.weight(1f)
@@ -888,8 +1011,8 @@ fun MosqueClockPrayerBoard(
                             PrayerState.IQAMAH, PrayerState.PRAYING -> countdown.currentPrayerName == name
                             PrayerState.COUNTDOWN -> countdown.nextPrayerName == name
                         }
-                        val adhan12 = numStyle.format(formatAdhanTime12Hour(adhanTime24).replace(":", " : "))
-                        val iqamah12 = numStyle.format(computeIqamahTime12Hour(adhanTime24, iqamahOffset).replace(":", " : "))
+                        val adhan12 = formatAdhanTime12Hour(adhanTime24).replace(":", " : ")
+                        val iqamah12 = computeIqamahTime12Hour(adhanTime24, iqamahOffset).replace(":", " : ")
 
                         Row(
                             modifier = Modifier
@@ -911,7 +1034,7 @@ fun MosqueClockPrayerBoard(
                                 .padding(horizontal = 4.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Right Column (RTL Start): Adhan Time
+                            // Right Column (RTL Start): Adhan Time in Barlow Semi Condensed 800
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     text = adhan12,
@@ -920,7 +1043,7 @@ fun MosqueClockPrayerBoard(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
-                                        fontSize = 23.sp,
+                                        fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         textAlign = TextAlign.Center
                                     ),
@@ -928,22 +1051,22 @@ fun MosqueClockPrayerBoard(
                                 )
                             }
 
-                            // Center Column: Prayer Name
+                            // Center Column: Prayer Name in fixed Almarai ExtraBold 800
                             Text(
                                 text = name,
                                 maxLines = 1,
                                 style = TextStyle(
-                                    fontFamily = activeFont,
+                                    fontFamily = boardArabicFont,
                                     fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                     color = selectedTheme.primaryText,
-                                    fontSize = (23f * boardMetrics.nameScale).sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontSize = 23.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     textAlign = TextAlign.Center
                                 ),
                                 modifier = Modifier.weight(1.08f)
                             )
 
-                            // Left Column (RTL End): Iqamah Time
+                            // Left Column (RTL End): Iqamah Time in Barlow Semi Condensed 800
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     text = iqamah12,
@@ -952,7 +1075,7 @@ fun MosqueClockPrayerBoard(
                                         fontFamily = numericFont,
                                         fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
                                         color = selectedTheme.timeAccent,
-                                        fontSize = 23.sp,
+                                        fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         textAlign = TextAlign.Center
                                     ),
@@ -983,16 +1106,15 @@ fun MosqueClockPrayerBoard(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 6. Bottom Dhikr Strip + Centered Golden Star/Diamond Ornament (exact reference footer)
+                    // 6. Bottom Dhikr Strip in bundled Uthmani font + Centered 4-petal Golden Star Flourish
                     Text(
                         text = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
                         maxLines = 1,
                         style = TextStyle(
-                            fontFamily = activeFont,
-                            fontFeatureSettings = MILAN_SALT_FEATURE_SETTINGS,
+                            fontFamily = quranFont,
                             color = selectedTheme.primaryText,
-                            fontSize = (15.5f * boardMetrics.verseScale).sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.5.sp,
+                            fontWeight = FontWeight.Normal,
                             textAlign = TextAlign.Center
                         )
                     )
@@ -1005,6 +1127,98 @@ fun MosqueClockPrayerBoard(
                             .fillMaxWidth(0.68f)
                             .height(16.dp)
                     )
+                }
+            }
+        }
+
+        // Gift Feature: Save & Share High-Resolution Prayer Times Board Poster (with Logo & App Name)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("prayer_export_card"),
+            shape = RoundedCornerShape(18.dp),
+            color = Color(0xCC0A1626),
+            border = BorderStroke(1.dp, selectedTheme.archBorder.copy(alpha = 0.62f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    onClick = { handleSavePoster() },
+                    enabled = !isExporting,
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFE6C27A),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("prayer_save_poster_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isExporting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = Color(0xFF141B24)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Download,
+                                contentDescription = "حفظ صورة المواقيت",
+                                tint = Color(0xFF141B24),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "حفظ صورة المواقيت",
+                            fontFamily = boardArabicFont,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp,
+                            color = Color(0xFF141B24),
+                            maxLines = 1
+                        )
+                    }
+                }
+                Surface(
+                    onClick = { handleSharePoster() },
+                    enabled = !isExporting,
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0x2EFFFFFF),
+                    border = BorderStroke(1.dp, Color(0xFFE6C27A).copy(alpha = 0.8f)),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("prayer_share_poster_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "مشاركة بطاقة المواقيت",
+                            tint = Color(0xFFFFD87A),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "مشاركة البطاقة",
+                            fontFamily = boardArabicFont,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp,
+                            color = Color(0xFFFFF8E7),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }

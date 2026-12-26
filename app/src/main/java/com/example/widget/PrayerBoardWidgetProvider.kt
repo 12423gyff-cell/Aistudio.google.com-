@@ -10,9 +10,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
+import android.text.format.DateFormat
 import android.widget.RemoteViews
-import androidx.compose.ui.graphics.toArgb
 import com.example.MainActivity
 import com.example.R
 import com.example.prayer.CachedPrayerTimes
@@ -30,15 +29,13 @@ import kotlinx.coroutines.runBlocking
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.concurrent.thread
-import kotlin.math.min
 
 /**
  * Widget 2: Resizable Mosque Clock Prayer Board Widget matching the in-app board 100%.
- * - Live continuous clock (hours:minutes) + live ticking seconds via native Android TextClock
- *   (never freezes on an old time, zero battery drain).
- * - Theme-matched gradient صباحاً/مساءً pill, corner live weather badge (fetched via goAsync
- *   when missing/stale or refreshed), 3-column Adhan/Prayer/Iqamah schedule, and exact
- *   next-transition scheduling for noon/midnight/prayer changes.
+ * - Clock rendered directly in Barlow Semi Condensed 800 with forced Western LTR digits
+ *   (no seconds, never reversed on Arabic locales) and refreshed cleanly at each minute boundary.
+ * - Theme-matched centered gradient صباحاً/مساءً pill, corner live weather badge, high-contrast
+ *   dark frosted refresh button, 3-column Adhan/Prayer/Iqamah schedule, and safe bottom margin.
  */
 class PrayerBoardWidgetProvider : AppWidgetProvider() {
 
@@ -174,13 +171,12 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
                     timezoneId = tzId
                 )
 
-                val candidates = mutableListOf<Long>()
+                val nextMinuteTrigger = ((nowMs / 60_000L) + 1L) * 60_000L + 500L
+                val candidates = mutableListOf(nextMinuteTrigger)
                 listOf(raw.fajr, raw.sunrise, raw.dhuhr, raw.asr, raw.maghrib, raw.isha, "12:00", "00:00").forEach { t ->
                     parseTimeTodayMillis(tz, t)?.let { if (it > nowMs + 15_000L) candidates.add(it) }
                 }
-                // Next midnight + 30-min weather heartbeat ceiling
-                candidates.add(nowMs + 30 * 60_000L)
-                val nextTrigger = candidates.minOrNull() ?: (nowMs + 30 * 60_000L)
+                val nextTrigger = candidates.minOrNull() ?: nextMinuteTrigger
 
                 val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
                 val intent = Intent(context, PrayerBoardWidgetProvider::class.java).apply {
@@ -314,12 +310,19 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
             )
 
             val hour24 = nowCal.get(Calendar.HOUR_OF_DAY)
+            val is24Hour = DateFormat.is24HourFormat(context)
             val amPmText = if (hour24 >= 12) "مساءً" else "صباحاً"
+            val clockPattern = if (is24Hour) "HH : mm" else "h : mm"
+            val clockDisplay = toWesternDigits(
+                SimpleDateFormat(clockPattern, Locale.US).apply { timeZone = tz }.format(nowCal.time)
+            )
             val cleanHijri = toWesternDigits(stripWeekdayFromHijri(hijriDate, dayNameAr))
 
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(160)
-            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 320).coerceAtLeast(180)
+            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(170)
+            val rawHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 320).coerceAtLeast(190)
+            // Keep balanced portrait proportions so tall MIUI cells don't distort or clip bottom rows
+            val heightDp = rawHeightDp.coerceIn(190, (widthDp * 1.42f).toInt().coerceAtLeast(240))
 
             val cachedWeather = WeatherRepository.loadCached(context)
             val boardBitmap = WidgetCardRenderer.renderPrayerBoardBitmap(
@@ -331,38 +334,16 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
                 dayNameAr = dayNameAr,
                 hijriDate = cleanHijri,
                 gregorianDate = gregStrAr,
+                clockTime12 = clockDisplay,
+                amPmText = amPmText,
                 temperatureText = cachedWeather?.formattedTemp.orEmpty(),
                 nextPrayerStatus = statusLabel,
                 rows = rows,
-                reserveClockZone = true
+                reserveClockZone = false
             )
 
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_board)
             views.setImageViewBitmap(R.id.widget_prayer_board_image, boardBitmap)
-
-            // Sync live native TextClock color, timezone & proportional DIP sizing inside reserved arch zone
-            val clockColorInt = theme.clockColor.toArgb()
-            val bandHeightDp = heightDp * 0.136f
-            val clockHmDp = min(widthDp * 0.125f, bandHeightDp * 0.72f).coerceIn(20f, 44f)
-            val clockSecDp = (clockHmDp * 0.40f).coerceIn(10f, 20f)
-            views.setTextColor(R.id.widget_clock_hm, clockColorInt)
-            views.setTextColor(R.id.widget_clock_sec, clockColorInt)
-            views.setTextViewTextSize(R.id.widget_clock_hm, TypedValue.COMPLEX_UNIT_DIP, clockHmDp)
-            views.setTextViewTextSize(R.id.widget_clock_sec, TypedValue.COMPLEX_UNIT_DIP, clockSecDp)
-            views.setString(R.id.widget_clock_hm, "setTimeZone", tzId)
-            views.setString(R.id.widget_clock_sec, "setTimeZone", tzId)
-
-            // Theme-matched gradient صباحاً / مساءً pill rendered crisp beneath the live seconds counter
-            val pillH = (clockHmDp * 0.48f * context.resources.displayMetrics.density).toInt().coerceIn(28, 72)
-            val pillW = (pillH * 2.55f).toInt().coerceIn(74, 190)
-            val amPmBmp = WidgetCardRenderer.renderAmPmPillBitmap(
-                context = context,
-                theme = theme,
-                amPmText = amPmText,
-                widthPx = pillW,
-                heightPx = pillH
-            )
-            views.setImageViewBitmap(R.id.widget_clock_ampm_img, amPmBmp)
 
             // Tap board -> open Prayer Times screen
             val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -376,7 +357,6 @@ class PrayerBoardWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_prayer_board_image, openPending)
-            views.setOnClickPendingIntent(R.id.widget_clock_band, openPending)
 
             // Refresh button -> immediately recalculate times + force-refresh live weather
             val refreshIntent = Intent(context, PrayerBoardWidgetProvider::class.java).apply {

@@ -61,7 +61,6 @@ fun SettingsScreen(
     val themeMode by settingsManager.themeMode.collectAsState()
     val textSizeMultiplier by settingsManager.textSizeMultiplier.collectAsState()
     val appFontChoice by settingsManager.appFontChoice.collectAsState()
-    val prayerNumeralStyle by settingsManager.prayerNumeralStyle.collectAsState()
     val wallpaperOverlayAlpha by settingsManager.wallpaperOverlayAlpha.collectAsState()
     val appBackgroundId by settingsManager.appBackgroundId.collectAsState()
     val accentColorIndex by settingsManager.appAccentColorIndex.collectAsState()
@@ -736,18 +735,82 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. Unified Font Style Switcher (Lateef ExtraBold / Faseh / Thick Naskh Swash / Arsenica) in a spacious 2x2 grid
+            // 6. Unified Font Style Switcher (Lateef ExtraBold default + 4 selectable options in a balanced 1 + 2x2 grid)
             SettingsCardContainer(
                 title = "نوع وحجم الخط في كامل التطبيق",
-                icon = Icons.Default.FormatSize
+                icon = Icons.Default.FormatSize,
+                modifier = Modifier.spotlightTarget(SpotlightTargetId.SETTINGS_FONTS)
             ) {
+                val allFonts = com.example.model.AppFontChoice.entries
+                val primaryFont = allFonts.first()
+                val secondaryFonts = allFonts.drop(1)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    com.example.model.AppFontChoice.entries.chunked(2).forEach { rowChoices ->
+                    // Primary default font card (full-width balanced header card)
+                    run {
+                        val isSelected = appFontChoice == primaryFont
+                        val previewFamily = com.example.ui.theme.fontFamilyFor(primaryFont)
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 68.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { settingsManager.setAppFontChoice(primaryFont) }
+                                .testTag("font_choice_${primaryFont.key}"),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
+                            border = BorderStroke(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) colors.secondary else colors.outlineVariant
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        text = primaryFont.labelAr,
+                                        fontFamily = previewFamily,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = primaryFont.subtitleAr,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 11.5.sp,
+                                        color = if (isSelected) colors.secondary else colors.onSurfaceVariant,
+                                        maxLines = 1
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isSelected) colors.secondary else colors.surfaceContainerHighest
+                                ) {
+                                    Text(
+                                        text = if (isSelected) "الخط النشط" else "افتراضي",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) colors.onSecondary else colors.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // 2x2 grid for remaining 4 selectable fonts (including Almarai 800)
+                    secondaryFonts.chunked(2).forEach { rowChoices ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -758,7 +821,7 @@ fun SettingsScreen(
                                 Surface(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .heightIn(min = 76.dp)
+                                        .heightIn(min = 74.dp)
                                         .clip(RoundedCornerShape(14.dp))
                                         .clickable { settingsManager.setAppFontChoice(choice) }
                                         .testTag("font_choice_${choice.key}"),
@@ -802,82 +865,11 @@ fun SettingsScreen(
                     }
                 }
                 Text(
-                    text = "تظهر أرقام الساعة والمواقيت والعدادات تلقائياً بخط Arsenica الواضح والمميز.",
+                    text = "لوحة مواقيت الصلاة مثبّتة بخط Almarai 800، والأرقام والساعات والعدادات بخط Barlow Semi Condensed 800 لثبات التصميم ودقته.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                 )
-
-                HorizontalDivider(
-                    color = colors.outlineVariant,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
-                )
-
-                // Arabic-Indic vs Western numeral style toggle for Prayer Times Board, Clock & Widgets
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "أرقام مواقيت الصلاة والساعة (التطبيق والويدجت)",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        com.example.model.PrayerNumeralStyle.entries.forEach { style ->
-                            val isSelected = prayerNumeralStyle == style
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 52.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable {
-                                        settingsManager.setPrayerNumeralStyle(style)
-                                        Toast.makeText(
-                                            context,
-                                            "تم تفعيل الأرقام ال${style.labelAr} (${style.sample})",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                    .testTag("prayer_numerals_${style.key}"),
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (isSelected) colors.secondaryContainer else colors.surfaceContainerLow,
-                                border = BorderStroke(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) colors.secondary else colors.outlineVariant
-                                )
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = style.labelAr,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) colors.onSecondaryContainer else colors.onSurface
-                                    )
-                                    Text(
-                                        text = style.sample,
-                                        fontFamily = com.example.ui.theme.LocalNumericFontFamily.current,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 16.sp,
-                                        color = if (isSelected) colors.secondary else colors.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
 
                 HorizontalDivider(
                     color = colors.outlineVariant,
@@ -1077,13 +1069,13 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "إعادة عرض الدليل التعريفي والتلميحات",
+                            text = "إعادة الجولة التعريفية التفاعلية",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "عرض بطاقات الترحيب التعريفية وتلميحات الشاشات من جديد",
+                            text = "جولة حيّة تتنقل بين شاشات التطبيق الحقيقية لشرح كل ميزة",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -1151,10 +1143,11 @@ fun SettingsScreen(
 private fun SettingsCardContainer(
     title: String,
     icon: ImageVector,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = colors.surface.copy(alpha = 0.90f),

@@ -347,6 +347,7 @@ fun AzkarDraggableVerticalRail(
                             modifier = Modifier
                                 .width(50.dp)
                                 .then(dragModifier)
+                                .spotlightTarget(SpotlightTargetId.AZKAR_RAIL)
                                 .testTag("azkar_scroll_collapsed_btn")
                                 .semantics {
                                     contentDescription = if (isAutoScrolling) {
@@ -415,6 +416,7 @@ fun AzkarDraggableVerticalRail(
                             border = BorderStroke(1.25.dp, goldBorder),
                             modifier = Modifier
                                 .width(58.dp)
+                                .spotlightTarget(SpotlightTargetId.AZKAR_RAIL)
                                 .testTag("azkar_scroll_capsule")
                         ) {
                             Column(

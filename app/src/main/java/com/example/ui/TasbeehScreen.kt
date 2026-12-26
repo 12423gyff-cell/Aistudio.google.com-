@@ -427,7 +427,9 @@ fun TasbeehScreen(onBackClick: () -> Unit) {
                 ) {
                     GlowingCounterRingCanvas(
                         progress = animatedProgress,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .spotlightTarget(SpotlightTargetId.TASBEEH_RING)
                     )
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

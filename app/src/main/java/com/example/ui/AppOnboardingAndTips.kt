@@ -1,38 +1,30 @@
 package com.example.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.MenuBook
@@ -40,28 +32,27 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.TipsAndUpdates
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,75 +60,200 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.ui.theme.LocalAppFontFamily
-import com.example.ui.theme.LocalNumericFontFamily
-import kotlinx.coroutines.launch
+import com.example.ui.theme.AlmaraiFontFamily
+import com.example.ui.theme.BarlowSemiCondensedFontFamily
 
-private data class OnboardingPageData(
+enum class SpotlightTargetId {
+    HOME_SHORTCUTS,
+    PRAYER_BOARD,
+    AZKAR_RAIL,
+    TASBEEH_RING,
+    SETTINGS_FONTS
+}
+
+/**
+ * Shared registry of live screen coordinates reported by real Compose elements so the
+ * interactive Spotlight Coach-Mark Tour frames actual UI controls across real app screens.
+ */
+class SpotlightTargetRegistry {
+    private val _bounds = mutableStateMapOf<SpotlightTargetId, Rect>()
+
+    fun report(id: SpotlightTargetId, rect: Rect) {
+        if (rect.width > 8f && rect.height > 8f) {
+            _bounds[id] = rect
+        }
+    }
+
+    fun get(id: SpotlightTargetId): Rect? = _bounds[id]
+
+    fun clear() {
+        _bounds.clear()
+    }
+}
+
+val LocalSpotlightRegistry = staticCompositionLocalOf<SpotlightTargetRegistry?> { null }
+
+fun Modifier.spotlightTarget(id: SpotlightTargetId): Modifier = composed {
+    val registry = LocalSpotlightRegistry.current
+    if (registry == null) {
+        this
+    } else {
+        onGloballyPositioned { coords ->
+            if (coords.isAttached) {
+                registry.report(id, coords.boundsInRoot())
+            }
+        }
+    }
+}
+
+data class SpotlightTourStep(
+    val id: SpotlightTargetId,
+    val routeForNavigation: String,
     val icon: ImageVector,
-    val badge: String,
     val title: String,
     val description: String,
-    val highlightPill: String
+    val accentHint: String,
+    val preferCardAtTop: Boolean = false
 )
 
-private val onboardingPages = listOf(
-    OnboardingPageData(
-        icon = Icons.Rounded.AutoAwesome,
-        badge = "٠١",
-        title = "مرحباً بك في حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ",
-        description = "رفيقك اليومي الهادئ للأذكار الصحيحة ومواقيت الصلاة والأدعية النبوية، مصمم بروح كلاسيكية راقية تبعث على السكينة.",
-        highlightPill = "تجربة متكاملة للذكر والعبادة"
+val defaultSpotlightTourSteps: List<SpotlightTourStep> = listOf(
+    SpotlightTourStep(
+        id = SpotlightTargetId.HOME_SHORTCUTS,
+        routeForNavigation = "categories",
+        icon = Icons.Rounded.MenuBook,
+        title = "أبواب الأذكار والوصول السريع",
+        description = "تصفّح أبواب الأذكار اليومية والمناسبات من القائمة، وافتح مواقيت الصلاة والمفضلة أو المسبحة مباشرةً من الأعلى.",
+        accentHint = "البداية السريعة لكل ورد يومي",
+        preferCardAtTop = false
     ),
-    OnboardingPageData(
+    SpotlightTourStep(
+        id = SpotlightTargetId.PRAYER_BOARD,
+        routeForNavigation = "prayer",
         icon = Icons.Rounded.Schedule,
-        badge = "٠٢",
-        title = "لوحة مواقيت الصلاة والطقس الحي",
-        description = "تابع الأذان والإقامة والعدّ التنازلي والطقس لحظة بلحظة داخل التطبيق وعلى ويدجت الشاشة الرئيسية، مع خيار الأرقام العربية أو الإنجليزية.",
-        highlightPill = "تحديث تلقائي وويدجت حي بالثواني"
+        title = "لوحة مواقيت الصلاة الحيّة",
+        description = "ساعة حيّة ومواقيت دقيقة والطقس الحالي مع آيات قرآنية متحركة بين الأقواس. يمكنك حفظ أو مشاركة صورة اللوحة بشعار التطبيق واسمه.",
+        accentHint = "مطابقة دقيقة + تصدير صورة جاهزة",
+        preferCardAtTop = false
     ),
-    OnboardingPageData(
+    SpotlightTourStep(
+        id = SpotlightTargetId.AZKAR_RAIL,
+        routeForNavigation = "category/1?fromAlarm=false",
         icon = Icons.Rounded.SwipeVertical,
-        badge = "٠٣",
-        title = "قراءة مريحة وشريط تحكّم قابل للسحب",
-        description = "اسحب الشريط الجانبي الطولي لليمين أو اليسار ولأي ارتفاع تفضّله، واستخدم القفز الدقيق للانتقال بين بطاقات الأذكار و٥ سرعات تمرير انسيابية.",
-        highlightPill = "قفز دقيق من ذكر لآخر دون تشتيت"
+        title = "شريط التحكّم الطولي والقراءة",
+        description = "اسحب هذا الشريط الجانبي لأي ارتفاع أو انقله بين اليمين واليسار؛ شغّل التمرير الذكي بالسرعة المناسبة أو اقفز بين الأذكار مباشرة.",
+        accentHint = "مريح لليد اليمنى واليسرى",
+        preferCardAtTop = true
     ),
-    OnboardingPageData(
-        icon = Icons.Rounded.Palette,
-        badge = "٠٤",
-        title = "تخصيص أنيق يليق بذوقك",
-        description = "اختَر من بين ٢٠ خلفية عالية الدقة و٤ خطوط عربية متقنة، بينما يحافظ خط الأرقام المميز على تناسق الساعات والمواقيت والعدادات وأرقام الآيات.",
-        highlightPill = "موازنة ذكية لحجم الخطوط"
-    ),
-    OnboardingPageData(
+    SpotlightTourStep(
+        id = SpotlightTargetId.TASBEEH_RING,
+        routeForNavigation = "tasbeeh",
         icon = Icons.Rounded.Explore,
-        badge = "٠٥",
-        title = "مسبحة تفاعلية، قبلة ومنبهات ذكية",
-        description = "استفد من المسبحة الكونية وويدجت الشاشة الرئيسية المتحرك بالشمسة والخرز، بوصلة القبلة الدقيقة، موسوعة الأدعية، وتذكيرات الأذكار الذكية.",
-        highlightPill = "كل ما تحتاجه في مكان واحد"
+        title = "المسبحة التفاعلية والويدجت",
+        description = "المس حلقة العدّ للتسبيح مع حركة الخرز والشمسة الذهبية، وأضف ويدجت المسبحة إلى الشاشة الرئيسية للتسبيح السريع خارج التطبيق.",
+        accentHint = "تجربة تسبيح هادئة ومتصلة",
+        preferCardAtTop = false
+    ),
+    SpotlightTourStep(
+        id = SpotlightTargetId.SETTINGS_FONTS,
+        routeForNavigation = "settings",
+        icon = Icons.Rounded.Palette,
+        title = "الخطوط والخلفيات والتخصيص",
+        description = "اختَر خط القراءة المفضل (مع بقاء لوحة المواقيت بخط Almarai 800 والأرقام بـ Barlow 800)، وبدّل بين ٢٠ خلفية عالية الدقة أو أعد الجولة من هنا.",
+        accentHint = "تحكّم كامل بمظهر التطبيق",
+        preferCardAtTop = false
     )
 )
 
 /**
- * First-launch native glass onboarding experience styled directly from Hisn Al-Mumin's
- * live wallpaper, frosted cards, antique gold borders, and Lateef/Arsenica typography.
+ * Pure helper computing a sensible clamped spotlight cutout rectangle given real bounds
+ * (or a natural zone fallback when navigating before layout settles).
+ */
+fun computeSpotlightCutoutRect(
+    stepId: SpotlightTargetId,
+    reportedRect: Rect?,
+    viewportWidthPx: Float,
+    viewportHeightPx: Float,
+    paddingPx: Float
+): Rect {
+    val safeW = viewportWidthPx.coerceAtLeast(320f)
+    val safeH = viewportHeightPx.coerceAtLeast(480f)
+    val raw = reportedRect?.takeIf { it.width > 12f && it.height > 12f }
+        ?: when (stepId) {
+            SpotlightTargetId.HOME_SHORTCUTS -> Rect(
+                left = safeW * 0.04f,
+                top = safeH * 0.14f,
+                right = safeW * 0.96f,
+                bottom = safeH * 0.30f
+            )
+            SpotlightTargetId.PRAYER_BOARD -> Rect(
+                left = safeW * 0.04f,
+                top = safeH * 0.16f,
+                right = safeW * 0.96f,
+                bottom = safeH * 0.64f
+            )
+            SpotlightTargetId.AZKAR_RAIL -> Rect(
+                left = safeW * 0.78f,
+                top = safeH * 0.36f,
+                right = safeW * 0.98f,
+                bottom = safeH * 0.72f
+            )
+            SpotlightTargetId.TASBEEH_RING -> Rect(
+                left = safeW * 0.22f,
+                top = safeH * 0.34f,
+                right = safeW * 0.78f,
+                bottom = safeH * 0.64f
+            )
+            SpotlightTargetId.SETTINGS_FONTS -> Rect(
+                left = safeW * 0.04f,
+                top = safeH * 0.26f,
+                right = safeW * 0.96f,
+                bottom = safeH * 0.62f
+            )
+        }
+
+    // Clamp overly tall cards so the user always sees the highlighted area AND the tooltip cleanly
+    val maxCutoutH = safeH * 0.50f
+    val clampedBottom = minOf(raw.bottom + paddingPx, raw.top - paddingPx + maxCutoutH, safeH - 12f)
+    val clampedTop = (raw.top - paddingPx).coerceAtLeast(12f)
+    val clampedLeft = (raw.left - paddingPx).coerceAtLeast(8f)
+    val clampedRight = (raw.right + paddingPx).coerceAtMost(safeW - 8f)
+
+    return Rect(
+        left = clampedLeft,
+        top = clampedTop,
+        right = clampedRight.coerceAtLeast(clampedLeft + 60f),
+        bottom = clampedBottom.coerceAtLeast(clampedTop + 60f)
+    )
+}
+
+/**
+ * Live interactive multi-screen Spotlight Coach-Mark Tour navigating real app destinations
+ * and illuminating real UI elements with a crisp animated gold cutout and glass tooltip card.
  */
 @Composable
-fun FirstLaunchOnboardingOverlay(
-    wallpaperResId: Int,
+fun LiveSpotlightTourOverlay(
+    steps: List<SpotlightTourStep>,
+    currentStepIndex: Int,
+    registry: SpotlightTargetRegistry,
+    onStepChange: (Int) -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = MaterialTheme.colorScheme
-    val isDark = colors.surface.luminance() < 0.5f
-    val activeFont = LocalAppFontFamily.current
-    val numericFont = LocalNumericFontFamily.current
-    val pagerState = rememberPagerState(pageCount = { onboardingPages.size })
-    val scope = rememberCoroutineScope()
-    val isLastPage = pagerState.currentPage == onboardingPages.lastIndex
+    if (steps.isEmpty()) return
+    val clampedIndex = currentStepIndex.coerceIn(0, steps.lastIndex)
+    val step = steps[clampedIndex]
+    val isFirst = clampedIndex == 0
+    val isLast = clampedIndex == steps.lastIndex
 
-    Box(
+    val density = LocalDensity.current
+    val cutoutPadPx = with(density) { 8.dp.toPx() }
+    val cornerRadiusPx = with(density) { 20.dp.toPx() }
+    val borderStrokePx = with(density) { 2.4.dp.toPx() }
+
+    val goldColor = Color(0xFFF3C86A)
+    val obsidianCard = Color(0xF5101A28)
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .clickable(
@@ -145,269 +261,279 @@ fun FirstLaunchOnboardingOverlay(
                 indication = null,
                 onClick = {}
             )
-            .testTag("onboarding_overlay")
+            .testTag("live_spotlight_tour_overlay")
     ) {
-        // Serene translucent glass veil over the already-rendered live wallpaper behind this overlay
-        // (avoids decoding a second full-resolution wallpaper bitmap on startup).
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        if (isDark) {
-                            listOf(
-                                Color(0xCC0A111A),
-                                Color(0xB80E1621),
-                                Color(0xE0080D14)
-                            )
-                        } else {
-                            listOf(
-                                colors.surface.copy(alpha = 0.80f),
-                                colors.surface.copy(alpha = 0.72f),
-                                colors.surfaceContainer.copy(alpha = 0.90f)
-                            )
-                        }
-                    )
-                )
+        val vpW = constraints.maxWidth.toFloat()
+        val vpH = constraints.maxHeight.toFloat()
+
+        val targetCutout = computeSpotlightCutoutRect(
+            stepId = step.id,
+            reportedRect = registry.get(step.id),
+            viewportWidthPx = vpW,
+            viewportHeightPx = vpH,
+            paddingPx = cutoutPadPx
         )
 
-        Column(
+        val animatedRect by animateRectAsState(
+            targetValue = targetCutout,
+            animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+            label = "spotlight_cutout_rect"
+        )
+
+        // Position tooltip intelligently on the opposite half with more breathing room
+        val spaceAbove = animatedRect.top
+        val spaceBelow = vpH - animatedRect.bottom
+        val placeCardAtTop = when {
+            step.preferCardAtTop && spaceAbove > with(density) { 230.dp.toPx() } -> true
+            spaceBelow < with(density) { 245.dp.toPx() } && spaceAbove > spaceBelow -> true
+            else -> false
+        }
+
+        // Translucent dark scrim with real punched-out spotlight hole + glowing golden frame
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        ) {
+            drawRect(color = Color(0xB8050B14))
+            drawRoundRect(
+                color = Color.Transparent,
+                topLeft = Offset(animatedRect.left, animatedRect.top),
+                size = Size(animatedRect.width, animatedRect.height),
+                cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
+                blendMode = BlendMode.Clear
+            )
+            // Soft outer golden halo around highlighted real UI control
+            drawRoundRect(
+                color = goldColor.copy(alpha = 0.28f),
+                topLeft = Offset(animatedRect.left - 4f, animatedRect.top - 4f),
+                size = Size(animatedRect.width + 8f, animatedRect.height + 8f),
+                cornerRadius = CornerRadius(cornerRadiusPx + 4f, cornerRadiusPx + 4f),
+                style = Stroke(width = borderStrokePx * 2.5f)
+            )
+            drawRoundRect(
+                color = goldColor,
+                topLeft = Offset(animatedRect.left, animatedRect.top),
+                size = Size(animatedRect.width, animatedRect.height),
+                cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
+                style = Stroke(width = borderStrokePx)
+            )
+        }
+
+        // Floating sleek Coach-Mark Card anchored safely above or below the spotlight cutout
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            // Top bar: brand label + subtle Skip action
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.app_logo_1782755246317),
-                        contentDescription = "شعار التطبيق",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                    )
-                    Text(
-                        text = "حِصْنُ الْمُؤْمِنِ وَرَفِيقُهُ",
-                        fontFamily = activeFont,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp,
-                        color = colors.secondary
-                    )
-                }
-
-                TextButton(
-                    onClick = onFinish,
-                    modifier = Modifier.testTag("onboarding_skip_btn")
-                ) {
-                    Text(
-                        text = "تخطّي",
-                        fontFamily = activeFont,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = colors.onSurface.copy(alpha = 0.78f)
-                    )
-                }
-            }
-
-            // Center Swipeable Frosted Glass Cards
-            HorizontalPager(
-                state = pagerState,
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-            ) { pageIndex ->
-                val page = onboardingPages[pageIndex]
-                Box(
+                    .widthIn(max = 480.dp)
+                    .align(if (placeCardAtTop) Alignment.TopCenter else Alignment.BottomCenter),
+                shape = RoundedCornerShape(24.dp),
+                color = obsidianCard,
+                border = BorderStroke(1.3.dp, goldColor.copy(alpha = 0.72f)),
+                shadowElevation = 18.dp
+            ) {
+                Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 4.dp, vertical = 18.dp),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Card(
-                        shape = RoundedCornerShape(30.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = colors.surface.copy(alpha = if (isDark) 0.88f else 0.92f)
-                        ),
-                        border = BorderStroke(1.3.dp, colors.secondary.copy(alpha = 0.55f)),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 460.dp)
+                    // Header row: Logo + Step number pill + Skip button
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 26.dp, vertical = 30.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            // Top step pill in Arsenica numerals + gold medallion icon
+                            Image(
+                                painter = painterResource(id = R.drawable.app_logo_1782755246317),
+                                contentDescription = "شعار التطبيق",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                            )
                             Surface(
-                                shape = CircleShape,
-                                color = colors.secondary.copy(alpha = 0.16f),
-                                border = BorderStroke(1.dp, colors.secondary.copy(alpha = 0.52f))
+                                shape = RoundedCornerShape(10.dp),
+                                color = goldColor.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, goldColor.copy(alpha = 0.55f))
                             ) {
                                 Text(
-                                    text = "${pageIndex + 1} / ${onboardingPages.size}",
-                                    fontFamily = numericFont,
+                                    text = "${clampedIndex + 1} / ${steps.size}",
+                                    fontFamily = BarlowSemiCondensedFontFamily,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 13.sp,
-                                    color = colors.secondary,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                                    color = goldColor,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 2.dp)
                                 )
                             }
+                        }
 
-                            Box(
-                                modifier = Modifier
-                                    .size(84.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        Brush.radialGradient(
-                                            listOf(
-                                                colors.secondary.copy(alpha = 0.30f),
-                                                colors.secondary.copy(alpha = 0.08f)
-                                            )
-                                        )
-                                    ),
-                                contentAlignment = Alignment.Center
+                        TextButton(
+                            onClick = onFinish,
+                            modifier = Modifier.testTag("tour_skip_button")
+                        ) {
+                            Text(
+                                text = "تخطّي الجولة",
+                                fontFamily = AlmaraiFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = Color(0xFFCBD5E1)
+                            )
+                        }
+                    }
+
+                    // Step Body with crisp transition
+                    AnimatedContent(
+                        targetState = step,
+                        transitionSpec = {
+                            (fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 6 })
+                                .togetherWith(fadeOut(tween(180)) + slideOutVertically(tween(180)) { -it / 6 })
+                        },
+                        label = "spotlight_step_content"
+                    ) { current ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = colors.secondaryContainer.copy(alpha = 0.85f),
-                                    border = BorderStroke(1.2.dp, colors.secondary.copy(alpha = 0.65f)),
-                                    modifier = Modifier.size(64.dp)
+                                    color = goldColor.copy(alpha = 0.18f),
+                                    border = BorderStroke(1.dp, goldColor.copy(alpha = 0.6f)),
+                                    modifier = Modifier.size(38.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
-                                            imageVector = page.icon,
+                                            imageVector = current.icon,
                                             contentDescription = null,
-                                            tint = colors.secondary,
-                                            modifier = Modifier.size(32.dp)
+                                            tint = goldColor,
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
-                            }
-
-                            Text(
-                                text = page.title,
-                                fontFamily = activeFont,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 24.sp,
-                                lineHeight = 36.sp,
-                                color = colors.onSurface,
-                                textAlign = TextAlign.Center
-                            )
-
-                            Text(
-                                text = page.description,
-                                fontFamily = activeFont,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 17.sp,
-                                lineHeight = 29.sp,
-                                color = colors.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = colors.secondary.copy(alpha = 0.13f),
-                                border = BorderStroke(0.8.dp, colors.secondary.copy(alpha = 0.38f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.MenuBook,
-                                        contentDescription = null,
-                                        tint = colors.secondary,
-                                        modifier = Modifier.size(16.dp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = current.title,
+                                        fontFamily = AlmaraiFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 16.5.sp,
+                                        color = Color(0xFFFFFBF0)
                                     )
                                     Text(
-                                        text = page.highlightPill,
-                                        fontFamily = activeFont,
+                                        text = current.accentHint,
+                                        fontFamily = AlmaraiFontFamily,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 13.5.sp,
-                                        color = colors.secondary
+                                        fontSize = 11.5.sp,
+                                        color = goldColor
                                     )
                                 }
                             }
+                            Text(
+                                text = current.description,
+                                fontFamily = AlmaraiFontFamily,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 13.5.sp,
+                                lineHeight = 22.sp,
+                                color = Color(0xFFE2E8F0),
+                                textAlign = TextAlign.Start
+                            )
                         }
                     }
-                }
-            }
 
-            // Bottom indicator dots + primary golden CTA
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 460.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(onboardingPages.size) { index ->
-                        val active = index == pagerState.currentPage
-                        val dotWidth by animateDpAsState(
-                            targetValue = if (active) 24.dp else 8.dp,
-                            animationSpec = tween(220, easing = FastOutSlowInEasing),
-                            label = "onboarding_dot_w"
-                        )
-                        Box(
-                            modifier = Modifier
-                                .height(8.dp)
-                                .width(dotWidth)
-                                .clip(CircleShape)
-                                .background(
-                                    if (active) colors.secondary else colors.onSurface.copy(alpha = 0.28f)
+                    // Progress dots
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        steps.forEachIndexed { idx, _ ->
+                            val isActive = idx == clampedIndex
+                            val barWidth by animateFloatAsState(
+                                targetValue = if (isActive) 22f else 7f,
+                                animationSpec = tween(220),
+                                label = "tour_dot_w"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .height(6.dp)
+                                    .width(barWidth.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isActive) goldColor else Color.White.copy(alpha = 0.25f))
+                            )
+                        }
+                    }
+
+                    // Navigation buttons (≥48dp touch targets)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (!isFirst) {
+                            OutlinedButton(
+                                onClick = { onStepChange(clampedIndex - 1) },
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, goldColor.copy(alpha = 0.55f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFFFBF0)),
+                                modifier = Modifier
+                                    .weight(0.85f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("tour_prev_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = "السابق",
+                                    modifier = Modifier.size(18.dp)
                                 )
-                                .clickable {
-                                    scope.launch { pagerState.animateScrollToPage(index) }
-                                }
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        if (isLastPage) {
-                            onFinish()
-                        } else {
-                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "السابق",
+                                    fontFamily = AlmaraiFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                            }
                         }
-                    },
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.secondary,
-                        contentColor = colors.onSecondary
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp)
-                        .testTag("onboarding_primary_btn")
-                ) {
-                    Text(
-                        text = if (isLastPage) "ابدأ رحلتك الآن" else "التالي",
-                        fontFamily = activeFont,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp
-                    )
+
+                        Button(
+                            onClick = {
+                                if (isLast) onFinish() else onStepChange(clampedIndex + 1)
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = goldColor,
+                                contentColor = Color(0xFF101A28)
+                            ),
+                            modifier = Modifier
+                                .weight(1.25f)
+                                .heightIn(min = 48.dp)
+                                .testTag("tour_next_button")
+                        ) {
+                            Text(
+                                text = if (isLast) "ابدأ الاستخدام" else "التالي",
+                                fontFamily = AlmaraiFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 14.5.sp
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = if (isLast) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = if (isLast) "إنهاء" else "التالي",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -415,8 +541,7 @@ fun FirstLaunchOnboardingOverlay(
 }
 
 /**
- * Compact, native frosted-glass smart tip banner shown once per key screen
- * to explain an unobvious power feature (e.g., draggable edge rail, prayer numerals, widget beads).
+ * Compact one-time glass contextual tip banner styled natively to match the app's identity.
  */
 @Composable
 fun SmartContextualTipBanner(
@@ -427,56 +552,53 @@ fun SmartContextualTipBanner(
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.surface.luminance() < 0.5f
-    val activeFont = LocalAppFontFamily.current
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(260)) + slideInVertically { it / 2 },
-        exit = fadeOut(tween(180)) + slideOutVertically { it / 2 },
+        enter = fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 2 },
+        exit = fadeOut(tween(200)) + slideOutVertically(tween(200)) { it / 2 },
         modifier = modifier
     ) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = colors.surface.copy(alpha = if (isDark) 0.94f else 0.96f),
-            border = BorderStroke(1.1.dp, colors.secondary.copy(alpha = 0.62f)),
-            shadowElevation = if (isDark) 10.dp else 6.dp,
+            shape = RoundedCornerShape(18.dp),
+            color = if (isDark) Color(0xEC111A27) else Color(0xF5FFFDF8),
+            border = BorderStroke(1.2.dp, colors.secondary.copy(alpha = 0.65f)),
+            shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 520.dp)
-                .testTag("smart_tip_banner")
+                .testTag("smart_contextual_tip")
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(colors.secondary.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    shape = CircleShape,
+                    color = colors.secondary.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, colors.secondary.copy(alpha = 0.48f)),
+                    modifier = Modifier.size(34.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.TipsAndUpdates,
-                        contentDescription = null,
-                        tint = colors.secondary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.TipsAndUpdates,
+                            contentDescription = "تلميح سريع",
+                            tint = colors.secondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
-
                 Text(
                     text = message,
-                    fontFamily = activeFont,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp,
+                    fontFamily = AlmaraiFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.5.sp,
+                    lineHeight = 19.sp,
                     color = colors.onSurface,
                     modifier = Modifier.weight(1f)
                 )
-
                 IconButton(
                     onClick = onDismiss,
                     modifier = Modifier.testTag("smart_tip_dismiss_btn")

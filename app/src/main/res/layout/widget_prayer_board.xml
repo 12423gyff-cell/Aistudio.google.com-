@@ -3,9 +3,18 @@
     android:id="@+id/widget_prayer_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="ltr">
+    android:clipToPadding="false"
+    android:layoutDirection="ltr"
+    android:paddingStart="4dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="10dp">
 
-    <!-- High-DPI rendered Mosque Clock Board matching in-app design, theme, dates, weather & 6 prayer rows -->
+    <!--
+        Full high-DPI Mosque Clock Prayer Board rendered in WidgetCardRenderer
+        with fixed Barlow Semi Condensed 800 clock (Western digits, zero BiDi reversal, no seconds),
+        fixed Almarai 800 labels, Uthmani Quranic verse, weather pill, and safe bottom margin.
+    -->
     <ImageView
         android:id="@+id/widget_prayer_board_image"
         android:layout_width="match_parent"
@@ -13,100 +22,20 @@
         android:contentDescription="@string/widget_prayer_label"
         android:scaleType="fitXY" />
 
-    <!--
-        Live ticking native TextClock overlay aligned proportionally (weightSum=1000)
-        to the exact reserved arch band (26.2% .. 39.8%) in WidgetCardRenderer.
-        Ticks every second natively in the launcher process — never freezes on an old time.
-    -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:weightSum="1000">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="262" />
-
-        <LinearLayout
-            android:id="@+id/widget_clock_band"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="136"
-            android:gravity="center"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp">
-
-            <TextClock
-                android:id="@+id/widget_clock_hm"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/arsenica_arabic_extrabold"
-                android:format12Hour="h : mm"
-                android:format24Hour="HH : mm"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:singleLine="true"
-                android:textColor="#053535"
-                android:textSize="38dp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <TextClock
-                    android:id="@+id/widget_clock_sec"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/arsenica_arabic_extrabold"
-                    android:format12Hour="ss"
-                    android:format24Hour="ss"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    android:textColor="#053535"
-                    android:textSize="16dp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/widget_clock_ampm_img"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="602" />
-    </LinearLayout>
-
-    <!-- Unobtrusive circular refresh button matching top-right spandrel style -->
+    <!-- High-contrast dark frosted circular refresh button visible on light & dark spandrels -->
     <TextView
         android:id="@+id/widget_prayer_refresh_btn"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:layout_gravity="top|end"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="10dp"
-        android:background="@drawable/widget_btn_surface_pill"
+        android:background="@drawable/widget_prayer_refresh_pill"
         android:contentDescription="@string/widget_prayer_label"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="↻"
-        android:textColor="#FFD87A"
+        android:textColor="#FFE28A"
         android:textSize="15sp"
         android:textStyle="bold" />
 </FrameLayout>

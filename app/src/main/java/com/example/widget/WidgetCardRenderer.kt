@@ -117,7 +117,7 @@ object WidgetCardRenderer {
         val h = heightPx.coerceIn(28, 84)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        val tf = loadCalligraphyTypeface(context)
+        val tf = com.example.ui.theme.resolveAlmaraiTypeface(context, bold = true)
         val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
@@ -128,10 +128,11 @@ object WidgetCardRenderer {
             )
         }
         canvas.drawRoundRect(rect, h * 0.28f, h * 0.28f, bgPaint)
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = tf
             color = Color.WHITE
             textAlign = Paint.Align.CENTER
-            textSize = (h * 0.56f).coerceIn(13f, 34f)
+            textSize = (h * 0.56f).coerceIn(14f, 34f)
         }
         val fm = textPaint.fontMetrics
         canvas.drawText(
@@ -145,9 +146,9 @@ object WidgetCardRenderer {
 
     /**
      * Renders the reference-accurate Mosque Clock Prayer Board for the Home Screen Widget
-     * using the 7 high-resolution Mihrab arch backgrounds. When [reserveClockZone] is true
-     * (default for the home screen widget), the vertical band 26.2%..39.8% is left cleanly
-     * open for the live-ticking native Android TextClock (hours:minutes + seconds + AM/PM pill).
+     * using the 7 high-resolution Mihrab arch backgrounds. Renders the clock directly in
+     * Barlow Semi Condensed 800 (Western digits, forced LTR order, no seconds) alongside a
+     * centered Almarai 800 AM/PM pill so Arabic system locales can never reverse or distort it.
      */
     fun renderPrayerBoardBitmap(
         context: Context,
@@ -163,16 +164,13 @@ object WidgetCardRenderer {
         temperatureText: String = "",
         nextPrayerStatus: String,
         rows: List<PrayerWidgetRow>,
-        reserveClockZone: Boolean = true
+        reserveClockZone: Boolean = false
     ): Bitmap {
         val (w, h) = resolveSafeCanvasSize(widthDp, heightDp)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val settingsMgr = com.example.model.SettingsManager.getInstance(context)
-        val activeFontChoice = settingsMgr.appFontChoice.value
-        val numStyle = settingsMgr.prayerNumeralStyle.value
-        val fontMetricsScale = com.example.ui.theme.prayerBoardFontMetrics(activeFontChoice)
-        val tf = loadCalligraphyTypeface(context)
+        val boardTf = com.example.ui.theme.resolveAlmaraiTypeface(context, bold = true)
+        val quranTf = com.example.ui.theme.resolveQuranUthmaniTypeface(context)
         val numTf = com.example.ui.theme.resolveNumericTypeface(context)
         val cornerRadius = min(w, h) * 0.06f
 
@@ -211,7 +209,7 @@ object WidgetCardRenderer {
         // Crisp outer golden border frame
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.archBorder.toArgb()
-            alpha = 225
+            alpha = 230
             style = Paint.Style.STROKE
             strokeWidth = max(3f, min(w, h) * 0.007f)
         }
@@ -224,10 +222,10 @@ object WidgetCardRenderer {
         drawWeatherCornerBadge(
             context = context,
             canvas = canvas,
-            text = numStyle.format(temperatureText.ifBlank { "--°C" }),
+            text = com.example.ui.toWesternDigits(temperatureText.ifBlank { "--°C" }),
             left = w * 0.036f,
             top = h * 0.024f,
-            textSize = (min(w, h) * 0.044f).coerceIn(14f, 26f),
+            textSize = (min(w, h) * 0.042f).coerceIn(14f, 26f),
             typeface = numTf
         )
 
@@ -235,26 +233,27 @@ object WidgetCardRenderer {
         val primaryInt = theme.primaryText.toArgb()
         val clockInt = theme.clockColor.toArgb()
         val accentInt = theme.timeAccent.toArgb()
-        val padX = w * 0.06f
+        val padX = w * 0.062f
 
-        // 2. Crown inside the Mihrab Arch: Day of Week (flanked by golden diamond lines) + Hijri + Gregorian
-        val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        // 2. Crown inside the Mihrab Arch: Day of Week (spacious flanking diamond lines) + Hijri + Gregorian
+        val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boardTf
             textAlign = Paint.Align.CENTER
         }
 
         val dayLabel = dayNameAr.ifBlank { cityName }.take(20)
-        val daySize = (min(w, h) * 0.054f * fontMetricsScale.dateScale).coerceIn(15f, 38f)
-        val dayY = h * 0.148f
+        val daySize = (min(w, h) * 0.052f).coerceIn(15f, 35f)
+        val dayY = h * 0.156f
         centerPaint.color = accentInt
         centerPaint.textSize = daySize
         canvas.drawText(dayLabel, w * 0.5f, dayY, centerPaint)
 
-        // Side golden diamond lines flanking day of week
+        // Side golden diamond lines with generous breathing room inside narrow arch peaks
         val dayW = centerPaint.measureText(dayLabel)
-        val lineY = dayY - daySize * 0.30f
-        val lineGap = w * 0.024f
-        val lineLen = w * 0.10f
-        val dRadius = max(3.5f, min(w, h) * 0.009f)
+        val lineY = dayY - daySize * 0.28f
+        val lineGap = w * 0.032f
+        val lineLen = w * 0.072f
+        val dRadius = max(3.2f, min(w, h) * 0.0085f)
         val goldLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = goldInt
             strokeWidth = max(1.6f, min(w, h) * 0.0035f)
@@ -266,45 +265,62 @@ object WidgetCardRenderer {
         }
         val leftLineEnd = w * 0.5f - dayW / 2f - lineGap
         val rightLineStart = w * 0.5f + dayW / 2f + lineGap
-        if (leftLineEnd - lineLen > padX) {
+        if (leftLineEnd - lineLen > padX + w * 0.04f) {
             canvas.drawLine(leftLineEnd - lineLen, lineY, leftLineEnd, lineY, goldLinePaint)
             drawSmallDiamond(canvas, leftLineEnd - lineLen * 0.38f, lineY, dRadius, goldFillPaint)
             canvas.drawLine(rightLineStart, lineY, rightLineStart + lineLen, lineY, goldLinePaint)
             drawSmallDiamond(canvas, rightLineStart + lineLen * 0.38f, lineY, dRadius, goldFillPaint)
         }
 
-        // Hijri & Gregorian dates (exact spacing above reserved live clock band 26.2%..39.8%)
-        val hijriSize = (min(w, h) * 0.044f * fontMetricsScale.dateScale).coerceIn(13f, 31f)
-        val hijriY = h * 0.197f
+        // Hijri & Gregorian dates in crisp fixed Almarai 800 + Western digits
+        val hijriSize = (min(w, h) * 0.043f).coerceIn(13f, 29f)
+        val hijriY = h * 0.200f
         centerPaint.color = primaryInt
         centerPaint.textSize = hijriSize
-        canvas.drawText(numStyle.format(hijriDate.ifBlank { gregorianDate }.take(30)), w * 0.5f, hijriY, centerPaint)
+        canvas.drawText(com.example.ui.toWesternDigits(hijriDate.ifBlank { gregorianDate }.take(30)), w * 0.5f, hijriY, centerPaint)
 
-        val gregSize = (min(w, h) * 0.038f * fontMetricsScale.dateScale).coerceIn(12f, 27f)
-        val gregY = h * 0.242f
+        val gregSize = (min(w, h) * 0.038f).coerceIn(12f, 26f)
+        val gregY = h * 0.240f
         centerPaint.color = accentInt
         centerPaint.textSize = gregSize
-        canvas.drawText(numStyle.format(gregorianDate.take(30)), w * 0.5f, gregY, centerPaint)
+        canvas.drawText(com.example.ui.toWesternDigits(gregorianDate.take(30)), w * 0.5f, gregY, centerPaint)
 
-        // 3. Static clock fallback ONLY when reserveClockZone == false (e.g. non-widget bitmap previews)
+        // 3. Direct Barlow Semi Condensed 800 clock (Western digits, forced LTR order, zero seconds!)
+        //    + crisp centered theme-matched AM/PM pill
         if (!reserveClockZone && clockTime12.isNotBlank()) {
-            val clockSize = (min(w, h) * 0.130f).coerceIn(30f, 80f)
-            val clockPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+            val cleanClock = com.example.ui.toWesternDigits(clockTime12).trim()
+            val clockSize = (min(w, h) * 0.148f).coerceIn(36f, 92f)
+            val clockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = numTf
                 color = clockInt
                 textSize = clockSize
-                textAlign = Paint.Align.CENTER
+                textAlign = Paint.Align.LEFT
             }
-            val clockW = clockPaint.measureText(clockTime12)
-            val badgeW = if (amPmText.isNotBlank()) (w * 0.17f).coerceIn(52f, 108f) else 0f
-            val badgeGap = if (amPmText.isNotBlank()) w * 0.025f else 0f
-            val clockCenterX = w * 0.5f - (badgeGap + badgeW) / 2f
-            val clockBaseline = h * 0.365f
-            canvas.drawText(clockTime12, clockCenterX, clockBaseline, clockPaint)
+            val clockW = clockPaint.measureText(cleanClock)
+            val hasAmPm = amPmText.isNotBlank()
+            val amPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = boardTf
+                color = Color.WHITE
+                textAlign = Paint.Align.CENTER
+                textSize = (clockSize * 0.26f).coerceIn(14f, 28f)
+            }
+            val amTextW = if (hasAmPm) amPaint.measureText(amPmText) else 0f
+            val badgeH = if (hasAmPm) (amPaint.textSize * 1.92f).coerceIn(28f, 56f) else 0f
+            val badgeW = if (hasAmPm) max(amTextW + badgeH * 0.85f, w * 0.165f).coerceIn(64f, 134f) else 0f
+            val badgeGap = if (hasAmPm) w * 0.032f else 0f
+            val groupW = clockW + badgeGap + badgeW
+            val groupLeft = (w - groupW) / 2f
 
-            if (amPmText.isNotBlank()) {
-                val badgeLeft = clockCenterX + clockW / 2f + badgeGap
-                val badgeH = (clockSize * 0.44f).coerceIn(22f, 44f)
-                val badgeTop = clockBaseline - clockSize * 0.45f - badgeH * 0.25f
+            val bandCenterY = h * 0.318f
+            val clockFm = clockPaint.fontMetrics
+            val clockBaseline = bandCenterY - (clockFm.ascent + clockFm.descent) / 2f
+
+            // Force explicit Left-to-Right digit order via Unicode LRO + PDF so no font engine flips h:mm
+            canvas.drawText(cleanClock, groupLeft, clockBaseline, clockPaint)
+
+            if (hasAmPm) {
+                val badgeLeft = groupLeft + clockW + badgeGap
+                val badgeTop = bandCenterY - badgeH / 2f
                 val badgeRect = RectF(badgeLeft, badgeTop, badgeLeft + badgeW, badgeTop + badgeH)
                 val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     shader = LinearGradient(
@@ -314,12 +330,7 @@ object WidgetCardRenderer {
                         Shader.TileMode.CLAMP
                     )
                 }
-                canvas.drawRoundRect(badgeRect, badgeH * 0.28f, badgeH * 0.28f, badgePaint)
-                val amPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
-                    color = Color.WHITE
-                    textAlign = Paint.Align.CENTER
-                    textSize = (badgeH * 0.56f).coerceIn(11f, 22f)
-                }
+                canvas.drawRoundRect(badgeRect, badgeH * 0.30f, badgeH * 0.30f, badgePaint)
                 val amFm = amPaint.fontMetrics
                 canvas.drawText(
                     amPmText,
@@ -330,25 +341,28 @@ object WidgetCardRenderer {
             }
         }
 
-        // Quranic Verse flanked by dual 8-point Islamic rosettes right below the live clock band (y = 39.8%)
-        val verseText = "وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ"
-        val verseSize = (min(w, h) * 0.041f * fontMetricsScale.verseScale).coerceIn(12f, 27f)
-        centerPaint.color = primaryInt
-        centerPaint.textSize = verseSize
-        val verseY = h * 0.436f
-        canvas.drawText(verseText, w * 0.5f, verseY, centerPaint)
+        // Quranic Verse in bundled Uthmani Mushaf font inside ornate ﴿ ... ﴾ brackets
+        val verseText = "﴿ وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ ﴾"
+        val versePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = quranTf
+            textAlign = Paint.Align.CENTER
+            color = primaryInt
+            textSize = (min(w, h) * 0.044f).coerceIn(13f, 29f)
+        }
+        val verseY = h * 0.418f
+        canvas.drawText(verseText, w * 0.5f, verseY, versePaint)
 
-        val verseW = centerPaint.measureText(verseText)
-        val rosetteR = max(5f, min(w, h) * 0.013f)
-        val rosGap = rosetteR * 2.0f
+        val verseW = versePaint.measureText(verseText)
+        val rosetteR = max(5f, min(w, h) * 0.0125f)
+        val rosGap = rosetteR * 1.9f
         if (w * 0.5f - verseW / 2f - rosGap > padX) {
-            drawEightPointRosette(canvas, w * 0.5f - verseW / 2f - rosGap, verseY - verseSize * 0.30f, rosetteR, primaryInt)
-            drawEightPointRosette(canvas, w * 0.5f + verseW / 2f + rosGap, verseY - verseSize * 0.30f, rosetteR, primaryInt)
+            drawEightPointRosette(canvas, w * 0.5f - verseW / 2f - rosGap, verseY - versePaint.textSize * 0.30f, rosetteR, primaryInt)
+            drawEightPointRosette(canvas, w * 0.5f + verseW / 2f + rosGap, verseY - versePaint.textSize * 0.30f, rosetteR, primaryInt)
         }
 
-        // 4. Iconic 3-Stop Gradient Pill Header Bar (الأذان | الصلاة | الإقامة) at 46.0%..51.4%
-        val barTop = h * 0.460f
-        val barH = (h * 0.054f).coerceIn(24f, 44f)
+        // 4. Iconic 3-Stop Gradient Pill Header Bar (الأذان | الصلاة | الإقامة)
+        val barTop = h * 0.446f
+        val barH = (h * 0.052f).coerceIn(22f, 42f)
         val barRect = RectF(padX, barTop, w - padX, barTop + barH)
         val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
@@ -369,10 +383,11 @@ object WidgetCardRenderer {
         val centerColX = w * 0.50f
         val leftColX = padX + tableW * 0.165f
 
-        val colHeaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        val colHeaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boardTf
             textAlign = Paint.Align.CENTER
             color = Color.WHITE
-            textSize = (barH * 0.54f * fontMetricsScale.headerScale).coerceIn(11f, 26f)
+            textSize = (barH * 0.54f).coerceIn(11f, 25f)
         }
         val chFm = colHeaderPaint.fontMetrics
         val chBase = barRect.centerY() - (chFm.ascent + chFm.descent) / 2f
@@ -380,20 +395,22 @@ object WidgetCardRenderer {
         canvas.drawText("الصلاة", centerColX, chBase, colHeaderPaint)
         canvas.drawText("الإقامة", leftColX, chBase, colHeaderPaint)
 
-        // 5. Six Prayer Rows evenly distributed (52.2%..90.4%) with golden hairline dividers
+        // 5. Six Prayer Rows evenly distributed with generous bottom clearance (ending at 87.8%)
         val rowsStart = barRect.bottom + h * 0.008f
-        val rowsEnd = h * 0.904f
+        val rowsEnd = h * 0.878f
         val rowsAvailH = (rowsEnd - rowsStart).coerceAtLeast(110f)
         val rowCount = rows.size.coerceAtLeast(1)
         val rowH = rowsAvailH / rowCount
 
-        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(numTf).apply {
+        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = numTf
             textAlign = Paint.Align.CENTER
-            textSize = min(rowH * 0.56f, min(w, h) * 0.062f).coerceIn(15f, 36f)
+            textSize = min(rowH * 0.58f, min(w, h) * 0.064f).coerceIn(16f, 38f)
         }
-        val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boardTf
             textAlign = Paint.Align.CENTER
-            textSize = (min(rowH * 0.58f, min(w, h) * 0.064f) * fontMetricsScale.nameScale).coerceIn(14f, 44f)
+            textSize = min(rowH * 0.56f, min(w, h) * 0.060f).coerceIn(14f, 38f)
         }
         val hlBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = theme.highlightRowBg.toArgb() }
         val hlStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -427,27 +444,28 @@ object WidgetCardRenderer {
             timePaint.color = accentInt
             namePaint.color = primaryInt
 
-            canvas.drawText(numStyle.format(row.adhan12.replace(":", " : ")), rightColX, tBase, timePaint)
+            canvas.drawText(com.example.ui.toWesternDigits(row.adhan12.replace(":", " : ")), rightColX, tBase, timePaint)
             canvas.drawText(row.nameAr, centerColX, nBase, namePaint)
-            canvas.drawText(numStyle.format(row.iqamah12.replace(":", " : ")), leftColX, tBase, timePaint)
+            canvas.drawText(com.example.ui.toWesternDigits(row.iqamah12.replace(":", " : ")), leftColX, tBase, timePaint)
 
             if (idx < rows.lastIndex) {
                 canvas.drawLine(padX, rBottom, w - padX, rBottom, rowDivPaint)
             }
         }
 
-        // 6. Bottom Dhikr Strip + Centered Golden Star/Diamond Ornament
-        val footPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
+        // 6. Bottom Dhikr Strip in bundled Uthmani font + Centered Golden Diamond (safe bottom margin!)
+        val footPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = quranTf
             textAlign = Paint.Align.CENTER
             color = primaryInt
-            textSize = (min(w, h) * 0.036f * fontMetricsScale.verseScale).coerceIn(11f, 25f)
+            textSize = (min(w, h) * 0.038f).coerceIn(11f, 25f)
         }
-        val footY = h * 0.946f
+        val footY = h * 0.922f
         canvas.drawText("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ", w * 0.5f, footY, footPaint)
 
-        // Centered golden diamond flourish beneath bottom Dhikr
-        val ornY = h * 0.974f
-        val starR = max(5f, min(w, h) * 0.015f)
+        // Centered golden diamond flourish comfortably above bottom edge
+        val ornY = h * 0.952f
+        val starR = max(4.5f, min(w, h) * 0.014f)
         canvas.drawLine(w * 0.22f, ornY, w * 0.5f - starR * 1.5f, ornY, goldLinePaint)
         canvas.drawLine(w * 0.5f + starR * 1.5f, ornY, w * 0.78f, ornY, goldLinePaint)
         drawSmallDiamond(canvas, w * 0.5f, ornY, starR, goldFillPaint)
@@ -887,19 +905,18 @@ object WidgetCardRenderer {
             canvas.drawCircle(tipX, tipY, max(3.5f, ringRadius * 0.072f), tipPaint)
         }
 
-        val numStyle = com.example.model.SettingsManager.getInstance(context).prayerNumeralStyle.value
         val countPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(com.example.ui.theme.resolveNumericTypeface(context)).apply {
             color = ivoryColor
             textAlign = Paint.Align.CENTER
-            textSize = (ringRadius * (if (currentCount >= 1000) 0.58f else 0.76f)).coerceIn(20f, 52f)
+            textSize = (ringRadius * (if (currentCount >= 1000) 0.58f else 0.78f)).coerceIn(20f, 54f)
         }
         val modePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyMilanSalt(tf).apply {
             color = if (targetCount != null) Color.parseColor("#E0FDF8EC") else brightGoldColor
             textAlign = Paint.Align.CENTER
             textSize = (ringRadius * 0.25f).coerceIn(11f, 20f)
         }
-        canvas.drawText(numStyle.format(currentCount.toString()), ringCenter.x, ringCenter.y + countPaint.textSize * 0.14f, countPaint)
-        val modeLabel = targetCount?.let { "من ${numStyle.format(it.toString())}" } ?: "عداد مفتوح"
+        canvas.drawText(currentCount.toString(), ringCenter.x, ringCenter.y + countPaint.textSize * 0.14f, countPaint)
+        val modeLabel = targetCount?.let { "من $it" } ?: "عداد مفتوح"
         canvas.drawText(modeLabel, ringCenter.x, ringCenter.y + ringRadius * 0.56f, modePaint)
 
         // 3 Golden Diamonds neatly beneath the counter ring

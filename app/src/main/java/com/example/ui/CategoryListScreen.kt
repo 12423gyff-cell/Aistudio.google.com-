@@ -403,7 +403,8 @@ fun CategoryListScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
+                            .spotlightTarget(SpotlightTargetId.HOME_SHORTCUTS),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         // Prayer Times Shortcut

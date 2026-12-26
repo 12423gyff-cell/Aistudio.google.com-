@@ -433,14 +433,15 @@ class HisnAlMuslimVerificationTest {
     }
 
     @Test
-    fun appFontChoice_defaultsToLateefExtraBold_andMapsAllFourFonts() {
-        assertEquals(4, com.example.model.AppFontChoice.entries.size)
+    fun appFontChoice_defaultsToLateefExtraBold_andMapsAllFiveFonts() {
+        assertEquals(5, com.example.model.AppFontChoice.entries.size)
         assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey(null))
         assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey("unknown"))
         assertEquals(com.example.model.AppFontChoice.LATEEF_EXTRABOLD, com.example.model.AppFontChoice.fromKey("lateef_extrabold"))
         assertEquals(com.example.model.AppFontChoice.FASEH, com.example.model.AppFontChoice.fromKey("faseh"))
         assertEquals(com.example.model.AppFontChoice.THICK_NASKH_SWASH, com.example.model.AppFontChoice.fromKey("thick_naskh_swash"))
         assertEquals(com.example.model.AppFontChoice.ARSENICA, com.example.model.AppFontChoice.fromKey("arsenica"))
+        assertEquals(com.example.model.AppFontChoice.ALMARAI, com.example.model.AppFontChoice.fromKey("almarai"))
     }
 
     @Test
@@ -546,23 +547,52 @@ class HisnAlMuslimVerificationTest {
     }
 
     @Test
-    fun prayerNumeralStyle_formatsWesternAndArabicIndicAccurately() {
-        val western = com.example.model.PrayerNumeralStyle.WESTERN
-        val arabic = com.example.model.PrayerNumeralStyle.ARABIC_INDIC
+    fun bundledFonts_andRotatingVerses_andSpotlightTour_areValidAndBounded() {
+        val fontDir = resolveAppFile("src/main/res/font")
+        listOf(
+            "barlow_semi_condensed_regular.ttf",
+            "barlow_semi_condensed_semibold.ttf",
+            "barlow_semi_condensed_bold.ttf",
+            "barlow_semi_condensed_extrabold.ttf",
+            "almarai_regular.ttf",
+            "almarai_bold.ttf",
+            "almarai_extrabold.ttf",
+            "quran_font.ttf",
+            "lateef_extrabold.ttf"
+        ).forEach { fileName ->
+            val f = java.io.File(fontDir, fileName)
+            assertTrue("Missing bundled font: $fileName", f.exists() && f.length() > 10_000L)
+        }
 
-        assertEquals("12:30", western.format("١٢:٣٠"))
-        assertEquals("08:47:12", western.format("٠٨:٤٧:١٢"))
-        assertEquals("١٢:٣٠", arabic.format("12:30"))
-        assertEquals("٢٥°C", arabic.format("25°C"))
-        assertEquals("12:30", western.format(arabic.format("12:30")))
-        assertEquals(arabic, com.example.model.PrayerNumeralStyle.fromKey("arabic_indic"))
-        assertEquals(western, com.example.model.PrayerNumeralStyle.fromKey("unknown_key"))
+        // Animated Quranic verses on the Mosque Prayer Board
+        assertTrue("Expected at least 6 rotating Quranic verses", com.example.ui.MosqueBoardVerses.size >= 6)
+        assertTrue(com.example.ui.MosqueBoardVerses.all { it.isNotBlank() && !it.contains("﴿") && !it.contains("﴾") })
+
+        // Live Interactive Spotlight Tour covers all 5 real app screens with valid clamped rects
+        val steps = com.example.ui.defaultSpotlightTourSteps
+        assertEquals(5, steps.size)
+        assertEquals(
+            setOf("categories", "prayer", "tasbeeh", "settings"),
+            steps.filter { it.id != com.example.ui.SpotlightTargetId.AZKAR_RAIL }.map { it.routeForNavigation }.toSet()
+        )
+        steps.forEach { step ->
+            val r = com.example.ui.computeSpotlightCutoutRect(
+                stepId = step.id,
+                reportedRect = null,
+                viewportWidthPx = 1080f,
+                viewportHeightPx = 2400f,
+                paddingPx = 16f
+            )
+            assertTrue("Cutout width must be positive for ${step.id}", r.width > 50f)
+            assertTrue("Cutout height must be positive for ${step.id}", r.height > 50f)
+            assertTrue("Cutout must stay inside screen bounds for ${step.id}", r.left >= 0f && r.right <= 1080f && r.top >= 0f && r.bottom <= 2400f)
+        }
     }
 
     @Test
     fun prayerBoardFontMetrics_providesBoundedOpticalScalingForAllFonts() {
         val choices = com.example.model.AppFontChoice.entries
-        assertEquals(4, choices.size)
+        assertEquals(5, choices.size)
         choices.forEach { choice ->
             val m = com.example.ui.theme.prayerBoardFontMetrics(choice)
             assertTrue("nameScale out of range for $choice", m.nameScale in 0.75f..1.35f)
@@ -631,5 +661,29 @@ class HisnAlMuslimVerificationTest {
             offending.isEmpty()
         )
     }
-}
 
+    @Test
+    fun prayerBoardWidget_andAdaptiveIcons_areProperlyConfigured() {
+        val widgetXml = resolveAppFile("src/main/res/layout/widget_prayer_board.xml").readText(Charsets.UTF_8)
+        assertFalse("Prayer Board widget must NOT use native TextClock (reverses Arabic digits)", widgetXml.contains("<TextClock"))
+        assertTrue("Prayer Board widget must use dark high-contrast refresh pill", widgetXml.contains("@drawable/widget_prayer_refresh_pill"))
+        assertTrue("Prayer Board widget must reserve safe bottom padding", widgetXml.contains("android:paddingBottom="))
+
+        val bgXml = resolveAppFile("src/main/res/drawable/ic_launcher_background.xml").readText(Charsets.UTF_8)
+        assertTrue("Adaptive icon background must match #000000 logo corner color", bgXml.contains("#000000"))
+
+        val adaptiveXml = resolveAppFile("src/main/res/mipmap-anydpi-v26/ic_launcher.xml").readText(Charsets.UTF_8)
+        assertTrue("Adaptive icon must reference @drawable/ic_launcher_foreground", adaptiveXml.contains("@drawable/ic_launcher_foreground"))
+
+        val roundAdaptiveXml = resolveAppFile("src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml").readText(Charsets.UTF_8)
+        assertTrue("Round adaptive icon must reference @drawable/ic_launcher_foreground", roundAdaptiveXml.contains("@drawable/ic_launcher_foreground"))
+
+        listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi").forEach { density ->
+            val dir = resolveAppFile("src/main/res/mipmap-$density")
+            assertTrue("Missing $density/ic_launcher.png", File(dir, "ic_launcher.png").exists())
+            assertTrue("Missing $density/ic_launcher_round.png", File(dir, "ic_launcher_round.png").exists())
+            assertFalse("Stale template $density/ic_launcher.webp must be removed", File(dir, "ic_launcher.webp").exists())
+            assertFalse("Stale template $density/ic_launcher_round.webp must be removed", File(dir, "ic_launcher_round.webp").exists())
+        }
+    }
+}

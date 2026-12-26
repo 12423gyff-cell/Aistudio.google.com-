@@ -23,10 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +56,52 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
     val appBackgroundId by settingsManager.appBackgroundId.collectAsState()
     val wallpaperOverlayAlpha by settingsManager.wallpaperOverlayAlpha.collectAsState()
     val hasCompletedOnboarding by settingsManager.hasCompletedOnboarding.collectAsState()
+    val spotlightRegistry = remember { SpotlightTargetRegistry() }
+    var tourStepIndex by remember { mutableIntStateOf(0) }
+    val tourSteps = defaultSpotlightTourSteps
+
+    LaunchedEffect(hasCompletedOnboarding) {
+        if (!hasCompletedOnboarding) {
+            tourStepIndex = 0
+            spotlightRegistry.clear()
+        }
+    }
+
+    LaunchedEffect(hasCompletedOnboarding, tourStepIndex, categories) {
+        if (!hasCompletedOnboarding) {
+            val step = tourSteps.getOrNull(tourStepIndex) ?: return@LaunchedEffect
+            val targetRoute = if (step.id == SpotlightTargetId.AZKAR_RAIL) {
+                val validCatId = categories.firstOrNull { it.id == 1 }?.id
+                    ?: categories.firstOrNull()?.id
+                    ?: 1
+                "category/$validCatId?fromAlarm=false"
+            } else {
+                step.routeForNavigation
+            }
+            val current = navController.currentBackStackEntry?.destination?.route
+            val alreadyAtTarget = if (step.id == SpotlightTargetId.AZKAR_RAIL) {
+                current?.startsWith("category/") == true
+            } else {
+                current == targetRoute
+            }
+            if (!alreadyAtTarget) {
+                try {
+                    if (targetRoute == "categories") {
+                        navController.navigate("categories") {
+                            popUpTo("categories") { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    } else {
+                        navController.navigate(targetRoute) {
+                            popUpTo("categories") { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
 
     LaunchedEffect(intent, categories) {
         val uriStr = intent?.data?.toString()
@@ -304,6 +353,7 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                         }
                     )
             ) {
+                CompositionLocalProvider(LocalSpotlightRegistry provides spotlightRegistry) {
                 NavHost(navController = navController, startDestination = "categories") {
                     composable("categories") {
                         CategoryListScreen(
@@ -536,14 +586,30 @@ fun HisnAlMuslimApp(intent: android.content.Intent? = null, onIntentHandled: () 
                         )
                     }
                 }
+                }
             }
         }
     }
 
     if (!hasCompletedOnboarding) {
-        FirstLaunchOnboardingOverlay(
-            wallpaperResId = rootSafeBg,
-            onFinish = { settingsManager.markOnboardingCompleted() }
+        LiveSpotlightTourOverlay(
+            steps = tourSteps,
+            currentStepIndex = tourStepIndex,
+            registry = spotlightRegistry,
+            onStepChange = { nextIdx ->
+                tourStepIndex = nextIdx.coerceIn(0, tourSteps.lastIndex)
+            },
+            onFinish = {
+                settingsManager.markOnboardingCompleted()
+                spotlightRegistry.clear()
+                try {
+                    navController.navigate("categories") {
+                        popUpTo("categories") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                } catch (_: Exception) {
+                }
+            }
         )
     }
     }

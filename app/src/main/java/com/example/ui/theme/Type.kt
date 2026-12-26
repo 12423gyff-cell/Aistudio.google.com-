@@ -59,7 +59,7 @@ val ThickNaskhSwashFontFamily = FontFamily(
 )
 
 /**
- * Fourth selectable Arabic font AND dedicated numeric display font for clocks, prayer times & counters.
+ * Fourth selectable Arabic font.
  */
 val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Normal),
@@ -70,12 +70,52 @@ val ArsenicaFontFamily = FontFamily(
     Font(R.font.arsenica_arabic_extrabold, FontWeight.Black)
 )
 
+/**
+ * Fifth selectable Arabic font AND permanently fixed typography on the Mosque Prayer Board
+ * (in-app, widget, and exported PNG card) at crisp ExtraBold 800 weight.
+ */
+val AlmaraiFontFamily = FontFamily(
+    Font(R.font.almarai_regular, FontWeight.Normal),
+    Font(R.font.almarai_regular, FontWeight.Medium),
+    Font(R.font.almarai_bold, FontWeight.SemiBold),
+    Font(R.font.almarai_bold, FontWeight.Bold),
+    Font(R.font.almarai_extrabold, FontWeight.ExtraBold),
+    Font(R.font.almarai_extrabold, FontWeight.Black)
+)
+
+/**
+ * Primary dedicated numeric display font: Barlow Semi Condensed ExtraBold 800 —
+ * razor-sharp condensed geometric numerals strictly for clocks, prayer times, seconds,
+ * weather temperature, counters, and ayah medallions.
+ */
+val BarlowSemiCondensedFontFamily = FontFamily(
+    Font(R.font.barlow_semi_condensed_regular, FontWeight.Normal),
+    Font(R.font.barlow_semi_condensed_semibold, FontWeight.Medium),
+    Font(R.font.barlow_semi_condensed_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_semi_condensed_bold, FontWeight.Bold),
+    Font(R.font.barlow_semi_condensed_extrabold, FontWeight.ExtraBold),
+    Font(R.font.barlow_semi_condensed_extrabold, FontWeight.Black)
+)
+
+/**
+ * Bundled Uthmani Mushaf font used for rotating Quranic verses inside ornate brackets
+ * on the Mosque Prayer Board and its exported screenshot card.
+ */
+val QuranUthmaniFontFamily = FontFamily(
+    Font(R.font.quran_font, FontWeight.Normal),
+    Font(R.font.quran_font, FontWeight.Medium),
+    Font(R.font.quran_font, FontWeight.SemiBold),
+    Font(R.font.quran_font, FontWeight.Bold),
+    Font(R.font.quran_font, FontWeight.ExtraBold)
+)
+
 fun fontFamilyFor(choice: AppFontChoice): FontFamily {
     return when (choice) {
         AppFontChoice.LATEEF_EXTRABOLD -> LateefExtraBoldFontFamily
         AppFontChoice.FASEH -> FasehFontFamily
         AppFontChoice.THICK_NASKH_SWASH -> ThickNaskhSwashFontFamily
         AppFontChoice.ARSENICA -> ArsenicaFontFamily
+        AppFontChoice.ALMARAI -> AlmaraiFontFamily
     }
 }
 
@@ -85,6 +125,7 @@ fun fontResFor(choice: AppFontChoice, bold: Boolean = true): Int {
         AppFontChoice.FASEH -> if (bold) R.font.faseh_bold else R.font.faseh_regular
         AppFontChoice.THICK_NASKH_SWASH -> R.font.thick_naskh_swash
         AppFontChoice.ARSENICA -> R.font.arsenica_arabic_extrabold
+        AppFontChoice.ALMARAI -> if (bold) R.font.almarai_extrabold else R.font.almarai_regular
     }
 }
 
@@ -96,8 +137,8 @@ fun resolveAppTypeface(
     return try {
         ResourcesCompat.getFont(context, fontResFor(choice, bold))
             ?: ResourcesCompat.getFont(context, R.font.lateef_extrabold)
+            ?: ResourcesCompat.getFont(context, R.font.almarai_extrabold)
             ?: ResourcesCompat.getFont(context, R.font.faseh_bold)
-            ?: ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
             ?: Typeface.DEFAULT_BOLD
     } catch (_: Exception) {
         Typeface.DEFAULT_BOLD
@@ -105,11 +146,12 @@ fun resolveAppTypeface(
 }
 
 /**
- * Resolves the dedicated numeric Typeface (Arsenica) for Canvas-rendered clocks, prayer times & counters.
+ * Resolves the dedicated numeric Typeface (Barlow Semi Condensed ExtraBold 800) for
+ * Canvas-rendered clocks, prayer times, weather temperature & counters.
  */
 fun resolveNumericTypeface(context: Context): Typeface {
     return try {
-        ResourcesCompat.getFont(context, R.font.arsenica_arabic_extrabold)
+        ResourcesCompat.getFont(context, R.font.barlow_semi_condensed_extrabold)
             ?: resolveAppTypeface(context)
     } catch (_: Exception) {
         Typeface.DEFAULT_BOLD
@@ -117,19 +159,41 @@ fun resolveNumericTypeface(context: Context): Typeface {
 }
 
 /**
- * Reactive CompositionLocals driving 100% glitch-free live font switching across every screen
- * while preserving Arsenica strictly for clocks, prayer times, and counters.
+ * Resolves the fixed Almarai ExtraBold 800 Typeface for Mosque Prayer Board Canvas rendering.
  */
-val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.LATEEF_EXTRABOLD }
-val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { LateefExtraBoldFontFamily }
-val LocalNumericFontFamily = staticCompositionLocalOf<FontFamily> { ArsenicaFontFamily }
-val LocalPrayerNumeralStyle = staticCompositionLocalOf<com.example.model.PrayerNumeralStyle> {
-    com.example.model.PrayerNumeralStyle.WESTERN
+fun resolveAlmaraiTypeface(context: Context, bold: Boolean = true): Typeface {
+    return try {
+        ResourcesCompat.getFont(
+            context,
+            if (bold) R.font.almarai_extrabold else R.font.almarai_bold
+        ) ?: resolveAppTypeface(context, AppFontChoice.ALMARAI, bold)
+    } catch (_: Exception) {
+        Typeface.DEFAULT_BOLD
+    }
 }
 
 /**
- * Calibrated optical size multipliers for the Mosque Prayer Board (both Compose & Widget Canvas)
- * so every selectable font renders with balanced, harmonious proportions without shrinking or overflowing.
+ * Resolves the bundled Uthmani Mushaf Typeface for Quranic verses on the Prayer Board & exporter.
+ */
+fun resolveQuranUthmaniTypeface(context: Context): Typeface {
+    return try {
+        ResourcesCompat.getFont(context, R.font.quran_font)
+            ?: resolveAlmaraiTypeface(context, bold = false)
+    } catch (_: Exception) {
+        Typeface.DEFAULT
+    }
+}
+
+/**
+ * Reactive CompositionLocals driving glitch-free live font switching across every screen
+ * while preserving Barlow Semi Condensed 800 strictly for clocks, prayer times & counters.
+ */
+val LocalAppFontChoice = staticCompositionLocalOf<AppFontChoice> { AppFontChoice.LATEEF_EXTRABOLD }
+val LocalAppFontFamily = staticCompositionLocalOf<FontFamily> { LateefExtraBoldFontFamily }
+val LocalNumericFontFamily = staticCompositionLocalOf<FontFamily> { BarlowSemiCondensedFontFamily }
+
+/**
+ * Calibrated optical size multipliers for the Mosque Prayer Board (both Compose & Widget Canvas).
  */
 data class PrayerBoardFontMetrics(
     val nameScale: Float,
@@ -139,33 +203,35 @@ data class PrayerBoardFontMetrics(
 )
 
 fun prayerBoardFontMetrics(choice: AppFontChoice): PrayerBoardFontMetrics = when (choice) {
-    // Lateef ExtraBold has tall ascenders/descenders and a compact visual x-height -> boost gently.
     AppFontChoice.LATEEF_EXTRABOLD -> PrayerBoardFontMetrics(
         nameScale = 1.18f,
         headerScale = 1.14f,
         dateScale = 1.16f,
         verseScale = 1.12f
     )
-    // Faseh has clean, well-proportioned letterforms.
     AppFontChoice.FASEH -> PrayerBoardFontMetrics(
         nameScale = 1.0f,
         headerScale = 0.98f,
         dateScale = 1.0f,
         verseScale = 0.98f
     )
-    // Thick Naskh Swash has generous wide ornamental strokes -> trim slightly to prevent crowding.
     AppFontChoice.THICK_NASKH_SWASH -> PrayerBoardFontMetrics(
         nameScale = 0.88f,
         headerScale = 0.86f,
         dateScale = 0.88f,
         verseScale = 0.86f
     )
-    // Arsenica Arabic ExtraBold is compact and crisp.
     AppFontChoice.ARSENICA -> PrayerBoardFontMetrics(
         nameScale = 0.95f,
         headerScale = 0.93f,
         dateScale = 0.95f,
         verseScale = 0.93f
+    )
+    AppFontChoice.ALMARAI -> PrayerBoardFontMetrics(
+        nameScale = 1.0f,
+        headerScale = 1.0f,
+        dateScale = 1.0f,
+        verseScale = 1.0f
     )
 }
 
@@ -193,6 +259,7 @@ fun buildTypography(
         AppFontChoice.FASEH -> 1.02f
         AppFontChoice.THICK_NASKH_SWASH -> 1.06f
         AppFontChoice.ARSENICA -> 1.0f
+        AppFontChoice.ALMARAI -> 1.0f
     }
     val sizeBoost = if (choice == AppFontChoice.LATEEF_EXTRABOLD) 1.08f else 1.0f
     return Typography(

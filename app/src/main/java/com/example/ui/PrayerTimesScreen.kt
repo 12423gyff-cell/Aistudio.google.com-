@@ -457,7 +457,7 @@ fun PrayerTimesScreen(
             val dismissedTips by settingsManager.dismissedTips.collectAsState()
             SmartContextualTipBanner(
                 visible = "prayer_board" !in dismissedTips,
-                message = "اضغط على كبسولة الطقس لتحديث الحرارة، ومن الإعدادات يمكنك تبديل أرقام المواقيت بين العربية والإنجليزية ومزامنة الويدجت تلقائياً.",
+                message = "اضغط على «حفظ صورة المواقيت» أو أيقونة المشاركة لتصدير لوحة مواقيت اليوم بشعار التطبيق واسمه، أو المس كبسولة الطقس للتحديث.",
                 onDismiss = { settingsManager.markTipDismissed("prayer_board") }
             )
 
